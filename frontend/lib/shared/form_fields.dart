@@ -82,6 +82,7 @@ class DateField extends StatelessWidget {
     final now = DateTime.now();
     final d = await showDatePicker(
       context: context,
+      helpText: 'Datum',
       initialDate: value ?? now,
       firstDate: DateTime(2000),
       lastDate: DateTime(now.year + 2),

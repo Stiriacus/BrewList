@@ -47,6 +47,11 @@ void main() {
       expect(b.toJson()['ratio'], 16.22);
     });
 
+    test('Brew: abgezogene Menge, ältere Daten fallen auf die Dosis zurück', () {
+      expect(Brew.fromJson({'coffee_id': 'c', 'dose_g': 15, 'stock_deducted_g': 10}).refundableG, 10);
+      expect(Brew.fromJson({'coffee_id': 'c', 'dose_g': 15}).refundableG, 15);
+    });
+
     test('Recipe: Phasen werden sortiert und neu nummeriert', () {
       final r = Recipe.fromJson({
         'name': 'X',
@@ -96,6 +101,7 @@ void main() {
       expect(lines.first.split(';').first, 'Datum');
       expect(lines[1], contains('"Kenia; ""AA"""'));
       expect(lines[1], contains(';18,5;300;16,22;'));
+      expect(lines[1], contains(';V60;'), reason: 'deutsche Labels statt enum.name');
       expect(lines[1], contains('2026-12-27 08:30'));
     });
 

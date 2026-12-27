@@ -267,6 +267,7 @@ class _EquipmentCardState extends ConsumerState<_EquipmentCard> {
         TextField(controller: _grinder, decoration: const InputDecoration(labelText: 'Standard-Mühle', hintText: 'z. B. Comandante C40')),
         const SizedBox(height: 12),
         DropdownButtonFormField<BrewMethod>(
+          borderRadius: KRadius.surfaceBr,
           initialValue: _method,
           decoration: const InputDecoration(labelText: 'Standard-Methode'),
           items: [
@@ -323,10 +324,12 @@ class _DataCard extends ConsumerWidget {
 
   Future<void> _export(BuildContext context, WidgetRef ref, String kind) async {
     final m = ScaffoldMessenger.of(context);
-    final coffees = ref.read(coffeesProvider).value ?? const [];
-    final brews = ref.read(brewsProvider).value ?? const [];
+    final repo = ref.read(repositoryProvider);
     final stamp = DateFormat('yyyy-MM-dd').format(DateTime.now());
     try {
+      // Immer frisch vom Server laden – die Listen-Streams sind beim direkten
+      // Aufruf der Einstellungen evtl. noch nicht geladen.
+      final (coffees, brews, recipes) = await (repo.fetchCoffees(), repo.fetchBrews(), repo.fetchRecipes()).wait;
       switch (kind) {
         case 'json':
           await downloadText(
@@ -334,16 +337,16 @@ class _DataCard extends ConsumerWidget {
             ExportBuilder.json(
               coffees: coffees,
               brews: brews,
-              recipes: ref.read(recipesProvider).value ?? const [],
-              roasters: ref.read(roastersProvider).value ?? const [],
-              shopping: ref.read(shoppingProvider).value ?? const [],
+              recipes: recipes,
+              roasters: await repo.fetchRoasters(),
+              shopping: await repo.fetchShopping(),
               appVersion: appVersion,
             ),
             mime: 'application/json',
           );
         case 'brews':
           await downloadText('brewlist-bruehungen-$stamp.csv',
-              ExportBuilder.brewsCsv(brews, ref.read(coffeeMapProvider), ref.read(recipeMapProvider)),
+              ExportBuilder.brewsCsv(brews, {for (final c in coffees) c.id: c}, {for (final r in recipes) r.id: r}),
               mime: 'text/csv');
         case 'coffees':
           await downloadText('brewlist-kaffees-$stamp.csv', ExportBuilder.coffeesCsv(coffees), mime: 'text/csv');
@@ -356,7 +359,8 @@ class _DataCard extends ConsumerWidget {
   Future<void> _presets(BuildContext context, WidgetRef ref) async {
     final m = ScaffoldMessenger.of(context);
     try {
-      final n = await restorePresetRecipes(ref.read(repositoryProvider), ref.read(recipesProvider).value ?? const []);
+      final repo = ref.read(repositoryProvider);
+      final n = await restorePresetRecipes(repo, await repo.fetchRecipes());
       showMessage(m, n == 0 ? 'Alle Preset-Rezepte sind vorhanden' : '$n Preset-Rezepte wiederhergestellt');
     } catch (e) {
       showMessage(m, 'Fehler: $e');
@@ -372,7 +376,8 @@ class _DataCard extends ConsumerWidget {
     if (!ok) return;
     showMessage(m, 'Demo-Daten werden angelegt…');
     try {
-      await loadDemoData(ref.read(repositoryProvider), ref.read(recipesProvider).value ?? const []);
+      final repo = ref.read(repositoryProvider);
+      await loadDemoData(repo, await repo.fetchRecipes());
       showMessage(m, 'Demo-Daten angelegt');
     } catch (e) {
       showMessage(m, 'Fehler: $e');

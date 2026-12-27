@@ -21,6 +21,7 @@ class Brew {
     this.bitterness = 0,
     this.aroma = 0,
     this.notes = '',
+    this.stockDeductedG,
   });
 
   final String id;
@@ -41,6 +42,12 @@ class Brew {
   final int bitterness;
   final int aroma;
   final String notes;
+
+  /// Menge, die diese Brühung tatsächlich vom Bestand abgezogen hat (≤ Dosis).
+  final double? stockDeductedG;
+
+  /// Was beim Löschen/Bearbeiten zurückgebucht wird (ältere Daten: die Dosis).
+  double get refundableG => stockDeductedG ?? doseG;
 
   /// Wird nie gespeichert vertraut, sondern immer aus Wasser/Dosis berechnet.
   double get ratio => doseG <= 0 ? 0 : waterG / doseG;
@@ -70,6 +77,7 @@ class Brew {
         bitterness: asInt(j['bitterness']) ?? 0,
         aroma: asInt(j['aroma']) ?? 0,
         notes: asString(j['notes']),
+        stockDeductedG: asDouble(j['stock_deducted_g']),
       );
 
   Map<String, dynamic> toJson() => {
@@ -91,6 +99,7 @@ class Brew {
         'bitterness': bitterness,
         'aroma': aroma,
         'notes': notes,
+        'stock_deducted_g': ?stockDeductedG,
       };
 }
 

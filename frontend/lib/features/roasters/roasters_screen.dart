@@ -50,12 +50,19 @@ class _RoastersScreenState extends ConsumerState<RoastersScreen> {
     if (loc != null) {
       double d(Roaster r) =>
           r.hasLocation ? distanceKm(loc.latitude, loc.longitude, r.latitude!, r.longitude!) : double.infinity;
-      list.sort((a, b) => d(a).compareTo(d(b)));
+      list.sort((a, b) {
+        final c = d(a).compareTo(d(b));
+        return c != 0 ? c : a.name.toLowerCase().compareTo(b.name.toLowerCase());
+      });
     }
     return list;
   }
 
-  void _add() => showAdaptiveModal<void>(context, builder: (_) => const RoasterForm());
+  Future<void> _add() async {
+    final saved = await showAdaptiveModal<Roaster>(context, builder: (_) => const RoasterForm());
+    // Die neue Rösterei direkt auswählen.
+    if (saved != null && mounted) setState(() => _selectedId = saved.id);
+  }
 
   @override
   Widget build(BuildContext context) {

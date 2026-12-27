@@ -77,10 +77,16 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     final fav = a.favoriteMethod;
     final kpis = [
       ('Brühungen', '${a.brewCount}', 'Ø ${Fmt.num_(a.avgPerDay, decimals: 1)} / Tag', Icons.local_cafe_outlined),
-      ('Verbrauchter Kaffee', Fmt.kg(a.gramsUsed), '${Fmt.num_(a.brewCount == 0 ? 0 : a.gramsUsed / a.brewCount)} g / Tasse', Icons.scale_outlined),
-      ('Ausgaben', Fmt.eur(a.spend), a.avgCostPerCup == null ? 'Ø Preis/Tasse –' : 'Ø ${Fmt.eur(a.avgCostPerCup)} / Tasse', Icons.euro),
+      ('Verbrauch', Fmt.kg(a.gramsUsed), '${Fmt.num_(a.brewCount == 0 ? 0 : a.gramsUsed / a.brewCount)} g / Tasse', Icons.scale_outlined),
+      // Kosten der getrunkenen Tassen; die Käufe im Zeitraum stehen darunter.
       (
-        'Lieblings-Methode',
+        'Kaffeekosten',
+        Fmt.eur(a.consumptionCost),
+        '${a.avgCostPerCup == null ? 'Ø –' : 'Ø ${Fmt.eur(a.avgCostPerCup)}'} / Tasse · Käufe ${Fmt.eur(a.spend)}',
+        Icons.euro,
+      ),
+      (
+        'Top-Methode',
         fav == null ? '–' : fav.key.label,
         '${fav == null ? '' : '${(fav.fraction * 100).round()} % · '}Ø ${a.avgRating == 0 ? '–' : Fmt.num_(a.avgRating)} ★',
         Icons.favorite_outline,
@@ -149,6 +155,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     final s = Analytics.sweetSpot(all, id);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       DropdownButtonFormField<String>(
+        borderRadius: KRadius.surfaceBr,
         initialValue: id,
         isExpanded: true,
         decoration: const InputDecoration(labelText: 'Sorte', isDense: true),
@@ -160,20 +167,27 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
         Text('Basierend auf den ${s.basedOn} bestbewerteten Brühungen (Ø ${Fmt.num_(s.rating)} ★)',
             style: const TextStyle(fontSize: 12.5, color: KColors.muted)),
         const SizedBox(height: 10),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-          childAspectRatio: 2.2,
-          children: [
+        // Bewusst kein GridView: der Karten-Row nutzt IntrinsicHeight, und
+        // ein GridView meldet keine intrinsische Höhe (→ Überlauf).
+        for (final (i, pair) in [
+          [
             ValueTile(label: 'Temperatur', value: Fmt.temp(s.tempC), icon: const Icon(Icons.thermostat_outlined, size: 16)),
             ValueTile(label: 'Ratio', value: s.ratio == null ? '–' : BrewMath.ratioLabel(s.ratio!), icon: const Icon(Icons.balance_outlined, size: 16)),
+          ],
+          [
             ValueTile(label: 'Mahlgrad', value: s.grindSetting ?? '–', icon: const Icon(Icons.tune, size: 16)),
             ValueTile(label: 'Methode', value: s.method?.label ?? '–', icon: s.method == null ? null : MethodIcon(s.method!, size: 16)),
           ],
-        ),
+        ].indexed) ...[
+          if (i > 0) const SizedBox(height: 8),
+          IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Expanded(child: pair[0]),
+              const SizedBox(width: 8),
+              Expanded(child: pair[1]),
+            ]),
+          ),
+        ],
         if (s.grinder != null)
           Padding(padding: const EdgeInsets.only(top: 6), child: Text('Mühle: ${s.grinder}', style: const TextStyle(fontSize: 12.5, color: KColors.muted))),
       ],
@@ -207,7 +221,7 @@ class _Kpi extends StatelessWidget {
             child: Text(value, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, fontFeatures: tabular)),
           ),
           const SizedBox(height: 2),
-          Text(sub, style: const TextStyle(fontSize: 12.5, color: KColors.muted), overflow: TextOverflow.ellipsis),
+          Text(sub, style: const TextStyle(fontSize: 12.5, color: KColors.muted), maxLines: 2, overflow: TextOverflow.ellipsis),
         ]),
       );
 }
@@ -381,7 +395,7 @@ class _Donut extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 3),
               child: Row(children: [
-                Container(width: 12, height: 12, decoration: BoxDecoration(color: KColors.chart[i % KColors.chart.length], borderRadius: BorderRadius.circular(2))),
+                Container(width: 12, height: 12, decoration: BoxDecoration(color: KColors.chart[i % KColors.chart.length], borderRadius: KRadius.controlBr)),
                 const SizedBox(width: 8),
                 Expanded(child: Text(s.$1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5))),
                 Text('${(s.$3 * 100).round()} %', style: const TextStyle(fontWeight: FontWeight.w600, fontFeatures: tabular)),
@@ -414,7 +428,7 @@ class _TagCloud extends StatelessWidget {
           message: '${e.value}× gebrüht',
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 10 + 6 * scale(e.value), vertical: 5 + 3 * scale(e.value)),
-            decoration: BoxDecoration(color: KColors.sand, borderRadius: BorderRadius.circular(40)),
+            decoration: BoxDecoration(color: KColors.sand, borderRadius: KRadius.pillBr),
             child: Text(
               e.key,
               style: TextStyle(

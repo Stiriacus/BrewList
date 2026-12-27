@@ -118,7 +118,7 @@ class RatingInput extends StatelessWidget {
                   Expanded(
                     child: Semantics(
                       button: true,
-                      label: '${i - 0.5} Sterne',
+                      label: '${Fmt.num_(i - 0.5)} Sterne',
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () => onChanged(value == i - 0.5 ? 0 : i - 0.5),
@@ -128,7 +128,7 @@ class RatingInput extends StatelessWidget {
                   Expanded(
                     child: Semantics(
                       button: true,
-                      label: '$i Sterne',
+                      label: i == 1 ? '1 Stern' : '$i Sterne',
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () => onChanged(value == i.toDouble() ? 0 : i.toDouble()),
@@ -168,6 +168,13 @@ class FillBar extends StatelessWidget {
       );
 }
 
+/// Farbe für Bestandsanzeigen: Kupfer normal, Ocker knapp, Rot leer.
+Color stockColor(Coffee c) => switch (c.stockLevel) {
+      StockLevel.ok => KColors.copper,
+      StockLevel.low => KColors.warning,
+      StockLevel.out => KColors.negative,
+    };
+
 /// Beiger Badge mit schwarzer Glocke: Röstung älter als 90 Tage.
 class FreshnessBadge extends StatelessWidget {
   const FreshnessBadge({super.key, this.compact = false});
@@ -206,7 +213,7 @@ class Tag extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
           color: filled ? KColors.copperTint : Colors.transparent,
-          borderRadius: KRadius.controlBr,
+          borderRadius: KRadius.pillBr,
           border: Border.all(color: KColors.copperLight),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -256,7 +263,15 @@ class PageHeader extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Flexible(child: Text(title, style: t.headlineMedium, overflow: TextOverflow.ellipsis)),
+                Flexible(
+                  child: Text(
+                    title,
+                    // Lange Titel auf schmalen Geräten kleiner statt abgeschnitten.
+                    style: isWide(context) ? t.headlineMedium : t.headlineMedium?.copyWith(fontSize: 24),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
                 if (trailingIcon != null) ...[const SizedBox(width: 8), trailingIcon!],
               ]),
               if (subtitle != null)

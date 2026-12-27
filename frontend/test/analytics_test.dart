@@ -66,6 +66,20 @@ void main() {
     expect(a.days, 41);
   });
 
+  test('„1 Jahr“ teilt nicht durch 365, wenn die Daten erst 41 Tage alt sind', () {
+    final a = Analytics(brews: brews, coffees: coffees, period: Period.year, now: now);
+    expect(a.days, 41);
+    expect(a.avgPerDay, closeTo(5 / 41, 1e-9));
+    expect(Analytics(brews: brews, coffees: coffees, period: Period.week, now: now).days, 7);
+  });
+
+  test('Gleichstand wird alphabetisch sortiert (stabile Reihenfolge)', () {
+    final tie = [brew('eth', 0), brew('bra', 1, m: BrewMethod.espresso)];
+    final a = Analytics(brews: tie, coffees: coffees, period: Period.week, now: now);
+    expect(a.methodShares.map((s) => s.key), [BrewMethod.espresso, BrewMethod.v60]);
+    expect(a.originShares.map((s) => s.key), ['Äthiopien', 'Brasilien'].reversed.toList()..sort());
+  });
+
   test('Kosten: Ø Preis pro Tasse aus Dosis × Preis/g, Ausgaben nach Kaufdatum', () {
     final a = Analytics(brews: brews, coffees: coffees, period: Period.week, now: now);
     // 3 × 15 g × 0,06 €/g + 18 g × 0,02 €/g = 2,70 + 0,36

@@ -162,7 +162,7 @@ class _FilterMenu<T> extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
             color: active ? KColors.copperTint : KColors.surface,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: KRadius.pillBr,
             border: Border.all(color: active ? KColors.copper : KColors.border),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -219,9 +219,11 @@ class BrewListCard extends ConsumerWidget {
                   const SizedBox(height: 2),
                   Text(
                     [
+                      // Wichtigstes zuerst; die (lange) Mühle darf abgeschnitten werden.
                       brew.method.label,
-                      if (brew.grindLabel.isNotEmpty) brew.grindLabel,
+                      if (brew.doseG > 0) Fmt.grams(brew.doseG),
                       if (brew.brewTimeSec != null) '${Fmt.duration(brew.brewTimeSec)} min',
+                      if (brew.grindLabel.isNotEmpty) brew.grindLabel,
                     ].join(' · '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

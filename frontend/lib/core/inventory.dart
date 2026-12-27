@@ -13,50 +13,84 @@ class StockChange {
   final bool depleted;
 }
 
+/// Ergebnis einer Brühungs-Änderung: neue Bestände und die tatsächlich
+/// abgezogene Menge (kann bei zu wenig Restbestand kleiner als die Dosis sein).
+class InventoryResult {
+  const InventoryResult(this.changes, this.deductedG);
+
+  final List<StockChange> changes;
+
+  /// Menge, die der neuen Sorte wirklich abgezogen wurde – wird an der
+  /// Brühung gespeichert, damit Bearbeiten/Löschen exakt diese Menge zurückbucht.
+  final double deductedG;
+}
+
 /// Reine Bestandslogik: Brühungen ziehen ihre Dosis von `remaining_g` ab.
 abstract final class Inventory {
   /// Berechnet die neuen Bestände, wenn eine Brühung angelegt, geändert oder
   /// gelöscht wird. `old*` ist der vorherige Zustand (null beim Anlegen),
   /// `new*` der neue Zustand (null beim Löschen).
   ///
-  /// Wechselt die Brühung die Sorte, bekommt die alte Sorte ihre Dosis zurück
+  /// [oldDeductedG] ist die Menge, die die Brühung beim letzten Speichern
+  /// wirklich abgezogen hat; nur diese wird zurückgebucht. So entsteht kein
+  /// Kaffee aus dem Nichts, wenn eine Brühung mehr Dosis hatte als Bestand da war.
+  /// Wechselt die Brühung die Sorte, bekommt die alte Sorte ihre Menge zurück
   /// und die neue wird belastet.
+  static InventoryResult apply({
+    required Map<String, Coffee> coffees,
+    String? oldCoffeeId,
+    double oldDeductedG = 0,
+    String? newCoffeeId,
+    double newDoseG = 0,
+  }) {
+    final oldId = (oldCoffeeId?.isEmpty ?? true) ? null : oldCoffeeId;
+    final newId = (newCoffeeId?.isEmpty ?? true) ? null : newCoffeeId;
+    final changes = <StockChange>[];
+    var deducted = 0.0;
+
+    for (final id in {oldId, newId}.whereType<String>()) {
+      final c = coffees[id];
+      if (c == null) continue;
+      final refund = id == oldId ? oldDeductedG : 0.0;
+      final want = id == newId ? newDoseG : 0.0;
+      if (refund == 0 && want == 0) continue;
+      final available = c.remainingG + refund;
+      final take = want <= 0 ? 0.0 : (want < available ? want : (available < 0 ? 0.0 : available));
+      if (id == newId) deducted = _round1(take);
+      final remaining = _round1(available - take);
+
+      var status = c.status;
+      // Eine Brühung aus dem Vorrat öffnet die Packung automatisch.
+      if (want > 0 && status == CoffeeStatus.stock) status = CoffeeStatus.active;
+      // Gibt eine Korrektur Bestand zurück, wird eine leere Packung wieder aktiv.
+      if (status == CoffeeStatus.empty && remaining > c.remainingG && remaining > 0) status = CoffeeStatus.active;
+      final depleted = want > 0 && remaining <= 0 && c.remainingG + refund - want <= 0;
+      if (remaining == c.remainingG && status == c.status) continue;
+      changes.add(StockChange(
+        coffeeId: id,
+        remainingG: remaining,
+        status: status,
+        depleted: depleted,
+      ));
+    }
+    return InventoryResult(changes, deducted);
+  }
+
+  /// Bequemlichkeits-Variante, die nur die Bestandsänderungen liefert.
   static List<StockChange> applyBrewChange({
     required Map<String, Coffee> coffees,
     String? oldCoffeeId,
     double oldDoseG = 0,
     String? newCoffeeId,
     double newDoseG = 0,
-  }) {
-    final deltas = <String, double>{};
-    if (oldCoffeeId != null && oldCoffeeId.isNotEmpty) {
-      deltas[oldCoffeeId] = (deltas[oldCoffeeId] ?? 0) + oldDoseG;
-    }
-    if (newCoffeeId != null && newCoffeeId.isNotEmpty) {
-      deltas[newCoffeeId] = (deltas[newCoffeeId] ?? 0) - newDoseG;
-    }
-
-    final changes = <StockChange>[];
-    deltas.forEach((id, delta) {
-      final c = coffees[id];
-      if (c == null || delta == 0) return;
-      final before = c.remainingG;
-      final raw = before + delta;
-      final remaining = _round1(raw < 0 ? 0 : raw);
-      // Eine Brühung aus dem Vorrat öffnet die Packung automatisch.
-      var status = c.status;
-      if (delta < 0 && status == CoffeeStatus.stock) status = CoffeeStatus.active;
-      // Gibt eine Korrektur Bestand zurück, wird eine leere Packung wieder aktiv.
-      if (delta > 0 && status == CoffeeStatus.empty && remaining > 0) status = CoffeeStatus.active;
-      changes.add(StockChange(
-        coffeeId: id,
-        remainingG: remaining,
-        status: status,
-        depleted: delta < 0 && raw <= 0,
-      ));
-    });
-    return changes;
-  }
+  }) =>
+      apply(
+        coffees: coffees,
+        oldCoffeeId: oldCoffeeId,
+        oldDeductedG: oldDoseG,
+        newCoffeeId: newCoffeeId,
+        newDoseG: newDoseG,
+      ).changes;
 
   static double _round1(double v) => (v * 10).roundToDouble() / 10;
 }
@@ -97,5 +131,18 @@ abstract final class Freshness {
     if (d <= 35) return 'Optimal';
     if (d <= warnAfterDays) return 'Gut';
     return 'Über 90 Tage';
+  }
+}
+
+/// Füllstand einer Packung für die zweistufige Anzeige.
+enum StockLevel { ok, low, out }
+
+extension CoffeeStockLevel on Coffee {
+  /// „Knapp“ unter 20 % der Packung bzw. unter 40 g (≈ 2 Tassen), „leer“ bei 0 g.
+  /// Volle Vorratspackungen und archivierte leere Packungen zählen nicht als knapp.
+  StockLevel get stockLevel {
+    if (remainingG <= 0) return StockLevel.out;
+    final threshold = bagSizeG > 0 ? (bagSizeG * 0.2).clamp(0, 40) : 40;
+    return remainingG < threshold ? StockLevel.low : StockLevel.ok;
   }
 }

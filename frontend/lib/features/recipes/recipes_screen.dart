@@ -126,6 +126,7 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
     final brew = Row(children: [
       Expanded(
         child: DropdownButtonFormField<String?>(
+          borderRadius: KRadius.surfaceBr,
           initialValue: selected?.id,
           isExpanded: true,
           decoration: const InputDecoration(labelText: 'Rezept skalieren'),

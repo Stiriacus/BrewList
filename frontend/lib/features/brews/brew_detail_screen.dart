@@ -195,7 +195,7 @@ class _Legend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(width: 12, height: 12, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2))),
+        Container(width: 12, height: 12, decoration: BoxDecoration(color: color, borderRadius: KRadius.controlBr)),
         const SizedBox(width: 6),
         Text(label, style: const TextStyle(fontSize: 12, color: KColors.muted)),
       ]);

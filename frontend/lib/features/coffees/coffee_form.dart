@@ -96,11 +96,16 @@ class _CoffeeFormModalState extends ConsumerState<CoffeeFormModal> with SingleTi
   }
 
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) {
+    final m = ScaffoldMessenger.of(context);
+    // Auf dem Import-Tab ist das Formular evtl. noch nicht aufgebaut.
+    final form = _formKey.currentState;
+    if (form == null || !form.validate()) {
+      if (_name.text.trim().isEmpty) {
+        showMessage(m, 'Bitte zuerst eine Sorte aus der Liste wählen oder manuell erfassen.');
+      }
       _tabs.animateTo(1);
       return;
     }
-    final m = ScaffoldMessenger.of(context);
     final nav = Navigator.of(context);
     final bag = Fmt.parse(_bag.text) ?? 250;
     final base = widget.initial ?? const Coffee(name: '');
@@ -207,6 +212,7 @@ class _CoffeeFormModalState extends ConsumerState<CoffeeFormModal> with SingleTi
       pair(
         TextFormField(controller: _altitude, decoration: const InputDecoration(labelText: 'Anbauhöhe', hintText: 'z. B. 1950m')),
         DropdownButtonFormField<Process?>(
+          borderRadius: KRadius.surfaceBr,
           initialValue: _process,
           decoration: const InputDecoration(labelText: 'Aufbereitung'),
           items: [

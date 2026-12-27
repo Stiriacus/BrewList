@@ -102,16 +102,24 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
     if (d.brewTimeSec != null) _time.text = Fmt.duration(d.brewTimeSec);
   }
 
-  void _takeLast() {
+  Future<void> _takeLast() async {
     final m = ScaffoldMessenger.of(context);
     if (_coffeeId == null) return;
-    final last = ref.read(repositoryProvider).lastBrewFor(_coffeeId!);
-    if (last == null) {
+    final Brew? last;
+    try {
+      last = await ref.read(repositoryProvider).lastBrewFor(_coffeeId!);
+    } catch (e) {
+      showMessage(m, 'Fehler: $e');
+      return;
+    }
+    if (!mounted) return;
+    final found = last;
+    if (found == null) {
       showMessage(m, 'Für diese Sorte gibt es noch keine Brühung.');
       return;
     }
-    setState(() => _applyDraft(BrewDraft.fromBrew(last)));
-    showMessage(m, 'Parameter vom ${Fmt.dateTime(last.brewedAt)} übernommen');
+    setState(() => _applyDraft(BrewDraft.fromBrew(found)));
+    showMessage(m, 'Parameter vom ${Fmt.dateTime(found.brewedAt)} übernommen');
   }
 
   static int? _parseTime(String s) {
@@ -198,6 +206,11 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
           final selectable = coffees.where((c) => c.status != CoffeeStatus.empty || c.id == _coffeeId).toList();
           final dose = Fmt.parse(_dose.text) ?? 0;
           final water = Fmt.parse(_water.text) ?? 0;
+          final selected = coffees.firstWhereOrNull((c) => c.id == _coffeeId);
+          final available = selected == null
+              ? null
+              : selected.remainingG + (_original?.coffeeId == selected.id ? _original!.refundableG : 0);
+          final overdraw = available != null && dose > available + 0.05;
           final wide = MediaQuery.sizeOf(context).width >= 600;
           Widget pair(Widget a, Widget b) => wide
               ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: a), const SizedBox(width: 12), Expanded(child: b)])
@@ -212,6 +225,7 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     const FormSection('Kaffee & Rezept'),
                     DropdownButtonFormField<String>(
+                      borderRadius: KRadius.surfaceBr,
                       initialValue: selectable.any((c) => c.id == _coffeeId) ? _coffeeId : null,
                       isExpanded: true,
                       decoration: const InputDecoration(labelText: 'Kaffee *', prefixIcon: Icon(Icons.coffee_outlined)),
@@ -236,6 +250,7 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
                     const SizedBox(height: 4),
                     pair(
                       DropdownButtonFormField<String?>(
+                        borderRadius: KRadius.surfaceBr,
                         initialValue: recipes.any((r) => r.id == _recipeId) ? _recipeId : null,
                         isExpanded: true,
                         decoration: const InputDecoration(labelText: 'Rezept (optional)'),
@@ -276,6 +291,20 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
                         style: const TextStyle(color: KColors.copper, fontWeight: FontWeight.w600, fontFeatures: tabular),
                       ),
                     ),
+                    if (overdraw)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Row(children: [
+                          const Icon(Icons.warning_amber_rounded, size: 18, color: KColors.warning),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              'Nur noch ${Fmt.grams(available)} im Bestand – es werden höchstens ${Fmt.grams(available)} abgezogen.',
+                              style: const TextStyle(fontSize: 13, color: KColors.muted),
+                            ),
+                          ),
+                        ]),
+                      ),
                     pair(
                       NumberField(controller: _temp, label: 'Wassertemperatur', suffix: '°C', max: 100),
                       TextFormField(

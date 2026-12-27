@@ -175,11 +175,19 @@ class _BrewAssistantScreenState extends ConsumerState<BrewAssistantScreen> with 
 
   double get _water => BrewMath.water(_dose, _ratio);
 
-  void _finish() {
+  Future<void> _finish() async {
     final scale = ref.read(scaleProvider);
     if (_running) _toggle();
     final settings = ref.read(settingsProvider);
-    final last = _coffeeId == null ? null : ref.read(repositoryProvider).lastBrewFor(_coffeeId!);
+    final router = GoRouter.of(context);
+    Brew? last;
+    if (_coffeeId != null) {
+      try {
+        last = await ref.read(repositoryProvider).lastBrewFor(_coffeeId!);
+      } catch (_) {
+        // Ohne Verbindung einfach ohne Vorlage weiter.
+      }
+    }
     final draft = BrewDraft(
       coffeeId: _coffeeId,
       recipeId: _recipeId,
@@ -191,7 +199,7 @@ class _BrewAssistantScreenState extends ConsumerState<BrewAssistantScreen> with 
       grindSetting: widget.setup.grindSetting ?? last?.grindSetting,
       brewTimeSec: _elapsed.round(),
     );
-    context.go('/log/new', extra: draft);
+    router.go('/log/new', extra: draft);
   }
 
   // ------------------------------------------------------------------ Build
@@ -222,6 +230,7 @@ class _BrewAssistantScreenState extends ConsumerState<BrewAssistantScreen> with 
               ratio: _ratio,
               temp: _temp,
               method: _method,
+              bloomG: BrewMath.recipeBloom(_scaled) ?? BrewMath.bloom(_dose),
               locked: _running || _elapsed > 0,
               onCoffee: (id) => setState(() => _coffeeId = id),
               onRecipe: (id) {
@@ -242,24 +251,28 @@ class _BrewAssistantScreenState extends ConsumerState<BrewAssistantScreen> with 
 
             final timeline = _PhaseTimeline(phases: phases, elapsed: _elapsed, started: _elapsed > 0);
 
-            final timerCol = Column(mainAxisSize: MainAxisSize.min, children: [
-              _CircleTimer(
-                elapsed: _elapsed,
-                totalSec: total,
-                label: _phaseLabel(phases),
-                size: wide ? 300 : 240,
-              ),
-              const SizedBox(height: 16),
-              _WeightPanel(phases: phases, elapsed: _elapsed, totalWater: _water),
-              const SizedBox(height: 16),
-              _Controls(
-                running: _running,
-                canReset: _elapsed > 0,
-                onToggle: _toggle,
-                onReset: _reset,
-                onFinish: _elapsed > 0 ? _finish : null,
-              ),
-            ]);
+            final controls = _Controls(
+              running: _running,
+              canReset: _elapsed > 0,
+              onToggle: _toggle,
+              onReset: _reset,
+              onFinish: _elapsed > 0 ? _finish : null,
+            );
+            final weight = _WeightPanel(phases: phases, elapsed: _elapsed, totalWater: _water);
+            final ring = _CircleTimer(
+              elapsed: _elapsed,
+              totalSec: total,
+              label: _phaseLabel(phases),
+              size: wide ? 300 : 210,
+            );
+            // Auf dem Handy stehen die Bedienknöpfe direkt unter dem Ring,
+            // damit „Start“ ohne Scrollen erreichbar ist.
+            final timerCol = Column(
+              mainAxisSize: MainAxisSize.min,
+              children: wide
+                  ? [ring, const SizedBox(height: 16), weight, const SizedBox(height: 16), controls]
+                  : [ring, const SizedBox(height: 14), controls, const SizedBox(height: 14), weight],
+            );
 
             if (!wide) {
               return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
@@ -330,6 +343,7 @@ class _SetupCard extends StatelessWidget {
     required this.ratio,
     required this.temp,
     required this.method,
+    required this.bloomG,
     required this.locked,
     required this.onCoffee,
     required this.onRecipe,
@@ -346,6 +360,7 @@ class _SetupCard extends StatelessWidget {
   final double ratio;
   final double? temp;
   final BrewMethod method;
+  final double bloomG;
   final bool locked;
   final ValueChanged<String?> onCoffee;
   final ValueChanged<String?> onRecipe;
@@ -360,6 +375,7 @@ class _SetupCard extends StatelessWidget {
     return Panel(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         DropdownButtonFormField<String?>(
+          borderRadius: KRadius.surfaceBr,
           initialValue: selectable.any((c) => c.id == coffeeId) ? coffeeId : null,
           isExpanded: true,
           decoration: const InputDecoration(labelText: 'Kaffee', prefixIcon: Icon(Icons.coffee_outlined)),
@@ -378,6 +394,7 @@ class _SetupCard extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         DropdownButtonFormField<String?>(
+          borderRadius: KRadius.surfaceBr,
           initialValue: recipes.any((r) => r.id == recipeId) ? recipeId : null,
           isExpanded: true,
           decoration: InputDecoration(
@@ -393,6 +410,7 @@ class _SetupCard extends StatelessWidget {
         if (recipeId == null) ...[
           const SizedBox(height: 12),
           DropdownButtonFormField<BrewMethod>(
+            borderRadius: KRadius.surfaceBr,
             initialValue: method,
             decoration: const InputDecoration(labelText: 'Methode'),
             items: [for (final m in BrewMethod.values) DropdownMenuItem(value: m, child: Text(m.label))],
@@ -423,7 +441,7 @@ class _SetupCard extends StatelessWidget {
         Wrap(spacing: 16, runSpacing: 6, children: [
           _Fact(Icons.water_drop_outlined, 'Wasser', '${Fmt.num_(BrewMath.water(dose, ratio), decimals: 1)} g'),
           _Fact(Icons.thermostat_outlined, 'Temperatur', Fmt.temp(temp)),
-          if (!espresso) _Fact(Icons.bubble_chart_outlined, 'Bloom', '${Fmt.num_(BrewMath.bloom(dose), decimals: 0)} g'),
+          if (!espresso) _Fact(Icons.bubble_chart_outlined, 'Bloom', '${Fmt.num_(bloomG, decimals: 0)} g'),
         ]),
       ]),
     );

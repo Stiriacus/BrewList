@@ -87,7 +87,13 @@ class CoffeeCard extends ConsumerWidget {
                         TextSpan(text: ' / ${Fmt.num_(coffee.bagSizeG, decimals: 0)}g', style: t.bodySmall),
                       ]))
                     else
-                      Text('${Fmt.num_(coffee.remainingG, decimals: 0)} g übrig', style: t.bodySmall),
+                      Text(
+                        '${Fmt.num_(coffee.remainingG, decimals: 0)} g übrig',
+                        style: t.bodySmall?.copyWith(
+                          color: coffee.stockLevel == StockLevel.ok ? null : stockColor(coffee),
+                          fontWeight: coffee.stockLevel == StockLevel.ok ? null : FontWeight.w600,
+                        ),
+                      ),
                     const Spacer(),
                     if (stats.avgRating > 0) ...[
                       RatingStars(stats.avgRating, showValue: true, size: 16),
@@ -148,7 +154,7 @@ class ShelfCard extends ConsumerWidget {
             const SizedBox(height: 12),
             switch (coffee.status) {
               CoffeeStatus.active => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  FillBar(value: coffee.fillLevel),
+                  FillBar(value: coffee.fillLevel, color: stockColor(coffee)),
                   const SizedBox(height: 6),
                   Row(children: [
                     Text(

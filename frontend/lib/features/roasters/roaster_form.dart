@@ -66,8 +66,8 @@ class _RoasterFormState extends ConsumerState<RoasterForm> {
     );
     setState(() => _saving = true);
     try {
-      await ref.read(repositoryProvider).saveRoaster(r, image: _image);
-      nav.pop();
+      final saved = await ref.read(repositoryProvider).saveRoaster(r, image: _image);
+      nav.pop(saved);
       showMessage(m, 'Rösterei „${r.name}“ gespeichert');
     } catch (e) {
       setState(() => _saving = false);

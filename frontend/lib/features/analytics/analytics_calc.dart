@@ -53,6 +53,7 @@ class SweetSpot {
 class Analytics {
   Analytics({required List<Brew> brews, required this.coffees, required this.period, DateTime? now})
       : now = now ?? DateTime.now() {
+    firstBrewAt = brews.isEmpty ? null : brews.map((b) => b.brewedAt).reduce((a, b) => a.isBefore(b) ? a : b);
     final from = period.days == null ? null : _dayStart(this.now).subtract(Duration(days: period.days! - 1));
     this.from = from;
     this.brews = brews.where((b) => from == null || !b.brewedAt.isBefore(from)).where((b) => !b.brewedAt.isAfter(this.now)).toList()
@@ -63,17 +64,22 @@ class Analytics {
   final Period period;
   final DateTime now;
   late final DateTime? from;
+
+  /// Erste Brühung überhaupt (unabhängig vom Zeitraum).
+  late final DateTime? firstBrewAt;
   late final List<Brew> brews;
 
   static DateTime _dayStart(DateTime d) => DateTime(d.year, d.month, d.day);
 
   int get brewCount => brews.length;
 
-  /// Anzahl Tage im Zeitraum (bei „Gesamt“ seit der ersten Brühung).
+  /// Anzahl Tage im Zeitraum, höchstens seit der ersten Brühung überhaupt –
+  /// sonst ergäbe „1 Jahr“ bei 8 Wochen Daten einen viel zu kleinen Schnitt.
   int get days {
-    if (period.days != null) return period.days!;
-    if (brews.isEmpty) return 1;
-    return _dayStart(now).difference(_dayStart(brews.first.brewedAt)).inDays + 1;
+    final since = firstBrewAt == null ? null : _dayStart(now).difference(_dayStart(firstBrewAt!)).inDays + 1;
+    if (period.days == null) return since ?? 1;
+    if (since == null) return period.days!;
+    return since < period.days! ? (since < 1 ? 1 : since) : period.days!;
   }
 
   double get avgPerDay => brewCount / days;
@@ -119,8 +125,14 @@ class Analytics {
     }
     final total = counts.values.fold(0, (a, b) => a + b);
     return counts.entries.map((e) => Share(e.key, e.value, total == 0 ? 0.0 : e.value / total)).toList()
-      ..sort((a, b) => b.count.compareTo(a.count));
+      // List.sort ist nicht stabil → bei Gleichstand alphabetisch.
+      ..sort((a, b) {
+        final c = b.count.compareTo(a.count);
+        return c != 0 ? c : _label(a.key).compareTo(_label(b.key));
+      });
   }
+
+  static String _label(Object? k) => (k is BrewMethod ? k.label : '$k').toLowerCase();
 
   /// Aromen gewichtet nach Anzahl der Brühungen der jeweiligen Sorte.
   Map<String, int> get aromaWeights {
@@ -132,7 +144,10 @@ class Analytics {
         w[key] = (w[key] ?? 0) + 1;
       }
     }
-    return Map.fromEntries(w.entries.sorted((a, b) => b.value.compareTo(a.value)));
+    return Map.fromEntries(w.entries.sorted((a, b) {
+      final c = b.value.compareTo(a.value);
+      return c != 0 ? c : a.key.toLowerCase().compareTo(b.key.toLowerCase());
+    }));
   }
 
   /// Zeitreihe: Tage bei 7/30 Tagen, sonst Monate.
@@ -181,7 +196,9 @@ class Analytics {
     });
     list.sort((a, b) {
       final r = b.avgRating.compareTo(a.avgRating);
-      return r != 0 ? r : b.brews.compareTo(a.brews);
+      if (r != 0) return r;
+      final n = b.brews.compareTo(a.brews);
+      return n != 0 ? n : a.coffee.name.toLowerCase().compareTo(b.coffee.name.toLowerCase());
     });
     return list.take(limit).toList();
   }
@@ -190,7 +207,10 @@ class Analytics {
   /// gesamten Bestand – unabhängig vom Zeitraum).
   static SweetSpot? sweetSpot(List<Brew> allBrews, String coffeeId) {
     final rated = allBrews.where((b) => b.coffeeId == coffeeId && b.rating > 0).toList()
-      ..sort((a, b) => b.rating.compareTo(a.rating));
+      ..sort((a, b) {
+        final r = b.rating.compareTo(a.rating);
+        return r != 0 ? r : b.brewedAt.compareTo(a.brewedAt); // bei Gleichstand die neuesten
+      });
     if (rated.isEmpty) return null;
     final best = rated.first.rating;
     final top = rated.where((b) => b.rating >= best - 0.5).take(3).toList();

@@ -102,11 +102,15 @@ class CoffeeDetailPanel extends ConsumerWidget {
                 const Spacer(),
                 Text(
                   '${Fmt.num_(coffee.remainingG, decimals: 0)} g / ${Fmt.num_(coffee.bagSizeG, decimals: 0)} g',
-                  style: const TextStyle(fontFeatures: tabular, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    fontFeatures: tabular,
+                    fontWeight: FontWeight.w600,
+                    color: coffee.stockLevel == StockLevel.ok ? null : stockColor(coffee),
+                  ),
                 ),
               ]),
               const SizedBox(height: 6),
-              FillBar(value: coffee.fillLevel),
+              FillBar(value: coffee.fillLevel, color: stockColor(coffee)),
               const SizedBox(height: 4),
             ],
             Text(
@@ -142,7 +146,7 @@ class CoffeeDetailPanel extends ConsumerWidget {
                 child: OutlinedButton.icon(
                   onPressed: () => actions.logBrew(coffee),
                   icon: const Icon(Icons.edit_note),
-                  label: const Text('Brühung loggen'),
+                  label: const Text('Loggen', overflow: TextOverflow.ellipsis),
                 ),
               ),
               const SizedBox(width: 8),
@@ -150,7 +154,7 @@ class CoffeeDetailPanel extends ConsumerWidget {
                 child: OutlinedButton.icon(
                   onPressed: () => actions.addToShopping(coffee),
                   icon: const Icon(Icons.add_shopping_cart),
-                  label: const Text('Einkaufsliste', overflow: TextOverflow.ellipsis),
+                  label: const Text('Nachkaufen', overflow: TextOverflow.ellipsis),
                 ),
               ),
             ]),

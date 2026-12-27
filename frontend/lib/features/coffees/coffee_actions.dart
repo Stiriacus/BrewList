@@ -49,10 +49,15 @@ class CoffeeActions {
   Future<void> add() => showAdaptiveModal<void>(context, builder: (_) => const CoffeeFormModal());
 
   Future<bool> delete(Coffee c) async {
+    final n = (ref.read(brewsProvider).value ?? const []).where((b) => b.coffeeId == c.id).length;
     final ok = await confirm(
       context,
       title: '„${c.name}“ löschen?',
-      message: 'Alle zugehörigen Brühungen werden ebenfalls gelöscht. Tipp: Aufgebrauchte Packungen besser ins Archiv verschieben.',
+      message: n == 0
+          ? 'Die Sorte wird endgültig gelöscht.'
+          : '${n == 1 ? 'Die zugehörige Brühung wird' : 'Alle $n zugehörigen Brühungen werden'} ebenfalls gelöscht '
+              'und fehlen danach in Brüh-Log, Statistik und Export. '
+              'Tipp: Aufgebrauchte Packungen besser ins Archiv („Leer“) verschieben – dann bleibt alles erhalten.',
     );
     if (!ok) return false;
     await _run(() => _repo.deleteCoffee(c), '„${c.name}“ gelöscht');

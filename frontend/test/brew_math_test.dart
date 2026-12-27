@@ -28,7 +28,8 @@ void main() {
 
     test('Ratio-Label', () {
       expect(BrewMath.ratioLabel(16), '1:16');
-      expect(BrewMath.ratioLabel(16.216), '1:16.2');
+      expect(BrewMath.ratioLabel(16.216), '1:16,2');
+      expect(BrewMath.ratioLabel(16.67), '1:16,7');
       expect(BrewMath.ratioLabel(2), '1:2');
       expect(BrewMath.ratioLabel(0), '–');
     });
@@ -60,6 +61,27 @@ void main() {
       expect(scaled.totalWaterG, 300);
       expect(scaled.defaultDoseG, 20);
       expect(scaled.defaultRatio, 15);
+    });
+
+    test('Grammangaben im Anleitungstext werden mitskaliert', () {
+      const withText = [
+        RecipePhase(step: 1, title: 'Blooming', waterAddG: 50, durationSec: 45, instruction: 'Mit 50 g benetzen'),
+        RecipePhase(step: 2, title: '1. Aufguss', waterAddG: 50, durationSec: 20, instruction: 'Langsam bis 100 g gießen'),
+        RecipePhase(step: 3, title: '2. Aufguss', waterAddG: 150, durationSec: 20, instruction: 'Kreisend bis 250g gießen, 2 Min. warten'),
+      ];
+      final s = BrewMath.scalePhases(withText, 275);
+      expect(s.map((p) => p.waterAddG), [55, 55, 165]);
+      expect(s[0].instruction, 'Mit 55 g benetzen');
+      expect(s[1].instruction, 'Langsam bis 110 g gießen', reason: 'entspricht dem angezeigten Phasenziel');
+      expect(s[2].instruction, 'Kreisend bis 275g gießen, 2 Min. warten', reason: 'andere Zahlen bleiben');
+      expect(BrewMath.scalePhases(withText, 250)[1].instruction, 'Langsam bis 100 g gießen');
+    });
+
+    test('Bloom aus dem Rezept, falls Phase 1 eine Bloom-Phase ist', () {
+      const r = Recipe(name: 'X', phases: phases);
+      expect(BrewMath.recipeBloom(r), 50);
+      expect(BrewMath.recipeBloom(r.copyWith(phases: phases.sublist(1))), isNull);
+      expect(BrewMath.recipeBloom(null), isNull);
     });
 
     test('leere bzw. wasserlose Phasen bleiben unverändert', () {

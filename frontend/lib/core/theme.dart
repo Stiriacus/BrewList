@@ -16,6 +16,7 @@ abstract final class KColors {
   static const border = Color(0xFFE2D9CE);
   static const negative = Color(0xFF9B2C2C);
   static const positive = Color(0xFF3E7D4A);
+  static const warning = Color(0xFFB7791F); // Ocker: Bestand knapp
   static const disabledBg = Color(0xFFE8E2DA);
   static const disabledFg = Color(0xFF7A746E);
   static const hairline = Color(0x1A2D1E14);
@@ -32,12 +33,17 @@ abstract final class KColors {
   ];
 }
 
-/// Zwei Radien-Stufen: Flächen 8, Bedienelemente 4 (+ Pillen für Haupt-CTAs).
+/// Feste Radien-Stufen – nirgends eigene Werte verwenden:
+/// - [surface] 8: Karten, Panels, Dialoge, Menüs, Sheets, Navigations-Indikator
+/// - [control] 4: Buttons, Eingabefelder, Segment-Schalter, Checkboxen, Tooltips
+/// - [pill]: Chips und Tags (Filter, Methoden, Aromen, Rezept-Tags)
 abstract final class KRadius {
   static const surface = 8.0;
   static const control = 4.0;
+  static const pill = 999.0;
   static final surfaceBr = BorderRadius.circular(surface);
   static final controlBr = BorderRadius.circular(control);
+  static final pillBr = BorderRadius.circular(pill);
 }
 
 abstract final class KShadow {
@@ -190,7 +196,7 @@ class AppTheme {
         selectedColor: KColors.copperTint,
         disabledColor: KColors.disabledBg,
         side: const BorderSide(color: KColors.border),
-        shape: const StadiumBorder(),
+        shape: RoundedRectangleBorder(borderRadius: KRadius.pillBr),
         labelStyle: const TextStyle(color: KColors.text, fontSize: 13.5, fontWeight: FontWeight.w500),
         checkmarkColor: KColors.copper,
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
@@ -233,7 +239,7 @@ class AppTheme {
         selectedLabelTextStyle: TextStyle(color: KColors.copper, fontWeight: FontWeight.w600, fontSize: 12.5),
         unselectedLabelTextStyle: TextStyle(color: KColors.text, fontSize: 12.5),
         labelType: NavigationRailLabelType.all,
-        indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8))),
+        indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(KRadius.surface))),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: KColors.surface,
@@ -308,10 +314,33 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: KRadius.surfaceBr),
       ),
+      // Alle Radien kommen aus KRadius – keine Material-Standardwerte (28 px
+      // bei Sheets/Date-Picker, eckige Dropdown-Menüs) mischen sich darunter.
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: KColors.surface,
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(KRadius.surface))),
+      ),
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: KColors.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: KRadius.surfaceBr),
+        dayShape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: KRadius.controlBr)),
+        yearShape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: KRadius.controlBr)),
+      ),
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: KColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: KRadius.surfaceBr),
+        hourMinuteShape: RoundedRectangleBorder(borderRadius: KRadius.controlBr),
+        dayPeriodShape: RoundedRectangleBorder(borderRadius: KRadius.controlBr),
+      ),
+      menuTheme: MenuThemeData(
+        style: MenuStyle(
+          backgroundColor: const WidgetStatePropertyAll(KColors.surface),
+          surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+          shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: KRadius.surfaceBr)),
+        ),
       ),
       popupMenuTheme: PopupMenuThemeData(
         color: KColors.surface,

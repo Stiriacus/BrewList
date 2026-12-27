@@ -14,11 +14,18 @@ abstract final class BrewMath {
     return totalWaterG != null && b > totalWaterG ? totalWaterG : b;
   }
 
-  /// Formatiert eine Ratio als `1:16.2` (eine Nachkommastelle, ohne `.0`).
+  /// Bloom-Menge eines Rezepts, wenn seine erste Phase eine Bloom-Phase ist.
+  static double? recipeBloom(Recipe? r) {
+    final first = r?.phases.firstOrNull;
+    if (first == null || first.waterAddG <= 0) return null;
+    return first.title.toLowerCase().contains('bloom') ? first.waterAddG : null;
+  }
+
+  /// Formatiert eine Ratio als `1:16,2` (eine Nachkommastelle, ohne `,0`).
   static String ratioLabel(double ratio) {
     if (ratio <= 0) return '–';
     final s = ratio.toStringAsFixed(1);
-    return '1:${s.endsWith('.0') ? s.substring(0, s.length - 2) : s}';
+    return '1:${s.endsWith('.0') ? s.substring(0, s.length - 2) : s.replaceAll('.', ',')}';
   }
 
   /// Skaliert die Wassermengen der Phasen proportional auf [targetWaterG].
@@ -41,7 +48,39 @@ abstract final class BrewMath {
         scaled[lastIdx] = p.copyWith(waterAddG: _round(p.waterAddG + diff, decimals));
       }
     }
+    // Grammangaben im Anleitungstext mitskalieren („Langsam bis 100 g gießen“).
+    final targets = cumulativeTargets(scaled);
+    for (var i = 0; i < scaled.length; i++) {
+      final p = scaled[i];
+      if (p.instruction.isEmpty || factor == 1) continue;
+      scaled[i] = p.copyWith(
+        instruction: scaleInstruction(p.instruction, factor, snapTo: [p.waterAddG, targets[i]], decimals: decimals),
+      );
+    }
     return scaled;
+  }
+
+  static final _gramPattern = RegExp(r'(\d+(?:[.,]\d+)?)(\s?g\b)');
+
+  /// Skaliert alle Grammangaben (`100 g`, `50g`) eines Textes um [factor].
+  /// Liegt ein Ergebnis nahe an einem Wert aus [snapTo] (Phasen- oder
+  /// Zielmenge), wird genau dieser verwendet, damit Text und Anzeige übereinstimmen.
+  static String scaleInstruction(String text, double factor, {List<double> snapTo = const [], int decimals = 0}) {
+    return text.replaceAllMapped(_gramPattern, (m) {
+      final v = double.tryParse(m[1]!.replaceAll(',', '.'));
+      if (v == null) return m[0]!;
+      var scaled = _round(v * factor, decimals);
+      for (final t in snapTo) {
+        if (t > 0 && (scaled - t).abs() <= 2) {
+          scaled = t;
+          break;
+        }
+      }
+      final str = decimals == 0 || scaled == scaled.roundToDouble()
+          ? scaled.round().toString()
+          : scaled.toStringAsFixed(decimals).replaceAll('.', ',');
+      return '$str${m[2]}';
+    });
   }
 
   /// Skaliert ein komplettes Rezept auf neue Dosis/Ratio.

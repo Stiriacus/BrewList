@@ -159,6 +159,7 @@ class _RecipeEditorState extends ConsumerState<RecipeEditor> {
             const SizedBox(width: 12),
             Expanded(
               child: DropdownButtonFormField<BrewMethod>(
+                borderRadius: KRadius.surfaceBr,
                 initialValue: _method,
                 decoration: const InputDecoration(labelText: 'Methode'),
                 items: [for (final m in BrewMethod.values) DropdownMenuItem(value: m, child: Text(m.label))],

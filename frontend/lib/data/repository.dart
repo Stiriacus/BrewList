@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:pocketbase/pocketbase.dart';
@@ -73,6 +72,19 @@ class BrewListRepository {
 
   PocketBase get _pb => _ref.read(pbProvider);
 
+  // ---- Direkt vom Server lesen (unabhängig davon, ob die Streams schon geladen sind)
+
+  Future<List<T>> _fetch<T>(String col, T Function(Map<String, dynamic>) fromJson, {String? sort}) async {
+    final records = await _pb.collection(col).getFullList(sort: sort, batch: 500);
+    return [for (final r in records) fromJson(r.toJson())];
+  }
+
+  Future<List<Coffee>> fetchCoffees() => _fetch('coffees', Coffee.fromJson, sort: '-created');
+  Future<List<Brew>> fetchBrews() => _fetch('brews', Brew.fromJson, sort: '-brewed_at');
+  Future<List<Recipe>> fetchRecipes() => _fetch('recipes', Recipe.fromJson, sort: '-is_preset,name');
+  Future<List<Roaster>> fetchRoasters() => _fetch('roasters', Roaster.fromJson, sort: 'name');
+  Future<List<ShoppingItem>> fetchShopping() => _fetch('shopping_list', ShoppingItem.fromJson, sort: 'is_checked,-created');
+
   Future<Map<String, dynamic>> _create(String col, Map<String, dynamic> body, {UploadImage? image}) async {
     var rec = await _pb.collection(col).create(body: body);
     if (image != null) {
@@ -123,29 +135,33 @@ class BrewListRepository {
   // ------------------------------------------------------------- Brühungen
 
   /// Speichert eine Brühung und passt den Bestand der Sorte(n) automatisch an.
+  ///
+  /// Die tatsächlich abgezogene Menge wird an der Brühung gespeichert, damit
+  /// Bearbeiten und Löschen exakt diese Menge zurückbuchen.
   Future<BrewSaveResult> saveBrew(Brew brew, {Brew? previous}) async {
-    final json = brew.id.isEmpty
-        ? await _create('brews', brew.toJson())
-        : await _update('brews', brew.id, brew.toJson());
-    final saved = Brew.fromJson(json);
-    final depleted = await _applyStock(
+    final stock = await _computeStock(
       oldCoffeeId: previous?.coffeeId,
-      oldDoseG: previous?.doseG ?? 0,
-      newCoffeeId: saved.coffeeId,
-      newDoseG: saved.doseG,
+      oldDeductedG: previous?.refundableG ?? 0,
+      newCoffeeId: brew.coffeeId,
+      newDoseG: brew.doseG,
     );
+    final body = {...brew.toJson(), 'stock_deducted_g': stock.result.deductedG};
+    final json = brew.id.isEmpty ? await _create('brews', body) : await _update('brews', brew.id, body);
+    final saved = Brew.fromJson(json);
+    final depleted = await _writeStock(stock);
     return BrewSaveResult(saved, depleted);
   }
 
-  /// Löscht eine Brühung und bucht die Dosis zurück in den Bestand.
+  /// Löscht eine Brühung und bucht die abgezogene Menge zurück in den Bestand.
   Future<void> deleteBrew(Brew brew) async {
+    final stock = await _computeStock(oldCoffeeId: brew.coffeeId, oldDeductedG: brew.refundableG);
     await _delete('brews', brew.id);
-    await _applyStock(oldCoffeeId: brew.coffeeId, oldDoseG: brew.doseG);
+    await _writeStock(stock);
   }
 
-  Future<List<Coffee>> _applyStock({
+  Future<({InventoryResult result, Map<String, Coffee> coffees})> _computeStock({
     String? oldCoffeeId,
-    double oldDoseG = 0,
+    double oldDeductedG = 0,
     String? newCoffeeId,
     double newDoseG = 0,
   }) async {
@@ -159,28 +175,40 @@ class BrewListRepository {
         // Sorte gelöscht – nichts zu tun.
       }
     }
-    final changes = Inventory.applyBrewChange(
+    final result = Inventory.apply(
       coffees: coffees,
       oldCoffeeId: oldCoffeeId,
-      oldDoseG: oldDoseG,
+      oldDeductedG: oldDeductedG,
       newCoffeeId: newCoffeeId,
       newDoseG: newDoseG,
     );
+    return (result: result, coffees: coffees);
+  }
+
+  Future<List<Coffee>> _writeStock(({InventoryResult result, Map<String, Coffee> coffees}) stock) async {
     final depleted = <Coffee>[];
-    for (final ch in changes) {
+    for (final ch in stock.result.changes) {
       await _pb.collection('coffees').update(ch.coffeeId, body: {
         'remaining_g': ch.remainingG,
         'status': ch.status.api,
       });
-      if (ch.depleted) depleted.add(coffees[ch.coffeeId]!);
+      if (ch.depleted) depleted.add(stock.coffees[ch.coffeeId]!);
     }
-    if (changes.isNotEmpty) requestReload('coffees');
+    if (stock.result.changes.isNotEmpty) requestReload('coffees');
     return depleted;
   }
 
   /// Letzte Brühung einer Sorte (für „Letzte Parameter übernehmen“).
-  Brew? lastBrewFor(String coffeeId) =>
-      (_ref.read(brewsProvider).value ?? const <Brew>[]).firstWhereOrNull((b) => b.coffeeId == coffeeId);
+  Future<Brew?> lastBrewFor(String coffeeId) async {
+    final res = await _pb.collection('brews').getList(
+          page: 1,
+          perPage: 1,
+          sort: '-brewed_at',
+          filter: _pb.filter('coffee_id = {:id}', {'id': coffeeId}),
+          skipTotal: true,
+        );
+    return res.items.isEmpty ? null : Brew.fromJson(res.items.first.toJson());
+  }
 
   // --------------------------------------------------------------- Rezepte
 
