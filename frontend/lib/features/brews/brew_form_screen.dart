@@ -13,6 +13,7 @@ import '../../data/models/coffee.dart';
 import '../../data/models/enums.dart';
 import '../../data/repository.dart';
 import '../../data/settings_store.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/form_fields.dart';
 import '../../shared/widgets.dart';
 
@@ -45,7 +46,7 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
   BrewMethod _method = BrewMethod.v60;
   DateTime _brewedAt = DateTime.now();
   double _rating = 0;
-  final _sensory = <String, int>{'Säure': 0, 'Süße': 0, 'Körper': 0, 'Bitterkeit': 0, 'Aroma': 0};
+  final _sensory = <String, int>{'acidity': 0, 'sweetness': 0, 'body': 0, 'bitterness': 0, 'aroma': 0};
 
   @override
   void dispose() {
@@ -68,11 +69,11 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
         _rating = b.rating;
         _notes.text = b.notes;
         _sensory
-          ..['Säure'] = b.acidity
-          ..['Süße'] = b.sweetness
-          ..['Körper'] = b.body
-          ..['Bitterkeit'] = b.bitterness
-          ..['Aroma'] = b.aroma;
+          ..['acidity'] = b.acidity
+          ..['sweetness'] = b.sweetness
+          ..['body'] = b.body
+          ..['bitterness'] = b.bitterness
+          ..['aroma'] = b.aroma;
         _applyDraft(BrewDraft.fromBrew(b));
         return;
       }
@@ -104,22 +105,23 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
 
   Future<void> _takeLast() async {
     final m = ScaffoldMessenger.of(context);
+    final l = context.l10n;
     if (_coffeeId == null) return;
     final Brew? last;
     try {
       last = await ref.read(repositoryProvider).lastBrewFor(_coffeeId!);
     } catch (e) {
-      showMessage(m, 'Fehler: $e');
+      showMessage(m, l.commonError('$e'));
       return;
     }
     if (!mounted) return;
     final found = last;
     if (found == null) {
-      showMessage(m, 'Für diese Sorte gibt es noch keine Brühung.');
+      showMessage(m, l.brewsNoBrewForCoffee);
       return;
     }
     setState(() => _applyDraft(BrewDraft.fromBrew(found)));
-    showMessage(m, 'Parameter vom ${Fmt.dateTime(found.brewedAt)} übernommen');
+    showMessage(m, l.brewsParamsApplied(Fmt.dateTime(found.brewedAt)));
   }
 
   static int? _parseTime(String s) {
@@ -138,6 +140,7 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
     if (!_formKey.currentState!.validate()) return;
     final m = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
+    final l = context.l10n;
     final repo = ref.read(repositoryProvider);
     final brew = Brew(
       id: _original?.id ?? '',
@@ -152,11 +155,11 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
       grindSetting: _grind.text.trim(),
       brewTimeSec: _parseTime(_time.text),
       rating: _rating,
-      acidity: _sensory['Säure']!,
-      sweetness: _sensory['Süße']!,
-      body: _sensory['Körper']!,
-      bitterness: _sensory['Bitterkeit']!,
-      aroma: _sensory['Aroma']!,
+      acidity: _sensory['acidity']!,
+      sweetness: _sensory['sweetness']!,
+      body: _sensory['body']!,
+      bitterness: _sensory['bitterness']!,
+      aroma: _sensory['aroma']!,
       notes: _notes.text.trim(),
     );
     setState(() => _saving = true);
@@ -167,15 +170,15 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
       if (depleted != null) {
         showMessage(
           m,
-          '„${depleted.name}“ ist aufgebraucht (Bestand ≤ 0 g).',
-          action: SnackBarAction(label: 'Ins Archiv', onPressed: () => repo.setStatus(depleted, CoffeeStatus.empty)),
+          l.brewsDepleted(depleted.name),
+          action: SnackBarAction(label: l.brewsMoveToArchive, onPressed: () => repo.setStatus(depleted, CoffeeStatus.empty)),
         );
       } else {
-        showMessage(m, _original == null ? 'Brühung gespeichert – ${Fmt.grams(brew.doseG)} vom Bestand abgezogen' : 'Änderungen gespeichert');
+        showMessage(m, _original == null ? l.brewsSavedDeducted(Fmt.grams(brew.doseG)) : l.brewsChangesSaved);
       }
     } catch (e) {
       setState(() => _saving = false);
-      showMessage(m, 'Speichern fehlgeschlagen: $e');
+      showMessage(m, l.commonSaveFailed('$e'));
     }
   }
 
@@ -184,17 +187,25 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
     final brewsAsync = ref.watch(brewsProvider);
     final coffees = ref.watch(coffeesProvider).value ?? const <Coffee>[];
     final recipes = ref.watch(recipesProvider).value ?? const [];
+    final l = context.l10n;
+    final sensoryLabels = {
+      'acidity': l.brewsAcidity,
+      'sweetness': l.brewsSweetness,
+      'body': l.brewsBody,
+      'bitterness': l.brewsBitterness,
+      'aroma': l.brewsAroma,
+    };
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.editId == null ? 'Brühung loggen' : 'Brühung bearbeiten'),
+        title: Text(widget.editId == null ? l.brewsLogBrew : l.brewsEditTitle),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: FilledButton.icon(
               onPressed: _saving ? null : _save,
               icon: const Icon(Icons.check),
-              label: Text(_saving ? 'Speichert…' : 'Speichern'),
+              label: Text(_saving ? l.commonSaving : l.commonSave),
             ),
           ),
         ],
@@ -223,12 +234,12 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 760),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    const FormSection('Kaffee & Rezept'),
+                    FormSection(l.brewsSectionCoffeeRecipe),
                     DropdownButtonFormField<String>(
                       borderRadius: KRadius.surfaceBr,
                       initialValue: selectable.any((c) => c.id == _coffeeId) ? _coffeeId : null,
                       isExpanded: true,
-                      decoration: const InputDecoration(labelText: 'Kaffee *', prefixIcon: Icon(Icons.coffee_outlined)),
+                      decoration: InputDecoration(labelText: l.brewsCoffeeRequired, prefixIcon: const Icon(Icons.coffee_outlined)),
                       items: [
                         for (final c in selectable)
                           DropdownMenuItem(
@@ -236,7 +247,7 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
                             child: Text('${c.name} · ${Fmt.num_(c.remainingG, decimals: 0)} g', overflow: TextOverflow.ellipsis),
                           ),
                       ],
-                      validator: (v) => v == null ? 'Bitte eine Sorte wählen' : null,
+                      validator: (v) => v == null ? l.brewsSelectCoffee : null,
                       onChanged: (v) => setState(() => _coffeeId = v),
                     ),
                     Align(
@@ -244,7 +255,7 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
                       child: TextButton.icon(
                         onPressed: _coffeeId == null ? null : _takeLast,
                         icon: const Icon(Icons.history),
-                        label: const Text('Letzte Parameter dieser Sorte übernehmen'),
+                        label: Text(l.brewsTakeLast),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -253,7 +264,7 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
                         borderRadius: KRadius.surfaceBr,
                         initialValue: recipes.any((r) => r.id == _recipeId) ? _recipeId : null,
                         isExpanded: true,
-                        decoration: const InputDecoration(labelText: 'Rezept (optional)'),
+                        decoration: InputDecoration(labelText: l.brewsRecipeOptional),
                         items: [
                           const DropdownMenuItem(value: null, child: Text('–')),
                           for (final r in recipes) DropdownMenuItem(value: r.id, child: Text(r.name, overflow: TextOverflow.ellipsis)),
@@ -264,10 +275,10 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
                           if (r != null) _method = r.method;
                         }),
                       ),
-                      DateField(label: 'Zeitpunkt', value: _brewedAt, withTime: true, onChanged: (d) => setState(() => _brewedAt = d ?? _brewedAt)),
+                      DateField(label: l.brewsDateTime, value: _brewedAt, withTime: true, onChanged: (d) => setState(() => _brewedAt = d ?? _brewedAt)),
                     ),
                     const SizedBox(height: 16),
-                    const FieldLabel('Methode'),
+                    FieldLabel(l.brewsMethod),
                     Wrap(spacing: 8, runSpacing: 8, children: [
                       for (final mth in BrewMethod.values)
                         ChoiceChip(
@@ -279,15 +290,15 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
                         ),
                     ]),
                     const SizedBox(height: 20),
-                    const FormSection('Parameter'),
+                    FormSection(l.brewsParameters),
                     pair(
-                      NumberField(controller: _dose, label: 'Dosis', suffix: 'g', required: true, min: 0.1, onChanged: (_) => setState(() {})),
-                      NumberField(controller: _water, label: _method.isEspresso ? 'Ertrag' : 'Wasser', suffix: 'g', required: true, onChanged: (_) => setState(() {})),
+                      NumberField(controller: _dose, label: l.brewsDose, suffix: 'g', required: true, min: 0.1, onChanged: (_) => setState(() {})),
+                      NumberField(controller: _water, label: _method.isEspresso ? l.brewsYield : l.brewsWater, suffix: 'g', required: true, onChanged: (_) => setState(() {})),
                     ),
                     Padding(
                       padding: const EdgeInsets.only(top: 6, bottom: 12),
                       child: Text(
-                        'Ratio: ${BrewMath.ratioLabel(BrewMath.ratio(water, dose))}',
+                        l.brewsRatioValue(BrewMath.ratioLabel(BrewMath.ratio(water, dose))),
                         style: const TextStyle(color: KColors.copper, fontWeight: FontWeight.w600, fontFeatures: tabular),
                       ),
                     ),
@@ -299,20 +310,20 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                              'Nur noch ${Fmt.grams(available)} im Bestand – es werden höchstens ${Fmt.grams(available)} abgezogen.',
+                              l.brewsOverdraw(Fmt.grams(available)),
                               style: const TextStyle(fontSize: 13, color: KColors.muted),
                             ),
                           ),
                         ]),
                       ),
                     pair(
-                      NumberField(controller: _temp, label: 'Wassertemperatur', suffix: '°C', max: 100),
+                      NumberField(controller: _temp, label: l.brewsWaterTemp, suffix: '°C', max: 100),
                       TextFormField(
                         controller: _time,
                         keyboardType: TextInputType.datetime,
                         inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9:]'))],
-                        decoration: const InputDecoration(labelText: 'Brühzeit', hintText: 'm:ss, z. B. 2:45', suffixText: 'min'),
-                        validator: (v) => (v != null && v.trim().isNotEmpty && _parseTime(v) == null) ? 'Format m:ss' : null,
+                        decoration: InputDecoration(labelText: l.brewsBrewTime, hintText: l.brewsBrewTimeHint, suffixText: 'min'),
+                        validator: (v) => (v != null && v.trim().isNotEmpty && _parseTime(v) == null) ? l.brewsBrewTimeFormat : null,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -325,27 +336,27 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
                           controller: controller,
                           focusNode: focus,
                           onChanged: (v) => _grinder.text = v,
-                          decoration: const InputDecoration(labelText: 'Mühle', prefixIcon: Padding(
+                          decoration: InputDecoration(labelText: l.brewsGrinder, prefixIcon: const Padding(
                             padding: EdgeInsets.all(12),
                             child: SvgIcon('assets/icons/grinder.svg', size: 20),
                           )),
                         ),
                       ),
-                      TextFormField(controller: _grind, decoration: const InputDecoration(labelText: 'Mahlgrad', hintText: 'z. B. 22 Klicks')),
+                      TextFormField(controller: _grind, decoration: InputDecoration(labelText: l.brewsGrindSize, hintText: l.brewsGrindHint)),
                     ),
                     const SizedBox(height: 20),
-                    const FormSection('Bewertung & Sensorik'),
+                    FormSection(l.brewsSectionRating),
                     RatingInput(value: _rating, onChanged: (v) => setState(() => _rating = v)),
                     const SizedBox(height: 12),
-                    for (final key in _sensory.keys) _SensorySlider(label: key, value: _sensory[key]!, onChanged: (v) => setState(() => _sensory[key] = v)),
+                    for (final key in _sensory.keys) _SensorySlider(label: sensoryLabels[key]!, value: _sensory[key]!, onChanged: (v) => setState(() => _sensory[key] = v)),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _notes,
                       minLines: 3,
                       maxLines: 8,
-                      decoration: const InputDecoration(
-                        labelText: 'Notizen',
-                        hintText: 'Geschmackseindrücke, Anpassungen für das nächste Mal…',
+                      decoration: InputDecoration(
+                        labelText: l.brewsNotes,
+                        hintText: l.brewsNotesHint,
                         alignLabelWithHint: true,
                       ),
                     ),
@@ -353,7 +364,7 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
                     FilledButton.icon(
                       onPressed: _saving ? null : _save,
                       icon: const Icon(Icons.check),
-                      label: const Text('Brühung speichern'),
+                      label: Text(l.brewsSaveBrew),
                     ),
                     const SizedBox(height: 40),
                   ]),
@@ -382,7 +393,7 @@ class _SensorySlider extends StatelessWidget {
             min: 0,
             max: 5,
             divisions: 5,
-            label: value == 0 ? 'nicht bewertet' : '$value',
+            label: value == 0 ? context.l10n.brewsNotRated : '$value',
             onChanged: (v) => onChanged(v.round()),
           ),
         ),

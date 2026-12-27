@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/l10n.dart';
 import 'geolocation_stub.dart' if (dart.library.js_interop) 'geolocation_web.dart' as impl;
 
 /// Browser-Standort (nur nach Freigabe durch den Nutzer).
@@ -21,7 +22,7 @@ class LocationNotifier extends Notifier<UserLocation?> {
       state = UserLocation(r.$1, r.$2);
       return null;
     } catch (e) {
-      return 'Standort nicht verfügbar: $e';
+      return l10n.dataLocationUnavailable('$e');
     }
   }
 }

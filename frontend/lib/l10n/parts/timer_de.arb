@@ -1,0 +1,91 @@
+{
+  "timerTitle": "Brüh-Assistent",
+  "timerSubtitle": "Rezept wählen, Timer starten, Phasen folgen.",
+  "timerSteps": "Phasen",
+  "timerStepGuide": "Phasen-Leitfaden",
+  "timerFreeModeHint": "Freier Modus: Der Timer zählt hoch, ohne Phasen-Vorgaben.",
+  "timerStatusRunning": "Läuft",
+  "timerStatusPaused": "Pausiert",
+  "timerStatusReady": "Bereit",
+  "timerStatusDone": "Fertig",
+  "timerCoffee": "Kaffee",
+  "timerSelectCoffee": "– Kaffee wählen –",
+  "timerCoffeeInStock": "Vorrat",
+  "timerRecipe": "Rezept",
+  "timerFreeMode": "Freier Modus (ohne Phasen)",
+  "timerMethod": "Methode",
+  "timerDose": "Dosis",
+  "timerRatio": "Ratio",
+  "timerWater": "Wasser",
+  "timerTemperature": "Temperatur",
+  "timerBloom": "Bloom",
+  "timerDecrease": "{label} verringern",
+  "@timerDecrease": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "timerIncrease": "{label} erhöhen",
+  "@timerIncrease": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "timerPhaseWater": "+{add} g → Ziel {target} g",
+  "@timerPhaseWater": {
+    "placeholders": {
+      "add": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "timerPhaseNoWater": "Kein Wasser · {seconds} s",
+  "@timerPhaseNoWater": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "timerSemantics": "Timer {elapsed}",
+  "@timerSemantics": {
+    "placeholders": {
+      "elapsed": {
+        "type": "String"
+      }
+    }
+  },
+  "timerSemanticsOfTotal": "Timer {elapsed} von {total}",
+  "@timerSemanticsOfTotal": {
+    "placeholders": {
+      "elapsed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "timerWeight": "Gewicht",
+  "timerFlowRate": "Flow-Rate",
+  "timerScale": "Waage",
+  "timerTare": "Tara",
+  "timerDisconnect": "Trennen",
+  "timerTargetWater": "Soll-Wassermenge",
+  "timerPhaseTarget": "Phasenziel",
+  "timerConnecting": "Verbinde…",
+  "timerConnectScale": "Bluetooth-Waage verbinden",
+  "timerManualMode": "Manueller Modus – dieser Browser unterstützt kein Web Bluetooth (z. B. Safari/iPadOS).",
+  "timerPause": "Pause",
+  "timerResume": "Weiter",
+  "timerStart": "Start",
+  "timerReset": "Zurücksetzen",
+  "timerFinish": "Abschließen & Loggen"
+}

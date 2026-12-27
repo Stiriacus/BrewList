@@ -1,0 +1,19 @@
+{
+  "appTitle": "BrewList",
+  "commonSave": "Speichern",
+  "commonSaving": "Speichert…",
+  "commonCancel": "Abbrechen",
+  "commonDelete": "Löschen",
+  "commonEdit": "Bearbeiten",
+  "commonClose": "Schließen",
+  "commonAdd": "Hinzufügen",
+  "commonSearch": "Suchen",
+  "commonRetry": "Erneut versuchen",
+  "commonYes": "ja",
+  "commonNo": "nein",
+  "commonNone": "–",
+  "commonError": "Fehler: {error}",
+  "@commonError": {"placeholders": {"error": {"type": "String"}}},
+  "commonSaveFailed": "Speichern fehlgeschlagen: {error}",
+  "@commonSaveFailed": {"placeholders": {"error": {"type": "String"}}}
+}

@@ -1,0 +1,23 @@
+{
+  "coreNavCoffees": "Kaffeeliste",
+  "coreNavCoffeesShort": "Kaffee",
+  "coreNavTimer": "Brüh-Timer",
+  "coreNavTimerShort": "Timer",
+  "coreNavLog": "Brüh-Log",
+  "coreNavLogShort": "Log",
+  "coreNavRecipes": "Rezepte",
+  "coreNavRoasters": "Röstereien",
+  "coreNavInsights": "Einblicke",
+  "coreNavSettings": "Einstellungen",
+  "coreFreshnessUnknown": "Röstdatum unbekannt",
+  "coreFreshnessFuture": "{count, plural, =1{Röstung in 1 Tag} other{Röstung in {count} Tagen}}",
+  "@coreFreshnessFuture": {"placeholders": {"count": {"type": "int"}}},
+  "coreFreshnessToday": "Heute geröstet",
+  "coreFreshnessDaysAgo": "{count, plural, =1{Geröstet vor 1 Tag} other{Geröstet vor {count} Tagen}}",
+  "@coreFreshnessDaysAgo": {"placeholders": {"count": {"type": "int"}}},
+  "coreStageDegassing": "Ausgasen",
+  "coreStageOptimal": "Optimal",
+  "coreStageGood": "Gut",
+  "coreStageOver": "Über {days} Tage",
+  "@coreStageOver": {"placeholders": {"days": {"type": "String"}}}
+}

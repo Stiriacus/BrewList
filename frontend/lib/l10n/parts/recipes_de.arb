@@ -1,0 +1,101 @@
+{
+  "recipesTitle": "Rechner & Rezepte",
+  "recipesNewCustom": "Eigenes Rezept",
+  "recipesNewShort": "Neu",
+  "recipesLibrary": "Rezept-Bibliothek",
+  "recipesCalculator": "Brüh-Rechner",
+  "recipesFilter": "Filter",
+  "recipesEspresso": "Espresso",
+  "recipesCoffeeAmount": "Kaffeemenge",
+  "recipesBrewRatio": "Brühverhältnis",
+  "recipesYield": "Ertrag",
+  "recipesWater": "Wasser",
+  "recipesCoffee": "Kaffee",
+  "recipesBloomWater": "Bloom-Wasser",
+  "recipesBloomHint": "3 × Dosis",
+  "recipesScaleRecipe": "Rezept skalieren",
+  "recipesFreeMode": "Freier Modus",
+  "recipesBrewWithValues": "Mit diesen Werten brühen",
+  "recipesBrew": "Brühen",
+  "recipesEmptyTitle": "Keine Rezepte",
+  "recipesEmptyMessage": "Preset-Rezepte lassen sich in den Einstellungen wiederherstellen.",
+  "recipesDeleteConfirm": "„{name}“ löschen?",
+  "@recipesDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesDeleted": "Rezept gelöscht",
+  "recipesAuthorOwn": "Eigene",
+  "recipesPreset": "Preset",
+  "recipesActions": "Aktionen",
+  "recipesDuplicate": "Duplizieren & anpassen",
+  "recipesPhaseCount": "{count, plural, =1{1 Phase} other{{count} Phasen}}",
+  "@recipesPhaseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recipesCopyName": "{name} (Kopie)",
+  "@recipesCopyName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesDefaultPhaseTitle": "Phase {step}",
+  "@recipesDefaultPhaseTitle": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesDefaultBloomTitle": "Blooming",
+  "recipesDefaultBloomHint": "Gleichmäßig benetzen",
+  "recipesDefaultPourTitle": "Aufguss",
+  "recipesDefaultPourHint": "Kreisend aufgießen",
+  "recipesDefaultDrawdownTitle": "Drawdown",
+  "recipesDefaultDrawdownHint": "Abtropfen lassen",
+  "recipesSaved": "Rezept „{name}“ gespeichert",
+  "@recipesSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesEditTitle": "Rezept bearbeiten",
+  "recipesNewTitle": "Neues Rezept",
+  "recipesSectionGeneral": "Allgemein",
+  "recipesNameLabel": "Name *",
+  "recipesNameRequired": "Bitte einen Namen angeben",
+  "recipesAuthor": "Autor",
+  "recipesMethod": "Methode",
+  "recipesDose": "Dosis",
+  "recipesRatioLabel": "Ratio 1:",
+  "recipesTemp": "Temp.",
+  "recipesDescription": "Beschreibung",
+  "recipesPhases": "Phasen",
+  "recipesScaleWater": "Wassermengen auf {target} g skalieren",
+  "@recipesScaleWater": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesPhaseTitle": "Titel",
+  "recipesMoveUp": "Nach oben",
+  "recipesMoveDown": "Nach unten",
+  "recipesRemovePhase": "Phase entfernen",
+  "recipesWaterAdd": "+ Wasser",
+  "recipesDuration": "Dauer",
+  "recipesPourHint": "Gieß-Hinweis",
+  "recipesAddPhase": "Phase hinzufügen"
+}

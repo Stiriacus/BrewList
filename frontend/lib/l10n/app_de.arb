@@ -1,0 +1,1085 @@
+{
+  "@@locale": "de",
+  "brewsLogBrew": "Brühung loggen",
+  "brewsLogTitle": "Mein Brüh-Log",
+  "brewsEmptyTitle": "Noch keine Brühungen",
+  "brewsEmptyMessage": "Starte den Brüh-Assistenten oder logge eine Brühung direkt.",
+  "brewsToAssistant": "Zum Brüh-Assistenten",
+  "brewsNoMatchesTitle": "Keine Treffer",
+  "brewsNoMatchesMessage": "Filter anpassen.",
+  "brewsFilterAllCoffees": "Alle Sorten",
+  "brewsFilterCoffee": "Sorte",
+  "brewsFilterAllMethods": "Alle Methoden",
+  "brewsFilterAnyRating": "Jede Bewertung",
+  "brewsFilterMinRating": "ab {rating} ★",
+  "@brewsFilterMinRating": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsDeletedCoffee": "Gelöschte Sorte",
+  "brewsDetailTitle": "Brühung",
+  "brewsNotFound": "Brühung nicht gefunden",
+  "brewsDeleteTitle": "Brühung löschen?",
+  "brewsDeleteMessage": "Die Dosis von {dose} wird dem Bestand wieder gutgeschrieben.",
+  "@brewsDeleteMessage": {
+    "placeholders": {
+      "dose": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsDeleted": "Brühung gelöscht",
+  "brewsMoreActions": "Weitere Aktionen",
+  "brewsGoToCoffee": "Zur Sorte",
+  "brewsFlavorWheel": "Geschmacksrad",
+  "brewsFlavorWheelSemantics": "Geschmacksrad: {values}",
+  "@brewsFlavorWheelSemantics": {
+    "placeholders": {
+      "values": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsLegendThisBrew": "Diese Brühung",
+  "brewsLegendCoffeeAverage": "Ø dieser Sorte",
+  "brewsNoSensory": "Keine Sensorik-Werte erfasst. Über „Bearbeiten“ ergänzen.",
+  "brewsParameters": "Parameter",
+  "brewsDose": "Dosis",
+  "brewsWater": "Wasser",
+  "brewsRatio": "Ratio",
+  "brewsTemperature": "Temperatur",
+  "brewsBrewTimeTile": "Durchlaufzeit",
+  "brewsGrindSize": "Mahlgrad",
+  "brewsNotes": "Notizen",
+  "brewsNoNotes": "Keine Notizen.",
+  "brewsRepeatRecipe": "Dieses Rezept wiederholen",
+  "brewsLogWithParams": "Direkt mit diesen Parametern loggen",
+  "brewsAcidity": "Säure",
+  "brewsSweetness": "Süße",
+  "brewsBody": "Körper",
+  "brewsBitterness": "Bitterkeit",
+  "brewsAroma": "Aroma",
+  "brewsEditTitle": "Brühung bearbeiten",
+  "brewsNoBrewForCoffee": "Für diese Sorte gibt es noch keine Brühung.",
+  "brewsParamsApplied": "Parameter vom {date} übernommen",
+  "@brewsParamsApplied": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsDepleted": "„{name}“ ist aufgebraucht (Bestand ≤ 0 g).",
+  "@brewsDepleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsMoveToArchive": "Ins Archiv",
+  "brewsSavedDeducted": "Brühung gespeichert – {dose} vom Bestand abgezogen",
+  "@brewsSavedDeducted": {
+    "placeholders": {
+      "dose": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsChangesSaved": "Änderungen gespeichert",
+  "brewsSectionCoffeeRecipe": "Kaffee & Rezept",
+  "brewsCoffeeRequired": "Kaffee *",
+  "brewsSelectCoffee": "Bitte eine Sorte wählen",
+  "brewsTakeLast": "Letzte Parameter dieser Sorte übernehmen",
+  "brewsRecipeOptional": "Rezept (optional)",
+  "brewsDateTime": "Zeitpunkt",
+  "brewsMethod": "Methode",
+  "brewsYield": "Ertrag",
+  "brewsRatioValue": "Ratio: {ratio}",
+  "@brewsRatioValue": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsOverdraw": "Nur noch {available} im Bestand – es werden höchstens {available} abgezogen.",
+  "@brewsOverdraw": {
+    "placeholders": {
+      "available": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsWaterTemp": "Wassertemperatur",
+  "brewsBrewTime": "Brühzeit",
+  "brewsBrewTimeHint": "m:ss, z. B. 2:45",
+  "brewsBrewTimeFormat": "Format m:ss",
+  "brewsGrinder": "Mühle",
+  "brewsGrindHint": "z. B. 22 Klicks",
+  "brewsSectionRating": "Bewertung & Sensorik",
+  "brewsNotesHint": "Geschmackseindrücke, Anpassungen für das nächste Mal…",
+  "brewsSaveBrew": "Brühung speichern",
+  "brewsNotRated": "nicht bewertet",
+  "coffeesOpened": "„{name}“ geöffnet",
+  "@coffeesOpened": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesArchived": "„{name}“ ins Archiv verschoben",
+  "@coffeesArchived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesReactivated": "„{name}“ wieder aktiv",
+  "@coffeesReactivated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesAddedToShopping": "„{name}“ auf die Einkaufsliste gesetzt",
+  "@coffeesAddedToShopping": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesShow": "Anzeigen",
+  "coffeesDeleteTitle": "„{name}“ löschen?",
+  "@coffeesDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesDeleteMessageNone": "Die Sorte wird endgültig gelöscht.",
+  "coffeesDeleteMessageBrews": "{count, plural, =1{Die zugehörige Brühung wird ebenfalls gelöscht und fehlen danach in Brüh-Log, Statistik und Export. Tipp: Aufgebrauchte Packungen besser ins Archiv („Leer“) verschieben – dann bleibt alles erhalten.} other{Alle {count} zugehörigen Brühungen werden ebenfalls gelöscht und fehlen danach in Brüh-Log, Statistik und Export. Tipp: Aufgebrauchte Packungen besser ins Archiv („Leer“) verschieben – dann bleibt alles erhalten.}}",
+  "@coffeesDeleteMessageBrews": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coffeesDeleted": "„{name}“ gelöscht",
+  "@coffeesDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesFavoriteRemove": "Favorit entfernen",
+  "coffeesFavoriteAdd": "Als Favorit markieren",
+  "coffeesNotes": "Noten: {notes}",
+  "@coffeesNotes": {
+    "placeholders": {
+      "notes": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesUsedUp": "Aufgebraucht",
+  "coffeesGramsLeft": "{grams} g übrig",
+  "@coffeesGramsLeft": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesShelfRemaining": "Noch ~{remaining} g / {bag} g",
+  "@coffeesShelfRemaining": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      },
+      "bag": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesSealed": "versiegelt",
+  "coffeesOpen": "Öffnen",
+  "coffeesBoughtOn": "Gekauft am {date}",
+  "@coffeesBoughtOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesReorder": "Nachbestellen",
+  "coffeesCoffee": "Kaffee",
+  "coffeesNotFound": "Kaffee nicht gefunden",
+  "coffeesFavorite": "Favorit",
+  "coffeesRemaining": "Restmenge",
+  "coffeesBrewCount": "{count, plural, =1{1 Brühung} other{{count} Brühungen}}",
+  "@coffeesBrewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coffeesOpenBag": "Packung öffnen",
+  "coffeesStartAssistant": "Brüh-Assistent starten",
+  "coffeesLog": "Loggen",
+  "coffeesBuyAgain": "Nachkaufen",
+  "coffeesStartMethodBrew": "{method}-Brühung starten",
+  "@coffeesStartMethodBrew": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesOrigin": "Herkunft",
+  "coffeesRegion": "Region",
+  "coffeesProcess": "Aufbereitung",
+  "coffeesAltitude": "Anbauhöhe",
+  "coffeesRoastLevel": "Röstgrad",
+  "coffeesPrice": "Preis",
+  "coffeesRoastDate": "Röstdatum",
+  "coffeesLevelHigh": "Hoch",
+  "coffeesLevelMedium": "Mittel",
+  "coffeesLevelLow": "Niedrig",
+  "coffeesSensoryEmpty": "Sensorik-Ø erscheint nach der ersten bewerteten Brühung.",
+  "coffeesAcidity": "Säure",
+  "coffeesSweetness": "Süße",
+  "coffeesBody": "Körper",
+  "coffeesBitterness": "Bitterkeit",
+  "coffeesAroma": "Aroma",
+  "coffeesMoreActions": "Weitere Aktionen",
+  "coffeesShowBrews": "Brühungen anzeigen",
+  "coffeesMarkEmpty": "Als aufgebraucht markieren",
+  "coffeesReactivate": "Wieder aktivieren",
+  "coffeesFilterAll": "Alle",
+  "coffeesFilterActive": "Aktiv",
+  "coffeesFilterStock": "Vorrat",
+  "coffeesFilterEmpty": "Leer",
+  "coffeesFilterFavorites": "Favoriten",
+  "coffeesFilterLight": "Hell",
+  "coffeesFilterMedium": "Mittel",
+  "coffeesFilterDark": "Dunkel",
+  "coffeesAdd": "Kaffee hinzufügen",
+  "coffeesMyStock": "Mein Vorrat",
+  "coffeesListTitle": "Kaffeeliste",
+  "coffeesCatalog": "Katalog",
+  "coffeesShelf": "Regal",
+  "coffeesRoasterFilter": "Rösterei: {name}",
+  "@coffeesRoasterFilter": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesEmptyTitle": "Noch keine Kaffees",
+  "coffeesEmptyMessage": "Lege deine erste Packung an – aus der Liste importieren oder manuell erfassen.",
+  "coffeesNoResults": "Keine Treffer",
+  "coffeesNoResultsMessage": "Suchbegriff oder Filter anpassen.",
+  "coffeesSearchHint": "Kaffeesorte, Herkunft oder Rösterei suchen…",
+  "coffeesClearSearch": "Suche leeren",
+  "coffeesShelfActive": "Geöffnet / Aktiv",
+  "coffeesShelfActiveShort": "Aktiv",
+  "coffeesShelfStock": "Ungeöffnet / Vorrat",
+  "coffeesShelfStockShort": "Vorrat",
+  "coffeesShelfEmpty": "Aufgebraucht / Archiv",
+  "coffeesShelfEmptyShort": "Archiv",
+  "coffeesNoBags": "Keine Packungen",
+  "coffeesEditTitle": "Kaffee bearbeiten",
+  "coffeesTabImport": "Aus Liste importieren",
+  "coffeesTabManual": "Ergänzen / Manuell",
+  "coffeesImageLoadFailed": "Bild konnte nicht geladen werden: {error}",
+  "@coffeesImageLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesPickFirst": "Bitte zuerst eine Sorte aus der Liste wählen oder manuell erfassen.",
+  "coffeesChangesSaved": "Änderungen gespeichert",
+  "coffeesAdded": "„{name}“ hinzugefügt",
+  "@coffeesAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesSectionBasics": "Stammdaten",
+  "coffeesNameLabel": "Name *",
+  "coffeesNameRequired": "Bitte einen Namen angeben",
+  "coffeesRoaster": "Rösterei",
+  "coffeesRoasterLinked": "Mit gespeicherter Rösterei verknüpft",
+  "coffeesRoasterHelper": "Tippen für Vorschläge aus „Röstereien“",
+  "coffeesCountry": "Herkunftsland",
+  "coffeesAltitudeHint": "z. B. 1950m",
+  "coffeesTastingNotes": "Geschmacksnoten",
+  "coffeesSectionPurchase": "Kauf & Bestand",
+  "coffeesPurchaseDate": "Kaufdatum",
+  "coffeesBagSize": "Packungsgröße",
+  "coffeesRemainingCorrection": "Restmenge (Korrektur)",
+  "coffeesStatus": "Status",
+  "coffeesSectionPhoto": "Foto",
+  "coffeesReplacePhoto": "Foto ersetzen",
+  "coffeesChoosePhoto": "Foto auswählen",
+  "coffeesRemove": "Entfernen",
+  "coffeesPhotoHint": "Wird auf max. 1200 px Breite verkleinert.",
+  "coffeesImportSearchHint": "Sorte, Land, Region oder Geschmack suchen…",
+  "coffeesImportLocal": "Lokale Stammdaten ({count} Treffer). Externe API in den Einstellungen konfigurierbar.",
+  "@coffeesImportLocal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coffeesImportFallback": "Externe API nicht erreichbar – lokale Liste wird verwendet.",
+  "coffeesImportExternal": "Treffer aus externer Kaffee-API",
+  "coffeesImportEmptyMessage": "Im Tab „{tab}“ lässt sich jede Sorte frei erfassen.",
+  "@coffeesImportEmptyMessage": {
+    "placeholders": {
+      "tab": {
+        "type": "String"
+      }
+    }
+  },
+  "appTitle": "BrewList",
+  "commonSave": "Speichern",
+  "commonSaving": "Speichert…",
+  "commonCancel": "Abbrechen",
+  "commonDelete": "Löschen",
+  "commonEdit": "Bearbeiten",
+  "commonClose": "Schließen",
+  "commonAdd": "Hinzufügen",
+  "commonSearch": "Suchen",
+  "commonRetry": "Erneut versuchen",
+  "commonYes": "ja",
+  "commonNo": "nein",
+  "commonNone": "–",
+  "commonError": "Fehler: {error}",
+  "@commonError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "commonSaveFailed": "Speichern fehlgeschlagen: {error}",
+  "@commonSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "coreNavCoffees": "Kaffeeliste",
+  "coreNavCoffeesShort": "Kaffee",
+  "coreNavTimer": "Brüh-Timer",
+  "coreNavTimerShort": "Timer",
+  "coreNavLog": "Brüh-Log",
+  "coreNavLogShort": "Log",
+  "coreNavRecipes": "Rezepte",
+  "coreNavRoasters": "Röstereien",
+  "coreNavInsights": "Einblicke",
+  "coreNavSettings": "Einstellungen",
+  "coreFreshnessUnknown": "Röstdatum unbekannt",
+  "coreFreshnessFuture": "{count, plural, =1{Röstung in 1 Tag} other{Röstung in {count} Tagen}}",
+  "@coreFreshnessFuture": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coreFreshnessToday": "Heute geröstet",
+  "coreFreshnessDaysAgo": "{count, plural, =1{Geröstet vor 1 Tag} other{Geröstet vor {count} Tagen}}",
+  "@coreFreshnessDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coreStageDegassing": "Ausgasen",
+  "coreStageOptimal": "Optimal",
+  "coreStageGood": "Gut",
+  "coreStageOver": "Über {days} Tage",
+  "@coreStageOver": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "dataMethodVollautomat": "Vollautomat",
+  "dataMethodOther": "Andere",
+  "dataProcessWashed": "Gewaschen",
+  "dataProcessNatural": "Natural",
+  "dataProcessHoney": "Honey",
+  "dataProcessAnaerobic": "Anaerob",
+  "dataProcessOther": "Andere",
+  "dataRoastLight": "Hell",
+  "dataRoastMedium": "Mittel",
+  "dataRoastDark": "Dunkel",
+  "dataRoastOmni": "Omni",
+  "dataRoastLightLong": "Helle Röstung",
+  "dataRoastMediumLong": "Mittlere Röstung",
+  "dataRoastDarkLong": "Dunkle Röstung",
+  "dataRoastOmniLong": "Omni-Röstung",
+  "dataStatusActive": "Geöffnet",
+  "dataStatusStock": "Vorrat",
+  "dataStatusEmpty": "Aufgebraucht",
+  "dataCsvDate": "Datum",
+  "dataCsvCoffee": "Kaffee",
+  "dataCsvRoaster": "Rösterei",
+  "dataCsvMethod": "Methode",
+  "dataCsvRecipe": "Rezept",
+  "dataCsvDose": "Dosis (g)",
+  "dataCsvWater": "Wasser (g)",
+  "dataCsvRatio": "Ratio",
+  "dataCsvTemp": "Temperatur (°C)",
+  "dataCsvGrinder": "Mühle",
+  "dataCsvGrindSetting": "Mahlgrad",
+  "dataCsvBrewTime": "Brühzeit (s)",
+  "dataCsvRating": "Bewertung",
+  "dataCsvAcidity": "Säure",
+  "dataCsvSweetness": "Süße",
+  "dataCsvBody": "Körper",
+  "dataCsvBitterness": "Bitterkeit",
+  "dataCsvAroma": "Aroma",
+  "dataCsvNotes": "Notizen",
+  "dataCsvName": "Name",
+  "dataCsvCountry": "Land",
+  "dataCsvRegion": "Region",
+  "dataCsvAltitude": "Höhe",
+  "dataCsvProcess": "Aufbereitung",
+  "dataCsvRoastLevel": "Röstgrad",
+  "dataCsvTastingNotes": "Geschmacksnoten",
+  "dataCsvPurchaseDate": "Kaufdatum",
+  "dataCsvRoastDate": "Röstdatum",
+  "dataCsvBagSize": "Packung (g)",
+  "dataCsvRemaining": "Rest (g)",
+  "dataCsvPrice": "Preis (€)",
+  "dataCsvStatus": "Status",
+  "dataCsvFavorite": "Favorit",
+  "dataScaleNoneSelected": "Keine Waage ausgewählt.",
+  "dataScaleNeedsHttps": "Web Bluetooth benötigt HTTPS oder localhost.",
+  "dataScaleConnectFailed": "Verbindung fehlgeschlagen: {error}",
+  "@dataScaleConnectFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "dataScaleUnsupported": "Web Bluetooth nicht verfügbar",
+  "dataScaleNoProtocol": "Waage verbunden, aber kein unterstütztes Protokoll gefunden.",
+  "dataLocationUnavailable": "Standort nicht verfügbar: {error}",
+  "@dataLocationUnavailable": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "dataLocationNoAccess": "Kein Standortzugriff",
+  "dataLocationNotSupported": "Geolocation nicht verfügbar",
+  "dataLocationDenied": "abgelehnt",
+  "insightsPeriodWeek": "7 Tage",
+  "insightsPeriodMonth": "30 Tage",
+  "insightsPeriodYear": "1 Jahr",
+  "insightsPeriodAll": "Gesamt",
+  "insightsUnknown": "Unbekannt",
+  "insightsMonthsShort": "Jan,Feb,Mär,Apr,Mai,Jun,Jul,Aug,Sep,Okt,Nov,Dez",
+  "@insightsMonthsShort": {
+    "description": "Zwölf Monatskürzel, durch Komma getrennt (Achsenbeschriftung)."
+  },
+  "insightsDayLabel": "{day}.{month}.",
+  "@insightsDayLabel": {
+    "description": "Kurzes Datum auf der Diagrammachse.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsTitle": "Einblicke",
+  "insightsEmptyTitle": "Noch keine Daten",
+  "insightsEmptyMessage": "Statistiken erscheinen, sobald Brühungen geloggt sind.",
+  "insightsKpiBrews": "Brühungen",
+  "insightsKpiBrewsSub": "Ø {avg} / Tag",
+  "@insightsKpiBrewsSub": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsKpiConsumption": "Verbrauch",
+  "insightsKpiConsumptionSub": "{grams} g / Tasse",
+  "@insightsKpiConsumptionSub": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsKpiCost": "Kaffeekosten",
+  "insightsKpiCostSub": "Ø {avg} / Tasse · Käufe {spend}",
+  "@insightsKpiCostSub": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      },
+      "spend": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsKpiTopMethod": "Top-Methode",
+  "insightsKpiTopMethodSub": "{percent} % · Ø {rating} ★",
+  "@insightsKpiTopMethodSub": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsKpiTopMethodSubNone": "Ø {rating} ★",
+  "@insightsKpiTopMethodSubNone": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsChartHistory": "Verlauf",
+  "insightsMetricCups": "Tassen",
+  "insightsMetricGrams": "Gramm",
+  "insightsMetricRating": "Ø ★",
+  "insightsTooltipCups": "{value} Tassen",
+  "@insightsTooltipCups": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsChartOrigins": "Herkunftsländer",
+  "insightsChartMethods": "Zubereitungsarten",
+  "insightsChartAromas": "Aromen-Tag-Cloud",
+  "insightsChartTopCoffees": "Top-Sorten",
+  "insightsChartSweetSpot": "Sweet-Spot",
+  "insightsSweetSpotEmpty": "Bewerte Brühungen, um die besten Parameter je Sorte zu sehen.",
+  "insightsSweetSpotCoffee": "Sorte",
+  "insightsSweetSpotBasedOn": "{count, plural, =1{Basierend auf der bestbewerteten Brühung (Ø {rating} ★)} other{Basierend auf den {count} bestbewerteten Brühungen (Ø {rating} ★)}}",
+  "@insightsSweetSpotBasedOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsSweetSpotTemp": "Temperatur",
+  "insightsSweetSpotRatio": "Ratio",
+  "insightsSweetSpotGrind": "Mahlgrad",
+  "insightsSweetSpotMethod": "Methode",
+  "insightsSweetSpotGrinder": "Mühle: {grinder}",
+  "@insightsSweetSpotGrinder": {
+    "placeholders": {
+      "grinder": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsNoData": "Keine Daten",
+  "insightsOther": "Sonstige",
+  "insightsAromasEmpty": "Noch keine Geschmacksnoten bei den gebrühten Kaffees hinterlegt.",
+  "insightsBrewedTimes": "{count}× gebrüht",
+  "@insightsBrewedTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsRankingEmpty": "Noch keine bewerteten Brühungen im Zeitraum.",
+  "insightsRatedBrews": "{count, plural, =1{1 bewertete Brühung} other{{count} bewertete Brühungen}}",
+  "@insightsRatedBrews": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recipesTitle": "Rechner & Rezepte",
+  "recipesNewCustom": "Eigenes Rezept",
+  "recipesNewShort": "Neu",
+  "recipesLibrary": "Rezept-Bibliothek",
+  "recipesCalculator": "Brüh-Rechner",
+  "recipesFilter": "Filter",
+  "recipesEspresso": "Espresso",
+  "recipesCoffeeAmount": "Kaffeemenge",
+  "recipesBrewRatio": "Brühverhältnis",
+  "recipesYield": "Ertrag",
+  "recipesWater": "Wasser",
+  "recipesCoffee": "Kaffee",
+  "recipesBloomWater": "Bloom-Wasser",
+  "recipesBloomHint": "3 × Dosis",
+  "recipesScaleRecipe": "Rezept skalieren",
+  "recipesFreeMode": "Freier Modus",
+  "recipesBrewWithValues": "Mit diesen Werten brühen",
+  "recipesBrew": "Brühen",
+  "recipesEmptyTitle": "Keine Rezepte",
+  "recipesEmptyMessage": "Preset-Rezepte lassen sich in den Einstellungen wiederherstellen.",
+  "recipesDeleteConfirm": "„{name}“ löschen?",
+  "@recipesDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesDeleted": "Rezept gelöscht",
+  "recipesAuthorOwn": "Eigene",
+  "recipesPreset": "Preset",
+  "recipesActions": "Aktionen",
+  "recipesDuplicate": "Duplizieren & anpassen",
+  "recipesPhaseCount": "{count, plural, =1{1 Phase} other{{count} Phasen}}",
+  "@recipesPhaseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recipesCopyName": "{name} (Kopie)",
+  "@recipesCopyName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesDefaultPhaseTitle": "Phase {step}",
+  "@recipesDefaultPhaseTitle": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesDefaultBloomTitle": "Blooming",
+  "recipesDefaultBloomHint": "Gleichmäßig benetzen",
+  "recipesDefaultPourTitle": "Aufguss",
+  "recipesDefaultPourHint": "Kreisend aufgießen",
+  "recipesDefaultDrawdownTitle": "Drawdown",
+  "recipesDefaultDrawdownHint": "Abtropfen lassen",
+  "recipesSaved": "Rezept „{name}“ gespeichert",
+  "@recipesSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesEditTitle": "Rezept bearbeiten",
+  "recipesNewTitle": "Neues Rezept",
+  "recipesSectionGeneral": "Allgemein",
+  "recipesNameLabel": "Name *",
+  "recipesNameRequired": "Bitte einen Namen angeben",
+  "recipesAuthor": "Autor",
+  "recipesMethod": "Methode",
+  "recipesDose": "Dosis",
+  "recipesRatioLabel": "Ratio 1:",
+  "recipesTemp": "Temp.",
+  "recipesDescription": "Beschreibung",
+  "recipesPhases": "Phasen",
+  "recipesScaleWater": "Wassermengen auf {target} g skalieren",
+  "@recipesScaleWater": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesPhaseTitle": "Titel",
+  "recipesMoveUp": "Nach oben",
+  "recipesMoveDown": "Nach unten",
+  "recipesRemovePhase": "Phase entfernen",
+  "recipesWaterAdd": "+ Wasser",
+  "recipesDuration": "Dauer",
+  "recipesPourHint": "Gieß-Hinweis",
+  "recipesAddPhase": "Phase hinzufügen",
+  "roastersAdd": "Rösterei hinzufügen",
+  "roastersTitle": "Röstereien & Herkunft",
+  "roastersRoaster": "Rösterei",
+  "roastersSelectPrompt": "Rösterei wählen",
+  "roastersTabMap": "Karte",
+  "roastersTabList": "Liste",
+  "roastersSearchHint": "Rösterei oder Stadt suchen…",
+  "roastersShowDistance": "Entfernung anzeigen",
+  "roastersEmpty": "Keine Röstereien",
+  "roastersNotFound": "Rösterei nicht gefunden",
+  "roastersDeleteConfirmTitle": "„{name}“ löschen?",
+  "@roastersDeleteConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roastersDeleteConfirmMessage": "Verknüpfte Kaffees bleiben erhalten.",
+  "roastersDeleted": "Rösterei gelöscht",
+  "roastersLocationUnknown": "Ort unbekannt",
+  "roastersPhilosophy": "Philosophie",
+  "roastersMyCoffees": "Meine Kaffees ({count})",
+  "@roastersMyCoffees": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "roastersNoCoffees": "Noch keine Kaffees dieser Rösterei.",
+  "roastersFilterBeans": "Bohnen dieser Rösterei filtern",
+  "roastersEditTitle": "Rösterei bearbeiten",
+  "roastersSaved": "Rösterei „{name}“ gespeichert",
+  "@roastersSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roastersNameLabel": "Name *",
+  "roastersNameRequired": "Bitte einen Namen angeben",
+  "roastersCity": "Stadt",
+  "roastersCountry": "Land",
+  "roastersFocus": "Fokus",
+  "roastersFocusHint": "z. B. Spezialisiert auf helle Röstungen",
+  "roastersWebsite": "Website",
+  "roastersSectionLocation": "Standort",
+  "roastersMapHint": "Auf die Karte tippen, um die Koordinaten zu setzen.",
+  "roastersLatitude": "Breitengrad",
+  "roastersLongitude": "Längengrad",
+  "roastersSectionPhoto": "Foto",
+  "roastersPickPhoto": "Foto auswählen",
+  "roastersReplacePhoto": "Foto ersetzen",
+  "roastersMapAttribution": "© OpenStreetMap-Mitwirkende",
+  "roastersZoomIn": "Vergrößern",
+  "roastersZoomOut": "Verkleinern",
+  "settingsTitle": "Einstellungen",
+  "settingsShoppingTitle": "Einkaufsliste",
+  "settingsShoppingSubtitle": "Zum Nachbestellen markierte Kaffees",
+  "settingsShoppingAddTitle": "Zur Einkaufsliste",
+  "settingsShoppingCoffeeLabel": "Kaffee *",
+  "settingsShoppingRoasterLabel": "Rösterei",
+  "settingsShoppingBagSizeLabel": "Packungsgröße",
+  "settingsToStockTitle": "„{name}“ in den Vorrat",
+  "@settingsToStockTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsToStockMessage": "Neue Packung mit {grams} g als „Vorrat“ anlegen.",
+  "@settingsToStockMessage": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsToStockPriceLabel": "Preis (optional)",
+  "settingsToStockConfirm": "Übernehmen",
+  "settingsToStockDone": "„{name}“ als Vorrat angelegt",
+  "@settingsToStockDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsShoppingEmpty": "Die Einkaufsliste ist leer. Aufgebrauchte Packungen lassen sich im Regal mit „Nachbestellen“ hinzufügen.",
+  "settingsShoppingToStockTooltip": "Als neuen Bestand übernehmen",
+  "settingsShoppingAddButton": "Eintrag hinzufügen",
+  "settingsEquipmentTitle": "Equipment & Quellen",
+  "settingsEquipmentSubtitle": "Standardwerte für neue Brühungen",
+  "settingsSaved": "Einstellungen gespeichert (nur auf diesem Gerät)",
+  "settingsDefaultGrinder": "Standard-Mühle",
+  "settingsDefaultGrinderHint": "z. B. Comandante C40",
+  "settingsDefaultMethod": "Standard-Methode",
+  "settingsDose": "Dosis",
+  "settingsRatio": "Ratio 1:",
+  "settingsTemp": "Temp.",
+  "settingsDataSources": "Datenquellen",
+  "settingsServerUrl": "PocketBase-URL",
+  "settingsServerUrlHint": "leer = {origin}",
+  "@settingsServerUrlHint": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsServerUrlHelper": "Leer lassen, wenn App und Backend über denselben Nginx laufen.",
+  "settingsExternalApi": "Externe Kaffee-API (optional)",
+  "settingsExternalApiHint": "https://…/coffees?search={q}",
+  "@settingsExternalApiHint": {
+    "description": "{q} wird als Literal „{q}“ übergeben.",
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsExternalApiHelper": "{q} = Suchbegriff. Ohne URL wird die lokale Liste genutzt.",
+  "@settingsExternalApiHelper": {
+    "description": "{q} wird als Literal „{q}“ übergeben.",
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTiles": "Karten-Kacheln",
+  "settingsTilesHelper": "Standard: OpenStreetMap",
+  "settingsLanguageTitle": "Sprache / Language",
+  "settingsLanguageSubtitle": "Sprache der Oberfläche",
+  "settingsLanguageLabel": "Sprache",
+  "settingsLanguageSystem": "System ({language})",
+  "@settingsLanguageSystem": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsExportTitle": "Daten-Export",
+  "settingsExportSubtitle": "Backup und Tabellen für Excel/Calc",
+  "settingsExportFileBrews": "bruehungen",
+  "@settingsExportFileBrews": {
+    "description": "Teil des Dateinamens, nur ASCII ohne Leerzeichen."
+  },
+  "settingsExportFileCoffees": "kaffees",
+  "@settingsExportFileCoffees": {
+    "description": "Teil des Dateinamens, nur ASCII ohne Leerzeichen."
+  },
+  "settingsExportFailed": "Export fehlgeschlagen: {error}",
+  "@settingsExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPresetsComplete": "Alle Preset-Rezepte sind vorhanden",
+  "settingsPresetsRestored": "{count, plural, =1{1 Preset-Rezept wiederhergestellt} other{{count} Preset-Rezepte wiederhergestellt}}",
+  "@settingsPresetsRestored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsDemoConfirmTitle": "Demo-Daten laden?",
+  "settingsDemoConfirmMessage": "Legt 6 Beispiel-Kaffees und 40 Brühungen an. Sie lassen sich danach einzeln löschen.",
+  "settingsDemoConfirmOk": "Laden",
+  "settingsDemoLoading": "Demo-Daten werden angelegt…",
+  "settingsDemoDone": "Demo-Daten angelegt",
+  "settingsExportJson": "Komplett-Backup (.json)",
+  "settingsExportBrews": "Brühungen (.csv)",
+  "settingsExportCoffees": "Kaffees (.csv)",
+  "settingsExportCsvHint": "CSV: UTF-8 mit BOM, Semikolon und Dezimalkomma – öffnet direkt in Excel.",
+  "settingsRestorePresets": "Preset-Rezepte wiederherstellen",
+  "settingsLoadDemo": "Demo-Daten laden",
+  "settingsSystemTitle": "System-Status",
+  "settingsConnected": "Verbunden",
+  "settingsUnreachable": "Nicht erreichbar",
+  "settingsStatusError": "Fehler",
+  "settingsBluetooth": "Web Bluetooth (Waage)",
+  "settingsAvailable": "Verfügbar",
+  "settingsUnavailable": "Nicht verfügbar",
+  "settingsAppVersion": "App-Version",
+  "settingsCheckAgain": "Erneut prüfen",
+  "sharedStarsHalf": "{value} Sterne",
+  "@sharedStarsHalf": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedStars": "{count, plural, =1{1 Stern} other{{count} Sterne}}",
+  "@sharedStars": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFreshnessTooltip": "Röstdatum liegt mehr als {days} Tage zurück",
+  "@sharedFreshnessTooltip": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedFreshnessBadge": "> {days} Tage",
+  "@sharedFreshnessBadge": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedNoConnectionTitle": "Keine Verbindung zum Server",
+  "sharedNoConnectionMessage": "PocketBase unter {url} ist nicht erreichbar. Läuft der Backend-Container? Die Server-URL lässt sich in den Einstellungen anpassen.",
+  "@sharedNoConnectionMessage": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedRequired": "Pflichtfeld",
+  "sharedInvalidNumber": "Ungültige Zahl",
+  "sharedMin": "Mindestens {value}",
+  "@sharedMin": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedMax": "Höchstens {value}",
+  "@sharedMax": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedDatePickerHelp": "Datum",
+  "sharedClear": "Leeren",
+  "sharedTagHint": "Note eingeben und Enter drücken",
+  "sharedNavMore": "Mehr",
+  "timerTitle": "Brüh-Assistent",
+  "timerSubtitle": "Rezept wählen, Timer starten, Phasen folgen.",
+  "timerSteps": "Phasen",
+  "timerStepGuide": "Phasen-Leitfaden",
+  "timerFreeModeHint": "Freier Modus: Der Timer zählt hoch, ohne Phasen-Vorgaben.",
+  "timerStatusRunning": "Läuft",
+  "timerStatusPaused": "Pausiert",
+  "timerStatusReady": "Bereit",
+  "timerStatusDone": "Fertig",
+  "timerCoffee": "Kaffee",
+  "timerSelectCoffee": "– Kaffee wählen –",
+  "timerCoffeeInStock": "Vorrat",
+  "timerRecipe": "Rezept",
+  "timerFreeMode": "Freier Modus (ohne Phasen)",
+  "timerMethod": "Methode",
+  "timerDose": "Dosis",
+  "timerRatio": "Ratio",
+  "timerWater": "Wasser",
+  "timerTemperature": "Temperatur",
+  "timerBloom": "Bloom",
+  "timerDecrease": "{label} verringern",
+  "@timerDecrease": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "timerIncrease": "{label} erhöhen",
+  "@timerIncrease": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "timerPhaseWater": "+{add} g → Ziel {target} g",
+  "@timerPhaseWater": {
+    "placeholders": {
+      "add": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "timerPhaseNoWater": "Kein Wasser · {seconds} s",
+  "@timerPhaseNoWater": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "timerSemantics": "Timer {elapsed}",
+  "@timerSemantics": {
+    "placeholders": {
+      "elapsed": {
+        "type": "String"
+      }
+    }
+  },
+  "timerSemanticsOfTotal": "Timer {elapsed} von {total}",
+  "@timerSemanticsOfTotal": {
+    "placeholders": {
+      "elapsed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "timerWeight": "Gewicht",
+  "timerFlowRate": "Flow-Rate",
+  "timerScale": "Waage",
+  "timerTare": "Tara",
+  "timerDisconnect": "Trennen",
+  "timerTargetWater": "Soll-Wassermenge",
+  "timerPhaseTarget": "Phasenziel",
+  "timerConnecting": "Verbinde…",
+  "timerConnectScale": "Bluetooth-Waage verbinden",
+  "timerManualMode": "Manueller Modus – dieser Browser unterstützt kein Web Bluetooth (z. B. Safari/iPadOS).",
+  "timerPause": "Pause",
+  "timerResume": "Weiter",
+  "timerStart": "Start",
+  "timerReset": "Zurücksetzen",
+  "timerFinish": "Abschließen & Loggen"
+}

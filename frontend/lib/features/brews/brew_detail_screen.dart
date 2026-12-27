@@ -7,6 +7,7 @@ import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../data/models/brew.dart';
 import '../../data/repository.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/widgets.dart';
 import '../coffees/coffee_providers.dart';
 import '../timer/brew_assistant_screen.dart';
@@ -20,12 +21,12 @@ class BrewDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(brewsProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Brühung')),
+      appBar: AppBar(title: Text(context.l10n.brewsDetailTitle)),
       body: AsyncBody(
         value: async,
         builder: (list) {
           final brew = list.where((b) => b.id == id).firstOrNull;
-          if (brew == null) return const EmptyState(title: 'Brühung nicht gefunden');
+          if (brew == null) return EmptyState(title: context.l10n.brewsNotFound);
           return Align(
             alignment: Alignment.topCenter,
             child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 760), child: BrewDetailPanel(brew: brew)),
@@ -43,15 +44,16 @@ class BrewDetailPanel extends ConsumerWidget {
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final m = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
+    final l = context.l10n;
     final ok = await confirm(context,
-        title: 'Brühung löschen?', message: 'Die Dosis von ${Fmt.grams(brew.doseG)} wird dem Bestand wieder gutgeschrieben.');
+        title: l.brewsDeleteTitle, message: l.brewsDeleteMessage(Fmt.grams(brew.doseG)));
     if (!ok) return;
     try {
       await ref.read(repositoryProvider).deleteBrew(brew);
       if (router.state.pathParameters['id'] != null) router.go('/log');
-      showMessage(m, 'Brühung gelöscht');
+      showMessage(m, l.brewsDeleted);
     } catch (e) {
-      showMessage(m, 'Fehler: $e');
+      showMessage(m, l.commonError('$e'));
     }
   }
 
@@ -62,14 +64,15 @@ class BrewDetailPanel extends ConsumerWidget {
     final stats = ref.watch(coffeeStatsProvider)[brew.coffeeId];
     final t = Theme.of(context).textTheme;
     final wide = MediaQuery.sizeOf(context).width >= 560;
+    final l = context.l10n;
 
     final tiles = [
-      ('Dosis', Fmt.grams(brew.doseG), Icons.scale_outlined),
-      ('Wasser', Fmt.grams(brew.waterG), Icons.water_drop_outlined),
-      ('Ratio', BrewMath.ratioLabel(brew.ratio), Icons.balance_outlined),
-      ('Temperatur', Fmt.temp(brew.waterTempC), Icons.thermostat_outlined),
-      ('Durchlaufzeit', brew.brewTimeSec == null ? '–' : '${Fmt.duration(brew.brewTimeSec)} min', Icons.timer_outlined),
-      ('Mahlgrad', brew.grindLabel.isEmpty ? '–' : brew.grindLabel, Icons.tune),
+      (l.brewsDose, Fmt.grams(brew.doseG), Icons.scale_outlined),
+      (l.brewsWater, Fmt.grams(brew.waterG), Icons.water_drop_outlined),
+      (l.brewsRatio, BrewMath.ratioLabel(brew.ratio), Icons.balance_outlined),
+      (l.brewsTemperature, Fmt.temp(brew.waterTempC), Icons.thermostat_outlined),
+      (l.brewsBrewTimeTile, brew.brewTimeSec == null ? '–' : '${Fmt.duration(brew.brewTimeSec)} min', Icons.timer_outlined),
+      (l.brewsGrindSize, brew.grindLabel.isEmpty ? '–' : brew.grindLabel, Icons.tune),
     ];
 
     return SingleChildScrollView(
@@ -80,7 +83,7 @@ class BrewDetailPanel extends ConsumerWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(coffee?.name ?? 'Gelöschte Sorte', style: t.headlineSmall),
+              Text(coffee?.name ?? l.brewsDeletedCoffee, style: t.headlineSmall),
               Text(
                 [Fmt.dateTime(brew.brewedAt), brew.method.label, ?recipe?.name].join(' · '),
                 style: t.bodySmall,
@@ -90,17 +93,17 @@ class BrewDetailPanel extends ConsumerWidget {
             ]),
           ),
           PopupMenuButton<String>(
-            tooltip: 'Weitere Aktionen',
+            tooltip: l.brewsMoreActions,
             onSelected: (v) {
               if (v == 'edit') context.go('/log/${brew.id}/edit');
               if (v == 'delete') _delete(context, ref);
               if (v == 'coffee' && coffee != null) context.go('/coffees/${coffee.id}');
             },
             itemBuilder: (_) => [
-              const PopupMenuItem(value: 'edit', child: ListTile(leading: Icon(Icons.edit_outlined), title: Text('Bearbeiten'))),
+              PopupMenuItem(value: 'edit', child: ListTile(leading: const Icon(Icons.edit_outlined), title: Text(l.commonEdit))),
               if (coffee != null)
-                const PopupMenuItem(value: 'coffee', child: ListTile(leading: Icon(Icons.coffee_outlined), title: Text('Zur Sorte'))),
-              const PopupMenuItem(value: 'delete', child: ListTile(leading: Icon(Icons.delete_outline), title: Text('Löschen'))),
+                PopupMenuItem(value: 'coffee', child: ListTile(leading: const Icon(Icons.coffee_outlined), title: Text(l.brewsGoToCoffee))),
+              PopupMenuItem(value: 'delete', child: ListTile(leading: const Icon(Icons.delete_outline), title: Text(l.commonDelete))),
             ],
           ),
         ]),
@@ -109,7 +112,7 @@ class BrewDetailPanel extends ConsumerWidget {
           Panel(
             color: KColors.background,
             child: Column(children: [
-              const Align(alignment: Alignment.centerLeft, child: SectionTitle('Geschmacksrad')),
+              Align(alignment: Alignment.centerLeft, child: SectionTitle(l.brewsFlavorWheel)),
               FlavorRadar(
                 values: [brew.acidity, brew.sweetness, brew.body, brew.bitterness, brew.aroma].map((e) => e.toDouble()).toList(),
                 compare: stats != null && stats.brewCount > 1
@@ -118,23 +121,23 @@ class BrewDetailPanel extends ConsumerWidget {
                 size: wide ? 280 : 240,
               ),
               if (stats != null && stats.brewCount > 1)
-                const Padding(
-                  padding: EdgeInsets.only(top: 6),
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
                   child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    _Legend(color: KColors.copper, label: 'Diese Brühung'),
-                    SizedBox(width: 16),
-                    _Legend(color: KColors.copperLight, label: 'Ø dieser Sorte'),
+                    _Legend(color: KColors.copper, label: l.brewsLegendThisBrew),
+                    const SizedBox(width: 16),
+                    _Legend(color: KColors.copperLight, label: l.brewsLegendCoffeeAverage),
                   ]),
                 ),
             ]),
           )
         else
-          const Panel(
+          Panel(
             color: KColors.background,
-            child: Text('Keine Sensorik-Werte erfasst. Über „Bearbeiten“ ergänzen.', style: TextStyle(color: KColors.muted)),
+            child: Text(l.brewsNoSensory, style: const TextStyle(color: KColors.muted)),
           ),
         const SizedBox(height: 16),
-        const SectionTitle('Parameter'),
+        SectionTitle(l.brewsParameters),
         GridView.count(
           crossAxisCount: wide ? 3 : 2,
           shrinkWrap: true,
@@ -148,11 +151,11 @@ class BrewDetailPanel extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 16),
-        const SectionTitle('Notizen'),
+        SectionTitle(l.brewsNotes),
         Panel(
           color: Colors.white,
           child: Text(
-            brew.notes.isEmpty ? 'Keine Notizen.' : brew.notes,
+            brew.notes.isEmpty ? l.brewsNoNotes : brew.notes,
             style: TextStyle(color: brew.notes.isEmpty ? KColors.muted : KColors.text, height: 1.4),
           ),
         ),
@@ -171,12 +174,12 @@ class BrewDetailPanel extends ConsumerWidget {
                 grindSetting: brew.grindSetting,
               )),
               icon: const Icon(Icons.replay),
-              label: const Text('Dieses Rezept wiederholen'),
+              label: Text(l.brewsRepeatRecipe),
             ),
           ),
           const SizedBox(width: 8),
           Tooltip(
-            message: 'Direkt mit diesen Parametern loggen',
+            message: l.brewsLogWithParams,
             child: OutlinedButton(
               onPressed: () => context.go('/log/new', extra: BrewDraft.fromBrew(brew)),
               child: const Icon(Icons.edit_note),

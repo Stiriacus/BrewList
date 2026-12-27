@@ -1,0 +1,17 @@
+{
+  "appTitle": "BrewList",
+  "commonSave": "Save",
+  "commonSaving": "Saving…",
+  "commonCancel": "Cancel",
+  "commonDelete": "Delete",
+  "commonEdit": "Edit",
+  "commonClose": "Close",
+  "commonAdd": "Add",
+  "commonSearch": "Search",
+  "commonRetry": "Try again",
+  "commonYes": "yes",
+  "commonNo": "no",
+  "commonNone": "–",
+  "commonError": "Error: {error}",
+  "commonSaveFailed": "Saving failed: {error}"
+}

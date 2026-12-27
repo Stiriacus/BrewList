@@ -13,6 +13,7 @@ import '../../data/models/coffee.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/roaster.dart';
 import '../../data/repository.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/form_fields.dart';
 import '../../shared/widgets.dart';
 
@@ -82,6 +83,7 @@ class _CoffeeFormModalState extends ConsumerState<CoffeeFormModal> with SingleTi
 
   Future<void> _pickImage() async {
     final m = ScaffoldMessenger.of(context);
+    final l = context.l10n;
     try {
       final img = await pickAndCompressImage();
       if (img != null) {
@@ -91,17 +93,18 @@ class _CoffeeFormModalState extends ConsumerState<CoffeeFormModal> with SingleTi
         });
       }
     } catch (e) {
-      showMessage(m, 'Bild konnte nicht geladen werden: $e');
+      showMessage(m, l.coffeesImageLoadFailed('$e'));
     }
   }
 
   Future<void> _save() async {
     final m = ScaffoldMessenger.of(context);
+    final l = context.l10n;
     // Auf dem Import-Tab ist das Formular evtl. noch nicht aufgebaut.
     final form = _formKey.currentState;
     if (form == null || !form.validate()) {
       if (_name.text.trim().isEmpty) {
-        showMessage(m, 'Bitte zuerst eine Sorte aus der Liste wählen oder manuell erfassen.');
+        showMessage(m, l.coffeesPickFirst);
       }
       _tabs.animateTo(1);
       return;
@@ -131,30 +134,31 @@ class _CoffeeFormModalState extends ConsumerState<CoffeeFormModal> with SingleTi
     try {
       await ref.read(repositoryProvider).saveCoffee(coffee, image: _image, removeImage: _removeImage);
       nav.pop();
-      showMessage(m, _editing ? 'Änderungen gespeichert' : '„${coffee.name}“ hinzugefügt');
+      showMessage(m, _editing ? l.coffeesChangesSaved : l.coffeesAdded(coffee.name));
     } catch (e) {
       setState(() => _saving = false);
-      showMessage(m, 'Speichern fehlgeschlagen: $e');
+      showMessage(m, l.commonSaveFailed('$e'));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Scaffold(
       backgroundColor: KColors.background,
       appBar: AppBar(
         backgroundColor: KColors.surface,
-        title: Text(_editing ? 'Kaffee bearbeiten' : 'Kaffee hinzufügen'),
-        leading: IconButton(tooltip: 'Schließen', icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
+        title: Text(_editing ? l.coffeesEditTitle : l.coffeesAdd),
+        leading: IconButton(tooltip: l.commonClose, icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
-            child: FilledButton(onPressed: _saving ? null : _save, child: Text(_saving ? 'Speichert…' : 'Speichern')),
+            child: FilledButton(onPressed: _saving ? null : _save, child: Text(_saving ? l.commonSaving : l.commonSave)),
           ),
         ],
-        bottom: TabBar(controller: _tabs, tabs: const [
-          Tab(icon: Icon(Icons.travel_explore), text: 'Aus Liste importieren'),
-          Tab(icon: Icon(Icons.edit_note), text: 'Ergänzen / Manuell'),
+        bottom: TabBar(controller: _tabs, tabs: [
+          Tab(icon: const Icon(Icons.travel_explore), text: l.coffeesTabImport),
+          Tab(icon: const Icon(Icons.edit_note), text: l.coffeesTabManual),
         ]),
       ),
       body: TabBarView(controller: _tabs, children: [
@@ -167,17 +171,18 @@ class _CoffeeFormModalState extends ConsumerState<CoffeeFormModal> with SingleTi
   Widget _manual(BuildContext context) {
     final roasters = ref.watch(roastersProvider).value ?? const <Roaster>[];
     final wide = MediaQuery.sizeOf(context).width >= 560;
+    final l = context.l10n;
     Widget pair(Widget a, Widget b) => wide
         ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: a), const SizedBox(width: 12), Expanded(child: b)])
         : Column(children: [a, const SizedBox(height: 12), b]);
 
     return ListView(padding: const EdgeInsets.all(20), children: [
-      const FormSection('Stammdaten'),
+      FormSection(l.coffeesSectionBasics),
       TextFormField(
         controller: _name,
-        decoration: const InputDecoration(labelText: 'Name *'),
+        decoration: InputDecoration(labelText: l.coffeesNameLabel),
         textInputAction: TextInputAction.next,
-        validator: (v) => (v == null || v.trim().isEmpty) ? 'Bitte einen Namen angeben' : null,
+        validator: (v) => (v == null || v.trim().isEmpty) ? l.coffeesNameRequired : null,
       ),
       const SizedBox(height: 12),
       Autocomplete<Roaster>(
@@ -197,24 +202,24 @@ class _CoffeeFormModalState extends ConsumerState<CoffeeFormModal> with SingleTi
             setState(() => _roasterId = match?.id);
           },
           decoration: InputDecoration(
-            labelText: 'Rösterei',
-            helperText: _roasterId != null ? 'Mit gespeicherter Rösterei verknüpft' : 'Tippen für Vorschläge aus „Röstereien“',
+            labelText: l.coffeesRoaster,
+            helperText: _roasterId != null ? l.coffeesRoasterLinked : l.coffeesRoasterHelper,
             suffixIcon: _roasterId != null ? const Icon(Icons.link, color: KColors.copper) : null,
           ),
         ),
       ),
       const SizedBox(height: 12),
       pair(
-        TextFormField(controller: _country, decoration: const InputDecoration(labelText: 'Herkunftsland')),
-        TextFormField(controller: _region, decoration: const InputDecoration(labelText: 'Region')),
+        TextFormField(controller: _country, decoration: InputDecoration(labelText: l.coffeesCountry)),
+        TextFormField(controller: _region, decoration: InputDecoration(labelText: l.coffeesRegion)),
       ),
       const SizedBox(height: 12),
       pair(
-        TextFormField(controller: _altitude, decoration: const InputDecoration(labelText: 'Anbauhöhe', hintText: 'z. B. 1950m')),
+        TextFormField(controller: _altitude, decoration: InputDecoration(labelText: l.coffeesAltitude, hintText: l.coffeesAltitudeHint)),
         DropdownButtonFormField<Process?>(
           borderRadius: KRadius.surfaceBr,
           initialValue: _process,
-          decoration: const InputDecoration(labelText: 'Aufbereitung'),
+          decoration: InputDecoration(labelText: l.coffeesProcess),
           items: [
             const DropdownMenuItem(value: null, child: Text('–')),
             for (final p in Process.values) DropdownMenuItem(value: p, child: Text(p.label)),
@@ -223,7 +228,7 @@ class _CoffeeFormModalState extends ConsumerState<CoffeeFormModal> with SingleTi
         ),
       ),
       const SizedBox(height: 16),
-      const FieldLabel('Röstgrad'),
+      FieldLabel(l.coffeesRoastLevel),
       Wrap(spacing: 8, runSpacing: 8, children: [
         for (final r in RoastLevel.values)
           ChoiceChip(
@@ -234,37 +239,37 @@ class _CoffeeFormModalState extends ConsumerState<CoffeeFormModal> with SingleTi
           ),
       ]),
       const SizedBox(height: 16),
-      const FieldLabel('Geschmacksnoten'),
+      FieldLabel(l.coffeesTastingNotes),
       TagInput(values: _notes, suggestions: commonTastingNotes, onChanged: (v) => setState(() => _notes = v)),
       const SizedBox(height: 20),
-      const FormSection('Kauf & Bestand'),
+      FormSection(l.coffeesSectionPurchase),
       pair(
-        DateField(label: 'Kaufdatum', value: _purchase, onChanged: (d) => setState(() => _purchase = d)),
-        DateField(label: 'Röstdatum', value: _roastDate, onChanged: (d) => setState(() => _roastDate = d)),
+        DateField(label: l.coffeesPurchaseDate, value: _purchase, onChanged: (d) => setState(() => _purchase = d)),
+        DateField(label: l.coffeesRoastDate, value: _roastDate, onChanged: (d) => setState(() => _roastDate = d)),
       ),
       const SizedBox(height: 12),
       pair(
-        NumberField(controller: _bag, label: 'Packungsgröße', suffix: 'g', required: true),
-        NumberField(controller: _price, label: 'Preis', suffix: '€'),
+        NumberField(controller: _bag, label: l.coffeesBagSize, suffix: 'g', required: true),
+        NumberField(controller: _price, label: l.coffeesPrice, suffix: '€'),
       ),
       if (_editing) ...[
         const SizedBox(height: 12),
-        NumberField(controller: _remaining, label: 'Restmenge (Korrektur)', suffix: 'g'),
+        NumberField(controller: _remaining, label: l.coffeesRemainingCorrection, suffix: 'g'),
       ],
       const SizedBox(height: 16),
-      const FieldLabel('Status'),
+      FieldLabel(l.coffeesStatus),
       SegmentedButton<CoffeeStatus>(
         showSelectedIcon: false,
-        segments: const [
-          ButtonSegment(value: CoffeeStatus.active, label: Text('Aktiv'), icon: Icon(Icons.coffee_maker_outlined)),
-          ButtonSegment(value: CoffeeStatus.stock, label: Text('Vorrat'), icon: Icon(Icons.inventory_2_outlined)),
-          ButtonSegment(value: CoffeeStatus.empty, label: Text('Leer'), icon: Icon(Icons.archive_outlined)),
+        segments: [
+          ButtonSegment(value: CoffeeStatus.active, label: Text(l.coffeesFilterActive), icon: const Icon(Icons.coffee_maker_outlined)),
+          ButtonSegment(value: CoffeeStatus.stock, label: Text(l.coffeesFilterStock), icon: const Icon(Icons.inventory_2_outlined)),
+          ButtonSegment(value: CoffeeStatus.empty, label: Text(l.coffeesFilterEmpty), icon: const Icon(Icons.archive_outlined)),
         ],
         selected: {_status},
         onSelectionChanged: (s) => setState(() => _status = s.first),
       ),
       const SizedBox(height: 20),
-      const FormSection('Foto'),
+      FormSection(l.coffeesSectionPhoto),
       _ImagePickerRow(
         image: _image,
         hasExisting: (widget.initial?.image.isNotEmpty ?? false) && !_removeImage,
@@ -298,6 +303,7 @@ class _ImagePickerRow extends StatelessWidget {
     } else {
       preview = const ColoredBox(color: KColors.surfaceAlt, child: Icon(Icons.photo_camera_outlined, color: KColors.muted));
     }
+    final l = context.l10n;
     return Row(children: [
       ClipRRect(borderRadius: KRadius.surfaceBr, child: SizedBox(width: 96, height: 96, child: preview)),
       const SizedBox(width: 16),
@@ -306,11 +312,11 @@ class _ImagePickerRow extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: onPick,
             icon: const Icon(Icons.add_a_photo_outlined),
-            label: Text(image != null || hasExisting ? 'Foto ersetzen' : 'Foto auswählen'),
+            label: Text(image != null || hasExisting ? l.coffeesReplacePhoto : l.coffeesChoosePhoto),
           ),
           if (image != null || hasExisting)
-            TextButton.icon(onPressed: onRemove, icon: const Icon(Icons.delete_outline), label: const Text('Entfernen')),
-          const Text('Wird auf max. 1200 px Breite verkleinert.', style: TextStyle(fontSize: 12, color: KColors.muted)),
+            TextButton.icon(onPressed: onRemove, icon: const Icon(Icons.delete_outline), label: Text(l.coffeesRemove)),
+          Text(l.coffeesPhotoHint, style: const TextStyle(fontSize: 12, color: KColors.muted)),
         ]),
       ),
     ]);
@@ -359,15 +365,16 @@ class _ImportTabState extends ConsumerState<_ImportTab> {
   @override
   Widget build(BuildContext context) {
     final hasApi = ref.watch(externalCoffeeApiProvider).apiUrl.isNotEmpty;
+    final l = context.l10n;
     return Column(children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
         child: TextField(
           controller: _q,
           autofocus: isWide(context),
-          decoration: const InputDecoration(
-            hintText: 'Sorte, Land, Region oder Geschmack suchen…',
-            prefixIcon: Icon(Icons.search),
+          decoration: InputDecoration(
+            hintText: l.coffeesImportSearchHint,
+            prefixIcon: const Icon(Icons.search),
           ),
           onChanged: (_) {
             _debounce?.cancel();
@@ -383,10 +390,10 @@ class _ImportTabState extends ConsumerState<_ImportTab> {
           Expanded(
             child: Text(
               !hasApi
-                  ? 'Lokale Stammdaten (${_items.length} Treffer). Externe API in den Einstellungen konfigurierbar.'
+                  ? l.coffeesImportLocal(_items.length)
                   : _fallback
-                      ? 'Externe API nicht erreichbar – lokale Liste wird verwendet.'
-                      : 'Treffer aus externer Kaffee-API',
+                      ? l.coffeesImportFallback
+                      : l.coffeesImportExternal,
               style: const TextStyle(fontSize: 12.5, color: KColors.muted),
             ),
           ),
@@ -397,7 +404,7 @@ class _ImportTabState extends ConsumerState<_ImportTab> {
         child: _loading
             ? const Center(child: CircularProgressIndicator())
             : _items.isEmpty
-                ? const EmptyState(title: 'Keine Treffer', message: 'Im Tab „Ergänzen / Manuell“ lässt sich jede Sorte frei erfassen.')
+                ? EmptyState(title: l.coffeesNoResults, message: l.coffeesImportEmptyMessage(l.coffeesTabManual))
                 : ListView.separated(
                     padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
                     itemCount: _items.length,

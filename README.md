@@ -19,6 +19,8 @@ Selbst gehostete Web-App für Kaffeeliebhaber: Bohnen-Inventar, geführter Brüh
 | **Einblicke** | KPIs (Gramm, Tassen/Tag, Ausgaben, Ø Preis/Tasse, Ø Bewertung), Verlauf, Methoden- und Herkunftsanteile, Aromen-Wolke, Top-Sorten, Sweet-Spot je Sorte. Zeitraum Woche/Monat/Jahr/Gesamt. |
 | **Einstellungen** | Einkaufsliste (→ „in den Vorrat“), Standard-Equipment, externe Quellen, Export (JSON-Backup, CSV für Excel), System-Status, Demo-Daten. |
 
+**Sprachen:** Deutsch und Englisch. Standard ist die Browsersprache (Deutsch für deutschsprachige Browser, sonst Englisch), umschaltbar unter *Einstellungen → Sprache*. Zahlen, Datum, Währung und CSV-Export folgen der Sprache (Deutsch: Dezimalkomma und `;`, Englisch: Dezimalpunkt und `,`). Eigene Daten wie Sortennamen, Rezepte und Notizen werden nicht übersetzt.
+
 Responsiv: ab 700 px Navigation-Rail links, darunter Bottom-Navigation (5 Ziele + „Mehr“). Installierbar als PWA.
 
 ## Schnellstart
@@ -93,7 +95,17 @@ Tests und statische Analyse:
 cd frontend && flutter test && flutter analyze
 ```
 
-Die Unit-Tests decken Ratio/Bloom-Berechnung, Phasen-Skalierung, Timer-Fortschritt, Bestandsabzug, Röstfrische-Warnung, Statistiken, CSV-Export, API-Mapping und Waagen-Protokolle ab.
+Die Unit-Tests decken Sprachauswahl und Formate je Sprache, Ratio/Bloom-Berechnung, Phasen-Skalierung, Timer-Fortschritt, Bestandsabzug, Röstfrische-Warnung, Statistiken, CSV-Export, API-Mapping und Waagen-Protokolle ab.
+
+### Übersetzungen
+
+Die Texte liegen als ARB-Bausteine je Bereich in `frontend/lib/l10n/parts/<bereich>_de.arb` und `_en.arb` (Deutsch ist die Vorlage). Nach Änderungen zusammenführen und den Code erzeugen:
+
+```bash
+cd frontend && tool/l10n.sh
+```
+
+Das Skript prüft doppelte Schlüssel, fehlende Übersetzungen und abweichende Platzhalter. In Widgets werden Texte über `context.l10n.<schlüssel>` gelesen, in Code ohne `BuildContext` über das globale `l10n`. Eine weitere Sprache braucht je Baustein eine Datei `<bereich>_<sprache>.arb`, einen Eintrag in `supportedAppLocales` (`lib/l10n/l10n.dart`) und die Auswahl in den Einstellungen.
 
 Produktions-Build wie im Dockerfile:
 
@@ -110,6 +122,8 @@ frontend/
   lib/data/              Modelle, PocketBase-Client, Repository, Export, Waage, Browser-APIs
   lib/features/          coffees, timer, brews, recipes, roasters, analytics, settings
   lib/shared/            Wiederverwendbare Widgets, Formularfelder, Navigation
+  lib/l10n/              Übersetzungen (ARB-Bausteine je Bereich, erzeugter Code)
+  tool/l10n.sh           Übersetzungen zusammenführen und prüfen
   assets/                Icons, Logo, Platzhalter, Schrift, Import-/Rezeptdaten
   nginx.conf             SPA-Auslieferung und API-Proxy
 docker-compose.yml

@@ -7,6 +7,7 @@ import '../../core/theme.dart';
 import '../../data/models/coffee.dart';
 import '../../data/models/enums.dart';
 import '../../data/repository.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/responsive_scaffold.dart';
 import '../../shared/widgets.dart';
 import 'coffee_actions.dart';
@@ -14,17 +15,25 @@ import 'coffee_cards.dart';
 import 'coffee_detail.dart';
 
 enum CoffeeFilter {
-  all('Alle'),
-  active('Aktiv'),
-  stock('Vorrat'),
-  empty('Leer'),
-  favorites('Favoriten'),
-  light('Hell'),
-  medium('Mittel'),
-  dark('Dunkel');
+  all,
+  active,
+  stock,
+  empty,
+  favorites,
+  light,
+  medium,
+  dark;
 
-  const CoffeeFilter(this.label);
-  final String label;
+  String get label => switch (this) {
+        all => l10n.coffeesFilterAll,
+        active => l10n.coffeesFilterActive,
+        stock => l10n.coffeesFilterStock,
+        empty => l10n.coffeesFilterEmpty,
+        favorites => l10n.coffeesFilterFavorites,
+        light => l10n.coffeesFilterLight,
+        medium => l10n.coffeesFilterMedium,
+        dark => l10n.coffeesFilterDark,
+      };
 
   bool test(Coffee c) => switch (this) {
         all => true,
@@ -97,19 +106,20 @@ class _CoffeesScreenState extends ConsumerState<CoffeesScreen> {
     final wide = isWide(context);
     final actions = CoffeeActions(context, ref);
     final roaster = _roasterId == null ? null : ref.watch(roasterMapProvider)[_roasterId];
+    final l = context.l10n;
 
     return Scaffold(
       floatingActionButton: wide
           ? null
           : FloatingActionButton(
-              tooltip: 'Kaffee hinzufügen',
+              tooltip: l.coffeesAdd,
               onPressed: actions.add,
               child: const Icon(Icons.add),
             ),
       body: PageBody(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           PageHeader(
-            title: _shelf ? 'Mein Vorrat' : 'Kaffeeliste',
+            title: _shelf ? l.coffeesMyStock : l.coffeesListTitle,
             trailingIcon: const Icon(Icons.coffee, color: KColors.copper, size: 22),
             actions: [
               SegmentedButton<bool>(
@@ -118,14 +128,14 @@ class _CoffeesScreenState extends ConsumerState<CoffeesScreen> {
                   ButtonSegment(
                     value: false,
                     icon: const Icon(Icons.grid_view_rounded, size: 18),
-                    label: wide ? const Text('Katalog') : null,
-                    tooltip: 'Katalog',
+                    label: wide ? Text(l.coffeesCatalog) : null,
+                    tooltip: l.coffeesCatalog,
                   ),
                   ButtonSegment(
                     value: true,
                     icon: const Icon(Icons.view_week_outlined, size: 18),
-                    label: wide ? const Text('Regal') : null,
-                    tooltip: 'Regal',
+                    label: wide ? Text(l.coffeesShelf) : null,
+                    tooltip: l.coffeesShelf,
                   ),
                 ],
                 selected: {_shelf},
@@ -135,7 +145,7 @@ class _CoffeesScreenState extends ConsumerState<CoffeesScreen> {
                 FilledButton.icon(
                   onPressed: actions.add,
                   icon: const Icon(Icons.add),
-                  label: const Text('Kaffee hinzufügen'),
+                  label: Text(l.coffeesAdd),
                 ),
             ],
           ),
@@ -146,7 +156,7 @@ class _CoffeesScreenState extends ConsumerState<CoffeesScreen> {
                 alignment: Alignment.centerLeft,
                 child: InputChip(
                   avatar: const Icon(Icons.storefront_outlined, size: 18),
-                  label: Text('Rösterei: ${roaster.name}'),
+                  label: Text(l.coffeesRoasterFilter(roaster.name)),
                   onDeleted: () {
                     setState(() => _roasterId = null);
                     context.go('/coffees');
@@ -160,9 +170,9 @@ class _CoffeesScreenState extends ConsumerState<CoffeesScreen> {
               builder: (all) {
                 if (all.isEmpty) {
                   return EmptyState(
-                    title: 'Noch keine Kaffees',
-                    message: 'Lege deine erste Packung an – aus der Liste importieren oder manuell erfassen.',
-                    action: FilledButton.icon(onPressed: actions.add, icon: const Icon(Icons.add), label: const Text('Kaffee hinzufügen')),
+                    title: l.coffeesEmptyTitle,
+                    message: l.coffeesEmptyMessage,
+                    action: FilledButton.icon(onPressed: actions.add, icon: const Icon(Icons.add), label: Text(l.coffeesAdd)),
                   );
                 }
                 return _shelf ? _ShelfBoard(coffees: _apply(all), onOpen: _open) : _catalog(all, wide);
@@ -216,7 +226,7 @@ class _CoffeesScreenState extends ConsumerState<CoffeesScreen> {
     ]);
 
     final grid = list.isEmpty
-        ? const EmptyState(title: 'Keine Treffer', message: 'Suchbegriff oder Filter anpassen.')
+        ? EmptyState(title: context.l10n.coffeesNoResults, message: context.l10n.coffeesNoResultsMessage)
         : LayoutBuilder(builder: (context, c) {
             final cols = wide ? (c.maxWidth / 330).floor().clamp(1, 4) : 1;
             return GridView.builder(
@@ -267,12 +277,12 @@ class _SearchField extends StatelessWidget {
             controller: controller,
             onChanged: (_) => onChanged(),
             decoration: InputDecoration(
-              hintText: 'Kaffeesorte, Herkunft oder Rösterei suchen…',
+              hintText: context.l10n.coffeesSearchHint,
               prefixIcon: const Icon(Icons.search),
               suffixIcon: controller.text.isEmpty
                   ? null
                   : IconButton(
-                      tooltip: 'Suche leeren',
+                      tooltip: context.l10n.coffeesClearSearch,
                       icon: const Icon(Icons.close),
                       onPressed: () {
                         controller.clear();
@@ -291,20 +301,21 @@ class _ShelfBoard extends StatelessWidget {
   final List<Coffee> coffees;
   final ValueChanged<Coffee> onOpen;
 
-  static const _columns = [
-    (CoffeeStatus.active, 'Geöffnet / Aktiv', Icons.coffee_maker_outlined),
-    (CoffeeStatus.stock, 'Ungeöffnet / Vorrat', Icons.inventory_2_outlined),
-    (CoffeeStatus.empty, 'Aufgebraucht / Archiv', Icons.archive_outlined),
-  ];
+  // (Status, Spaltentitel, Kurzname für Tabs, Icon)
+  static List<(CoffeeStatus, String, String, IconData)> _columns(AppLocalizations l) => [
+        (CoffeeStatus.active, l.coffeesShelfActive, l.coffeesShelfActiveShort, Icons.coffee_maker_outlined),
+        (CoffeeStatus.stock, l.coffeesShelfStock, l.coffeesShelfStockShort, Icons.inventory_2_outlined),
+        (CoffeeStatus.empty, l.coffeesShelfEmpty, l.coffeesShelfEmptyShort, Icons.archive_outlined),
+      ];
 
   List<Coffee> _of(CoffeeStatus s) => coffees.where((c) => c.status == s).toList();
 
-  Widget _list(CoffeeStatus s) {
+  Widget _list(AppLocalizations l, CoffeeStatus s) {
     final items = _of(s);
     if (items.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.all(24),
-        child: Text('Keine Packungen', textAlign: TextAlign.center, style: TextStyle(color: KColors.muted)),
+      return Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(l.coffeesNoBags, textAlign: TextAlign.center, style: const TextStyle(color: KColors.muted)),
       );
     }
     return ListView.separated(
@@ -317,20 +328,22 @@ class _ShelfBoard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    final columns = _columns(l);
     if (!isWide(context)) {
       return DefaultTabController(
         length: 3,
         child: Column(children: [
           TabBar(tabs: [
-            for (final (s, label, _) in _columns) Tab(text: '${label.split(' / ').last} (${_of(s).length})'),
+            for (final (s, _, short, _) in columns) Tab(text: '$short (${_of(s).length})'),
           ]),
           const SizedBox(height: 10),
-          Expanded(child: TabBarView(children: [for (final (s, _, _) in _columns) _list(s)])),
+          Expanded(child: TabBarView(children: [for (final (s, _, _, _) in columns) _list(l, s)])),
         ]),
       );
     }
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      for (final (i, (s, label, icon)) in _columns.indexed) ...[
+      for (final (i, (s, label, _, icon)) in columns.indexed) ...[
         if (i > 0) const SizedBox(width: 14),
         Expanded(
           child: Container(
@@ -350,7 +363,7 @@ class _ShelfBoard extends StatelessWidget {
                   ),
                 ]),
               ),
-              Expanded(child: _list(s)),
+              Expanded(child: _list(l, s)),
             ]),
           ),
         ),

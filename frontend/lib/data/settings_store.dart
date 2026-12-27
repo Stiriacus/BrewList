@@ -5,7 +5,7 @@ import 'models/enums.dart';
 
 /// Wird in `main()` mit der echten Instanz überschrieben.
 final sharedPrefsProvider = Provider<SharedPreferences>(
-  (ref) => throw UnimplementedError('sharedPrefsProvider muss überschrieben werden'),
+  (ref) => throw UnimplementedError('sharedPrefsProvider must be overridden'),
 );
 
 /// Geräte-lokale Einstellungen (Equipment-Defaults, Server-URL, Datenquellen).
@@ -19,6 +19,7 @@ class AppSettings {
     this.defaultRatio = 16,
     this.externalApiUrl = '',
     this.tileUrl = defaultTileUrl,
+    this.language = 'system',
   });
 
   static const defaultTileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -35,6 +36,9 @@ class AppSettings {
   final String externalApiUrl;
   final String tileUrl;
 
+  /// `system` (Browsersprache), `de` oder `en`.
+  final String language;
+
   AppSettings copyWith({
     String? serverUrl,
     String? defaultGrinder,
@@ -44,6 +48,7 @@ class AppSettings {
     double? defaultRatio,
     String? externalApiUrl,
     String? tileUrl,
+    String? language,
   }) =>
       AppSettings(
         serverUrl: serverUrl ?? this.serverUrl,
@@ -54,6 +59,7 @@ class AppSettings {
         defaultRatio: defaultRatio ?? this.defaultRatio,
         externalApiUrl: externalApiUrl ?? this.externalApiUrl,
         tileUrl: tileUrl ?? this.tileUrl,
+        language: language ?? this.language,
       );
 }
 
@@ -74,6 +80,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
       defaultRatio: p.getDouble('${_p}ratio') ?? 16,
       externalApiUrl: p.getString('${_p}externalApi') ?? '',
       tileUrl: p.getString('${_p}tileUrl') ?? AppSettings.defaultTileUrl,
+      language: p.getString('${_p}language') ?? 'system',
     );
   }
 
@@ -87,6 +94,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
     await _prefs.setDouble('${_p}ratio', s.defaultRatio);
     await _prefs.setString('${_p}externalApi', s.externalApiUrl.trim());
     await _prefs.setString('${_p}tileUrl', s.tileUrl.trim().isEmpty ? AppSettings.defaultTileUrl : s.tileUrl.trim());
+    await _prefs.setString('${_p}language', s.language);
   }
 }
 

@@ -18,6 +18,7 @@ import '../../data/repository.dart';
 import '../../data/scale/scale_service.dart';
 import '../../data/settings_store.dart';
 import '../../data/wake_lock.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/responsive_scaffold.dart';
 import '../../shared/widgets.dart';
 
@@ -209,6 +210,7 @@ class _BrewAssistantScreenState extends ConsumerState<BrewAssistantScreen> with 
     final recipesAsync = ref.watch(recipesProvider);
     final coffeesAsync = ref.watch(coffeesProvider);
     final wide = isWide(context);
+    final l = context.l10n;
 
     return Scaffold(
       body: PageBody(
@@ -262,7 +264,7 @@ class _BrewAssistantScreenState extends ConsumerState<BrewAssistantScreen> with 
             final ring = _CircleTimer(
               elapsed: _elapsed,
               totalSec: total,
-              label: _phaseLabel(phases),
+              label: _phaseLabel(l, phases),
               size: wide ? 300 : 210,
             );
             // Auf dem Handy stehen die Bedienknöpfe direkt unter dem Ring,
@@ -276,17 +278,17 @@ class _BrewAssistantScreenState extends ConsumerState<BrewAssistantScreen> with 
 
             if (!wide) {
               return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
-                const PageHeader(title: 'Brüh-Assistent'),
+                PageHeader(title: l.timerTitle),
                 setupCard,
                 const SizedBox(height: 16),
                 timerCol,
                 const SizedBox(height: 20),
-                if (phases.isNotEmpty) ...[const SectionTitle('Phasen'), timeline],
+                if (phases.isNotEmpty) ...[SectionTitle(l.timerSteps), timeline],
               ]);
             }
 
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const PageHeader(title: 'Brüh-Assistent', subtitle: 'Rezept wählen, Timer starten, Phasen folgen.'),
+              PageHeader(title: l.timerTitle, subtitle: l.timerSubtitle),
               Expanded(
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   SizedBox(
@@ -296,13 +298,13 @@ class _BrewAssistantScreenState extends ConsumerState<BrewAssistantScreen> with 
                       const SizedBox(height: 16),
                       if (phases.isNotEmpty)
                         Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          const SectionTitle('Phasen-Leitfaden'),
+                          SectionTitle(l.timerStepGuide),
                           timeline,
                         ]))
                       else
-                        const Panel(
-                          child: Text('Freier Modus: Der Timer zählt hoch, ohne Phasen-Vorgaben.',
-                              style: TextStyle(color: KColors.muted)),
+                        Panel(
+                          child: Text(l.timerFreeModeHint,
+                              style: const TextStyle(color: KColors.muted)),
                         ),
                     ]),
                   ),
@@ -322,11 +324,11 @@ class _BrewAssistantScreenState extends ConsumerState<BrewAssistantScreen> with 
     );
   }
 
-  String _phaseLabel(List<RecipePhase> phases) {
-    if (phases.isEmpty) return _running ? 'Läuft' : (_elapsed > 0 ? 'Pausiert' : 'Bereit');
+  String _phaseLabel(AppLocalizations l, List<RecipePhase> phases) {
+    if (phases.isEmpty) return _running ? l.timerStatusRunning : (_elapsed > 0 ? l.timerStatusPaused : l.timerStatusReady);
     final i = BrewMath.phaseIndexAt(phases, _elapsed);
-    if (_elapsed == 0 && !_running) return 'Bereit';
-    if (i >= phases.length) return 'Fertig';
+    if (_elapsed == 0 && !_running) return l.timerStatusReady;
+    if (i >= phases.length) return l.timerStatusDone;
     return phases[i].title;
   }
 }
@@ -372,20 +374,21 @@ class _SetupCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final selectable = coffees.where((c) => c.status != CoffeeStatus.empty || c.id == coffeeId).toList();
     final espresso = ratio < 4;
+    final l = context.l10n;
     return Panel(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         DropdownButtonFormField<String?>(
           borderRadius: KRadius.surfaceBr,
           initialValue: selectable.any((c) => c.id == coffeeId) ? coffeeId : null,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Kaffee', prefixIcon: Icon(Icons.coffee_outlined)),
+          decoration: InputDecoration(labelText: l.timerCoffee, prefixIcon: const Icon(Icons.coffee_outlined)),
           items: [
-            const DropdownMenuItem(value: null, child: Text('– Kaffee wählen –')),
+            DropdownMenuItem(value: null, child: Text(l.timerSelectCoffee)),
             for (final c in selectable)
               DropdownMenuItem(
                 value: c.id,
                 child: Text(
-                  '${c.name}${c.status == CoffeeStatus.active ? ' · ${Fmt.num_(c.remainingG, decimals: 0)} g' : ' · Vorrat'}',
+                  '${c.name}${c.status == CoffeeStatus.active ? ' · ${Fmt.num_(c.remainingG, decimals: 0)} g' : ' · ${l.timerCoffeeInStock}'}',
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -398,11 +401,11 @@ class _SetupCard extends StatelessWidget {
           initialValue: recipes.any((r) => r.id == recipeId) ? recipeId : null,
           isExpanded: true,
           decoration: InputDecoration(
-            labelText: 'Rezept',
+            labelText: l.timerRecipe,
             prefixIcon: Padding(padding: const EdgeInsets.all(12), child: MethodIcon(method, size: 22)),
           ),
           items: [
-            const DropdownMenuItem(value: null, child: Text('Freier Modus (ohne Phasen)')),
+            DropdownMenuItem(value: null, child: Text(l.timerFreeMode)),
             for (final r in recipes) DropdownMenuItem(value: r.id, child: Text(r.name, overflow: TextOverflow.ellipsis)),
           ],
           onChanged: locked ? null : onRecipe,
@@ -412,7 +415,7 @@ class _SetupCard extends StatelessWidget {
           DropdownButtonFormField<BrewMethod>(
             borderRadius: KRadius.surfaceBr,
             initialValue: method,
-            decoration: const InputDecoration(labelText: 'Methode'),
+            decoration: InputDecoration(labelText: l.timerMethod),
             items: [for (final m in BrewMethod.values) DropdownMenuItem(value: m, child: Text(m.label))],
             onChanged: locked ? null : (m) => onMethod(m!),
           ),
@@ -421,7 +424,7 @@ class _SetupCard extends StatelessWidget {
         Row(children: [
           Expanded(
             child: _Stepper(
-              label: 'Dosis',
+              label: l.timerDose,
               value: '${Fmt.num_(dose)} g',
               onMinus: locked || dose <= 5 ? null : () => onDose(dose - 0.5),
               onPlus: locked || dose >= 80 ? null : () => onDose(dose + 0.5),
@@ -430,7 +433,7 @@ class _SetupCard extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: _Stepper(
-              label: 'Ratio',
+              label: l.timerRatio,
               value: BrewMath.ratioLabel(ratio),
               onMinus: locked || ratio <= 1 ? null : () => onRatio(ratio - (espresso ? 0.1 : 0.5)),
               onPlus: locked || ratio >= 25 ? null : () => onRatio(ratio + (espresso ? 0.1 : 0.5)),
@@ -439,9 +442,9 @@ class _SetupCard extends StatelessWidget {
         ]),
         const SizedBox(height: 10),
         Wrap(spacing: 16, runSpacing: 6, children: [
-          _Fact(Icons.water_drop_outlined, 'Wasser', '${Fmt.num_(BrewMath.water(dose, ratio), decimals: 1)} g'),
-          _Fact(Icons.thermostat_outlined, 'Temperatur', Fmt.temp(temp)),
-          if (!espresso) _Fact(Icons.bubble_chart_outlined, 'Bloom', '${Fmt.num_(bloomG, decimals: 0)} g'),
+          _Fact(Icons.water_drop_outlined, l.timerWater, '${Fmt.num_(BrewMath.water(dose, ratio), decimals: 1)} g'),
+          _Fact(Icons.thermostat_outlined, l.timerTemperature, Fmt.temp(temp)),
+          if (!espresso) _Fact(Icons.bubble_chart_outlined, l.timerBloom, '${Fmt.num_(bloomG, decimals: 0)} g'),
         ]),
       ]),
     );
@@ -474,14 +477,14 @@ class _Stepper extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         decoration: BoxDecoration(color: Colors.white, borderRadius: KRadius.controlBr, border: Border.all(color: KColors.border)),
         child: Row(children: [
-          IconButton(tooltip: '$label verringern', onPressed: onMinus, icon: const Icon(Icons.remove)),
+          IconButton(tooltip: context.l10n.timerDecrease(label), onPressed: onMinus, icon: const Icon(Icons.remove)),
           Expanded(
             child: Column(children: [
               Text(label, style: const TextStyle(fontSize: 11.5, color: KColors.muted)),
               Text(value, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, fontFeatures: tabular)),
             ]),
           ),
-          IconButton(tooltip: '$label erhöhen', onPressed: onPlus, icon: const Icon(Icons.add)),
+          IconButton(tooltip: context.l10n.timerIncrease(label), onPressed: onPlus, icon: const Icon(Icons.add)),
         ]),
       );
 }
@@ -540,8 +543,8 @@ class _PhaseTimeline extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     phases[i].waterAddG > 0
-                        ? '+${Fmt.num_(phases[i].waterAddG)} g → Ziel ${Fmt.num_(targets[i])} g'
-                        : 'Kein Wasser · ${phases[i].durationSec} s',
+                        ? context.l10n.timerPhaseWater(Fmt.num_(phases[i].waterAddG), Fmt.num_(targets[i]))
+                        : context.l10n.timerPhaseNoWater('${phases[i].durationSec}'),
                     style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: KColors.copper, fontFeatures: tabular),
                   ),
                   if (phases[i].instruction.isNotEmpty)
@@ -598,7 +601,9 @@ class _CircleTimer extends StatelessWidget {
   Widget build(BuildContext context) {
     final progress = totalSec > 0 ? (elapsed / totalSec).clamp(0.0, 1.0) : (elapsed % 60) / 60;
     return Semantics(
-      label: 'Timer ${Fmt.clock(elapsed)}${totalSec > 0 ? ' von ${Fmt.clock(totalSec.toDouble())}' : ''}',
+      label: totalSec > 0
+          ? context.l10n.timerSemanticsOfTotal(Fmt.clock(elapsed), Fmt.clock(totalSec.toDouble()))
+          : context.l10n.timerSemantics(Fmt.clock(elapsed)),
       child: SizedBox(
         width: size,
         height: size,
@@ -695,6 +700,7 @@ class _WeightPanel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scale = ref.watch(scaleProvider);
     final ctrl = ref.read(scaleProvider.notifier);
+    final l = context.l10n;
     final target = phases.isEmpty ? totalWater : BrewMath.targetWaterAt(phases, elapsed);
     final idx = BrewMath.phaseIndexAt(phases, elapsed);
     final phaseTarget = phases.isEmpty
@@ -722,12 +728,12 @@ class _WeightPanel extends ConsumerWidget {
             Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('Gewicht', style: TextStyle(fontSize: 12.5, color: KColors.muted)),
+                  Text(l.timerWeight, style: const TextStyle(fontSize: 12.5, color: KColors.muted)),
                   big(Fmt.num_(scale.grams, decimals: 1), ' g / ${Fmt.num_(phaseTarget, decimals: 0)} g'),
                 ]),
               ),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                const Text('Flow-Rate', style: TextStyle(fontSize: 12.5, color: KColors.muted)),
+                Text(l.timerFlowRate, style: const TextStyle(fontSize: 12.5, color: KColors.muted)),
                 big(Fmt.num_(scale.flow, decimals: 1), ' g/s', accent: false),
               ]),
             ]),
@@ -735,21 +741,21 @@ class _WeightPanel extends ConsumerWidget {
             Row(children: [
               const SvgIcon('assets/icons/scale.svg', size: 18),
               const SizedBox(width: 6),
-              Expanded(child: Text(scale.deviceName ?? 'Waage', style: const TextStyle(fontSize: 12.5, color: KColors.muted))),
-              TextButton(onPressed: ctrl.tare, child: const Text('Tara')),
-              TextButton(onPressed: ctrl.disconnect, child: const Text('Trennen')),
+              Expanded(child: Text(scale.deviceName ?? l.timerScale, style: const TextStyle(fontSize: 12.5, color: KColors.muted))),
+              TextButton(onPressed: ctrl.tare, child: Text(l.timerTare)),
+              TextButton(onPressed: ctrl.disconnect, child: Text(l.timerDisconnect)),
             ]),
           ] else ...[
             Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('Soll-Wassermenge', style: TextStyle(fontSize: 12.5, color: KColors.muted)),
+                  Text(l.timerTargetWater, style: const TextStyle(fontSize: 12.5, color: KColors.muted)),
                   big(Fmt.num_(target, decimals: 0), ' g / ${Fmt.num_(totalWater, decimals: 0)} g'),
                 ]),
               ),
               if (phases.isNotEmpty && idx >= 0 && idx < phases.length)
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  const Text('Phasenziel', style: TextStyle(fontSize: 12.5, color: KColors.muted)),
+                  Text(l.timerPhaseTarget, style: const TextStyle(fontSize: 12.5, color: KColors.muted)),
                   big(Fmt.num_(phaseTarget, decimals: 0), ' g', accent: false),
                 ]),
             ]),
@@ -760,17 +766,17 @@ class _WeightPanel extends ConsumerWidget {
                 child: TextButton.icon(
                   onPressed: scale.connecting ? null : ctrl.connect,
                   icon: const SvgIcon('assets/icons/scale.svg', size: 18, color: KColors.copper),
-                  label: Text(scale.connecting ? 'Verbinde…' : 'Bluetooth-Waage verbinden'),
+                  label: Text(scale.connecting ? l.timerConnecting : l.timerConnectScale),
                 ),
               )
             else
-              const Row(children: [
-                Icon(Icons.bluetooth_disabled, size: 16, color: KColors.muted),
-                SizedBox(width: 6),
+              Row(children: [
+                const Icon(Icons.bluetooth_disabled, size: 16, color: KColors.muted),
+                const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    'Manueller Modus – dieser Browser unterstützt kein Web Bluetooth (z. B. Safari/iPadOS).',
-                    style: TextStyle(fontSize: 12, color: KColors.muted),
+                    l.timerManualMode,
+                    style: const TextStyle(fontSize: 12, color: KColors.muted),
                   ),
                 ),
               ]),
@@ -801,23 +807,24 @@ class _Controls extends StatelessWidget {
       minimumSize: const Size(64, 56),
       shape: RoundedRectangleBorder(borderRadius: KRadius.surfaceBr),
     );
+    final l = context.l10n;
     return Wrap(alignment: WrapAlignment.center, spacing: 12, runSpacing: 12, children: [
       FilledButton.icon(
         style: dark.copyWith(minimumSize: const WidgetStatePropertyAll(Size(150, 56))),
         onPressed: onToggle,
         icon: Icon(running ? Icons.pause : Icons.play_arrow, size: 28),
-        label: Text(running ? 'Pause' : (canReset ? 'Weiter' : 'Start'), style: const TextStyle(fontSize: 17)),
+        label: Text(running ? l.timerPause : (canReset ? l.timerResume : l.timerStart), style: const TextStyle(fontSize: 17)),
       ),
       FilledButton(
         style: dark,
         onPressed: canReset ? onReset : null,
-        child: const Tooltip(message: 'Zurücksetzen', child: Icon(Icons.replay, size: 26)),
+        child: Tooltip(message: l.timerReset, child: const Icon(Icons.replay, size: 26)),
       ),
       FilledButton.icon(
         style: dark.copyWith(minimumSize: const WidgetStatePropertyAll(Size(180, 56))),
         onPressed: onFinish,
         icon: const Icon(Icons.flag_outlined),
-        label: const Text('Abschließen & Loggen', style: TextStyle(fontSize: 15)),
+        label: Text(l.timerFinish, style: const TextStyle(fontSize: 15)),
       ),
     ]);
   }

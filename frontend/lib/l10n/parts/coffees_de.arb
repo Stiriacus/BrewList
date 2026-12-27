@@ -1,0 +1,238 @@
+{
+  "coffeesOpened": "„{name}“ geöffnet",
+  "@coffeesOpened": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesArchived": "„{name}“ ins Archiv verschoben",
+  "@coffeesArchived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesReactivated": "„{name}“ wieder aktiv",
+  "@coffeesReactivated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesAddedToShopping": "„{name}“ auf die Einkaufsliste gesetzt",
+  "@coffeesAddedToShopping": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesShow": "Anzeigen",
+  "coffeesDeleteTitle": "„{name}“ löschen?",
+  "@coffeesDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesDeleteMessageNone": "Die Sorte wird endgültig gelöscht.",
+  "coffeesDeleteMessageBrews": "{count, plural, =1{Die zugehörige Brühung wird ebenfalls gelöscht und fehlen danach in Brüh-Log, Statistik und Export. Tipp: Aufgebrauchte Packungen besser ins Archiv („Leer“) verschieben – dann bleibt alles erhalten.} other{Alle {count} zugehörigen Brühungen werden ebenfalls gelöscht und fehlen danach in Brüh-Log, Statistik und Export. Tipp: Aufgebrauchte Packungen besser ins Archiv („Leer“) verschieben – dann bleibt alles erhalten.}}",
+  "@coffeesDeleteMessageBrews": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coffeesDeleted": "„{name}“ gelöscht",
+  "@coffeesDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesFavoriteRemove": "Favorit entfernen",
+  "coffeesFavoriteAdd": "Als Favorit markieren",
+  "coffeesNotes": "Noten: {notes}",
+  "@coffeesNotes": {
+    "placeholders": {
+      "notes": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesUsedUp": "Aufgebraucht",
+  "coffeesGramsLeft": "{grams} g übrig",
+  "@coffeesGramsLeft": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesShelfRemaining": "Noch ~{remaining} g / {bag} g",
+  "@coffeesShelfRemaining": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      },
+      "bag": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesSealed": "versiegelt",
+  "coffeesOpen": "Öffnen",
+  "coffeesBoughtOn": "Gekauft am {date}",
+  "@coffeesBoughtOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesReorder": "Nachbestellen",
+  "coffeesCoffee": "Kaffee",
+  "coffeesNotFound": "Kaffee nicht gefunden",
+  "coffeesFavorite": "Favorit",
+  "coffeesRemaining": "Restmenge",
+  "coffeesBrewCount": "{count, plural, =1{1 Brühung} other{{count} Brühungen}}",
+  "@coffeesBrewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coffeesOpenBag": "Packung öffnen",
+  "coffeesStartAssistant": "Brüh-Assistent starten",
+  "coffeesLog": "Loggen",
+  "coffeesBuyAgain": "Nachkaufen",
+  "coffeesStartMethodBrew": "{method}-Brühung starten",
+  "@coffeesStartMethodBrew": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesOrigin": "Herkunft",
+  "coffeesRegion": "Region",
+  "coffeesProcess": "Aufbereitung",
+  "coffeesAltitude": "Anbauhöhe",
+  "coffeesRoastLevel": "Röstgrad",
+  "coffeesPrice": "Preis",
+  "coffeesRoastDate": "Röstdatum",
+  "coffeesLevelHigh": "Hoch",
+  "coffeesLevelMedium": "Mittel",
+  "coffeesLevelLow": "Niedrig",
+  "coffeesSensoryEmpty": "Sensorik-Ø erscheint nach der ersten bewerteten Brühung.",
+  "coffeesAcidity": "Säure",
+  "coffeesSweetness": "Süße",
+  "coffeesBody": "Körper",
+  "coffeesBitterness": "Bitterkeit",
+  "coffeesAroma": "Aroma",
+  "coffeesMoreActions": "Weitere Aktionen",
+  "coffeesShowBrews": "Brühungen anzeigen",
+  "coffeesMarkEmpty": "Als aufgebraucht markieren",
+  "coffeesReactivate": "Wieder aktivieren",
+  "coffeesFilterAll": "Alle",
+  "coffeesFilterActive": "Aktiv",
+  "coffeesFilterStock": "Vorrat",
+  "coffeesFilterEmpty": "Leer",
+  "coffeesFilterFavorites": "Favoriten",
+  "coffeesFilterLight": "Hell",
+  "coffeesFilterMedium": "Mittel",
+  "coffeesFilterDark": "Dunkel",
+  "coffeesAdd": "Kaffee hinzufügen",
+  "coffeesMyStock": "Mein Vorrat",
+  "coffeesListTitle": "Kaffeeliste",
+  "coffeesCatalog": "Katalog",
+  "coffeesShelf": "Regal",
+  "coffeesRoasterFilter": "Rösterei: {name}",
+  "@coffeesRoasterFilter": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesEmptyTitle": "Noch keine Kaffees",
+  "coffeesEmptyMessage": "Lege deine erste Packung an – aus der Liste importieren oder manuell erfassen.",
+  "coffeesNoResults": "Keine Treffer",
+  "coffeesNoResultsMessage": "Suchbegriff oder Filter anpassen.",
+  "coffeesSearchHint": "Kaffeesorte, Herkunft oder Rösterei suchen…",
+  "coffeesClearSearch": "Suche leeren",
+  "coffeesShelfActive": "Geöffnet / Aktiv",
+  "coffeesShelfActiveShort": "Aktiv",
+  "coffeesShelfStock": "Ungeöffnet / Vorrat",
+  "coffeesShelfStockShort": "Vorrat",
+  "coffeesShelfEmpty": "Aufgebraucht / Archiv",
+  "coffeesShelfEmptyShort": "Archiv",
+  "coffeesNoBags": "Keine Packungen",
+  "coffeesEditTitle": "Kaffee bearbeiten",
+  "coffeesTabImport": "Aus Liste importieren",
+  "coffeesTabManual": "Ergänzen / Manuell",
+  "coffeesImageLoadFailed": "Bild konnte nicht geladen werden: {error}",
+  "@coffeesImageLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesPickFirst": "Bitte zuerst eine Sorte aus der Liste wählen oder manuell erfassen.",
+  "coffeesChangesSaved": "Änderungen gespeichert",
+  "coffeesAdded": "„{name}“ hinzugefügt",
+  "@coffeesAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesSectionBasics": "Stammdaten",
+  "coffeesNameLabel": "Name *",
+  "coffeesNameRequired": "Bitte einen Namen angeben",
+  "coffeesRoaster": "Rösterei",
+  "coffeesRoasterLinked": "Mit gespeicherter Rösterei verknüpft",
+  "coffeesRoasterHelper": "Tippen für Vorschläge aus „Röstereien“",
+  "coffeesCountry": "Herkunftsland",
+  "coffeesAltitudeHint": "z. B. 1950m",
+  "coffeesTastingNotes": "Geschmacksnoten",
+  "coffeesSectionPurchase": "Kauf & Bestand",
+  "coffeesPurchaseDate": "Kaufdatum",
+  "coffeesBagSize": "Packungsgröße",
+  "coffeesRemainingCorrection": "Restmenge (Korrektur)",
+  "coffeesStatus": "Status",
+  "coffeesSectionPhoto": "Foto",
+  "coffeesReplacePhoto": "Foto ersetzen",
+  "coffeesChoosePhoto": "Foto auswählen",
+  "coffeesRemove": "Entfernen",
+  "coffeesPhotoHint": "Wird auf max. 1200 px Breite verkleinert.",
+  "coffeesImportSearchHint": "Sorte, Land, Region oder Geschmack suchen…",
+  "coffeesImportLocal": "Lokale Stammdaten ({count} Treffer). Externe API in den Einstellungen konfigurierbar.",
+  "@coffeesImportLocal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coffeesImportFallback": "Externe API nicht erreichbar – lokale Liste wird verwendet.",
+  "coffeesImportExternal": "Treffer aus externer Kaffee-API",
+  "coffeesImportEmptyMessage": "Im Tab „{tab}“ lässt sich jede Sorte frei erfassen.",
+  "@coffeesImportEmptyMessage": {
+    "placeholders": {
+      "tab": {
+        "type": "String"
+      }
+    }
+  }
+}

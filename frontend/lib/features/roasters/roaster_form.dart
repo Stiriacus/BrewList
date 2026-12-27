@@ -7,6 +7,7 @@ import '../../core/theme.dart';
 import '../../data/image_compress.dart';
 import '../../data/models/roaster.dart';
 import '../../data/repository.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/form_fields.dart';
 import '../../shared/widgets.dart';
 import 'roaster_map.dart';
@@ -51,6 +52,7 @@ class _RoasterFormState extends ConsumerState<RoasterForm> {
     if (!_formKey.currentState!.validate()) return;
     final m = ScaffoldMessenger.of(context);
     final nav = Navigator.of(context);
+    final l = context.l10n;
     var web = _website.text.trim();
     if (web.isNotEmpty && !web.startsWith('http')) web = 'https://$web';
     final r = Roaster(
@@ -68,26 +70,27 @@ class _RoasterFormState extends ConsumerState<RoasterForm> {
     try {
       final saved = await ref.read(repositoryProvider).saveRoaster(r, image: _image);
       nav.pop(saved);
-      showMessage(m, 'Rösterei „${r.name}“ gespeichert');
+      showMessage(m, l.roastersSaved(r.name));
     } catch (e) {
       setState(() => _saving = false);
-      showMessage(m, 'Speichern fehlgeschlagen: $e');
+      showMessage(m, l.commonSaveFailed('$e'));
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final others = (ref.watch(roastersProvider).value ?? const <Roaster>[]).where((r) => r.id != widget.initial?.id).toList();
+    final l = context.l10n;
     return Scaffold(
       backgroundColor: KColors.background,
       appBar: AppBar(
         backgroundColor: KColors.surface,
-        leading: IconButton(tooltip: 'Schließen', icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
-        title: Text(widget.initial == null ? 'Rösterei hinzufügen' : 'Rösterei bearbeiten'),
+        leading: IconButton(tooltip: l.commonClose, icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
+        title: Text(widget.initial == null ? l.roastersAdd : l.roastersEditTitle),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
-            child: FilledButton(onPressed: _saving ? null : _save, child: const Text('Speichern')),
+            child: FilledButton(onPressed: _saving ? null : _save, child: Text(l.commonSave)),
           ),
         ],
       ),
@@ -96,24 +99,24 @@ class _RoasterFormState extends ConsumerState<RoasterForm> {
         child: ListView(padding: const EdgeInsets.all(20), children: [
           TextFormField(
             controller: _name,
-            decoration: const InputDecoration(labelText: 'Name *'),
-            validator: (v) => (v == null || v.trim().isEmpty) ? 'Bitte einen Namen angeben' : null,
+            decoration: InputDecoration(labelText: l.roastersNameLabel),
+            validator: (v) => (v == null || v.trim().isEmpty) ? l.roastersNameRequired : null,
           ),
           const SizedBox(height: 12),
           Row(children: [
-            Expanded(child: TextFormField(controller: _city, decoration: const InputDecoration(labelText: 'Stadt'))),
+            Expanded(child: TextFormField(controller: _city, decoration: InputDecoration(labelText: l.roastersCity))),
             const SizedBox(width: 12),
-            Expanded(child: TextFormField(controller: _country, decoration: const InputDecoration(labelText: 'Land'))),
+            Expanded(child: TextFormField(controller: _country, decoration: InputDecoration(labelText: l.roastersCountry))),
           ]),
           const SizedBox(height: 12),
-          TextFormField(controller: _focus, decoration: const InputDecoration(labelText: 'Fokus', hintText: 'z. B. Spezialisiert auf helle Röstungen')),
+          TextFormField(controller: _focus, decoration: InputDecoration(labelText: l.roastersFocus, hintText: l.roastersFocusHint)),
           const SizedBox(height: 12),
-          TextFormField(controller: _philosophy, maxLines: 3, decoration: const InputDecoration(labelText: 'Philosophie', alignLabelWithHint: true)),
+          TextFormField(controller: _philosophy, maxLines: 3, decoration: InputDecoration(labelText: l.roastersPhilosophy, alignLabelWithHint: true)),
           const SizedBox(height: 12),
-          TextFormField(controller: _website, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Website')),
+          TextFormField(controller: _website, keyboardType: TextInputType.url, decoration: InputDecoration(labelText: l.roastersWebsite)),
           const SizedBox(height: 20),
-          const FormSection('Standort'),
-          const Text('Auf die Karte tippen, um die Koordinaten zu setzen.', style: TextStyle(color: KColors.muted, fontSize: 13)),
+          FormSection(l.roastersSectionLocation),
+          Text(l.roastersMapHint, style: const TextStyle(color: KColors.muted, fontSize: 13)),
           const SizedBox(height: 8),
           SizedBox(
             height: 260,
@@ -128,12 +131,12 @@ class _RoasterFormState extends ConsumerState<RoasterForm> {
           ),
           const SizedBox(height: 12),
           Row(children: [
-            Expanded(child: NumberField(controller: _lat, label: 'Breitengrad', min: -90, max: 90, onChanged: (_) => setState(() {}))),
+            Expanded(child: NumberField(controller: _lat, label: l.roastersLatitude, min: -90, max: 90, onChanged: (_) => setState(() {}))),
             const SizedBox(width: 12),
-            Expanded(child: NumberField(controller: _lng, label: 'Längengrad', min: -180, max: 180, onChanged: (_) => setState(() {}))),
+            Expanded(child: NumberField(controller: _lng, label: l.roastersLongitude, min: -180, max: 180, onChanged: (_) => setState(() {}))),
           ]),
           const SizedBox(height: 20),
-          const FormSection('Foto'),
+          FormSection(l.roastersSectionPhoto),
           Row(children: [
             if (_image != null)
               ClipRRect(borderRadius: KRadius.surfaceBr, child: Image.memory(_image!.bytes, width: 96, height: 96, fit: BoxFit.cover)),
@@ -144,7 +147,7 @@ class _RoasterFormState extends ConsumerState<RoasterForm> {
                 if (img != null) setState(() => _image = img);
               },
               icon: const Icon(Icons.add_a_photo_outlined),
-              label: Text(_image == null && (widget.initial?.image.isEmpty ?? true) ? 'Foto auswählen' : 'Foto ersetzen'),
+              label: Text(_image == null && (widget.initial?.image.isEmpty ?? true) ? l.roastersPickPhoto : l.roastersReplacePhoto),
             ),
           ]),
           const SizedBox(height: 40),

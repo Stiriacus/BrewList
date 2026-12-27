@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme.dart';
 import '../../data/models/roaster.dart';
 import '../../data/settings_store.dart';
+import '../../l10n/l10n.dart';
 
 /// Beige/Sepia-Farbfilter für OpenStreetMap-Kacheln.
 const _sepia = ColorFilter.matrix(<double>[
@@ -140,16 +141,16 @@ class _RoasterMapState extends ConsumerState<RoasterMap> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(color: KColors.surface.withValues(alpha: 0.85), borderRadius: KRadius.controlBr),
-              child: const Text('© OpenStreetMap-Mitwirkende', style: TextStyle(fontSize: 10.5, color: KColors.muted)),
+              child: Text(context.l10n.roastersMapAttribution, style: const TextStyle(fontSize: 10.5, color: KColors.muted)),
             ),
           ),
           Positioned(
             right: 8,
             top: 8,
             child: Column(children: [
-              _MapButton(icon: Icons.add, tooltip: 'Vergrößern', onTap: () => _controller.move(_controller.camera.center, _controller.camera.zoom + 1)),
+              _MapButton(icon: Icons.add, tooltip: context.l10n.roastersZoomIn, onTap: () => _controller.move(_controller.camera.center, _controller.camera.zoom + 1)),
               const SizedBox(height: 6),
-              _MapButton(icon: Icons.remove, tooltip: 'Verkleinern', onTap: () => _controller.move(_controller.camera.center, _controller.camera.zoom - 1)),
+              _MapButton(icon: Icons.remove, tooltip: context.l10n.roastersZoomOut, onTap: () => _controller.move(_controller.camera.center, _controller.camera.zoom - 1)),
             ]),
           ),
         ]),

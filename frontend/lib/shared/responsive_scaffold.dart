@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/constants.dart';
 import '../core/router.dart';
 import '../core/theme.dart';
+import '../l10n/l10n.dart';
 import 'widgets.dart';
 
 /// Shell: NavigationRail ab 700 px, sonst NavigationBar (5 Punkte + „Mehr“).
@@ -26,6 +27,7 @@ class ResponsiveScaffold extends StatelessWidget {
       );
     }
 
+    final dests = navDestinations;
     final idx = phonePrimaryBranches.indexOf(shell.currentIndex);
     return Scaffold(
       body: SafeArea(bottom: false, child: shell),
@@ -44,11 +46,11 @@ class ResponsiveScaffold extends StatelessWidget {
           destinations: [
             for (final b in phonePrimaryBranches)
               NavigationDestination(
-                icon: Icon(navDestinations[b].icon),
-                selectedIcon: Icon(navDestinations[b].selectedIcon),
-                label: navDestinations[b].short ?? navDestinations[b].label,
+                icon: Icon(dests[b].icon),
+                selectedIcon: Icon(dests[b].selectedIcon),
+                label: dests[b].short ?? dests[b].label,
               ),
-            const NavigationDestination(icon: Icon(Icons.more_horiz), label: 'Mehr'),
+            NavigationDestination(icon: const Icon(Icons.more_horiz), label: context.l10n.sharedNavMore),
           ],
         ),
       ),
@@ -56,14 +58,15 @@ class ResponsiveScaffold extends StatelessWidget {
   }
 
   void _showMore(BuildContext context) {
+    final dests = navDestinations;
     showModalBottomSheet<void>(
       context: context,
       builder: (c) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           for (final b in phoneMoreBranches)
             ListTile(
-              leading: Icon(navDestinations[b].icon),
-              title: Text(navDestinations[b].label),
+              leading: Icon(dests[b].icon),
+              title: Text(dests[b].label),
               selected: shell.currentIndex == b,
               selectedColor: KColors.copper,
               onTap: () {
@@ -85,6 +88,7 @@ class _Rail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dests = navDestinations;
     return Container(
       width: 104,
       color: KColors.surface,
@@ -101,8 +105,8 @@ class _Rail extends StatelessWidget {
                   const SizedBox(height: 6),
                   const Text('BrewList', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                   const SizedBox(height: 18),
-                  for (var i = 0; i < navDestinations.length; i++)
-                    _RailItem(dest: navDestinations[i], selected: current == i, onTap: () => onSelect(i)),
+                  for (var i = 0; i < dests.length; i++)
+                    _RailItem(dest: dests[i], selected: current == i, onTap: () => onSelect(i)),
                   const Spacer(),
                   const Divider(indent: 16, endIndent: 16),
                   const Padding(

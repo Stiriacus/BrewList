@@ -3,6 +3,7 @@ import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 import 'dart:typed_data';
 
+import '../../l10n/l10n.dart';
 import 'scale_protocols.dart';
 import 'scale_service.dart';
 
@@ -59,7 +60,7 @@ class WebBluetoothScale implements ScaleService {
 
   @override
   Future<void> connect() async {
-    if (!isSupported) throw UnsupportedError('Web Bluetooth nicht verfügbar');
+    if (!isSupported) throw UnsupportedError(l10n.dataScaleUnsupported);
     final bt = _Bluetooth(_navigator['bluetooth'] as JSObject);
     final protocols = ScaleProtocol.all;
 
@@ -106,7 +107,7 @@ class WebBluetoothScale implements ScaleService {
       }
     }
     device.gatt.disconnect();
-    throw StateError('Waage verbunden, aber kein unterstütztes Protokoll gefunden.');
+    throw StateError(l10n.dataScaleNoProtocol);
   }
 
   @override

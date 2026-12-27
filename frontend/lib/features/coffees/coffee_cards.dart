@@ -6,6 +6,7 @@ import '../../core/inventory.dart';
 import '../../core/theme.dart';
 import '../../data/models/coffee.dart';
 import '../../data/models/enums.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/widgets.dart';
 import 'coffee_actions.dart';
 import 'coffee_providers.dart';
@@ -22,6 +23,7 @@ class CoffeeCard extends ConsumerWidget {
     final stats = ref.watch(coffeeStatsProvider)[coffee.id] ?? const CoffeeStats();
     final empty = coffee.status == CoffeeStatus.empty;
     final t = Theme.of(context).textTheme;
+    final l = context.l10n;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 150),
@@ -50,7 +52,7 @@ class CoffeeCard extends ConsumerWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: coffee.isFavorite ? 'Favorit entfernen' : 'Als Favorit markieren',
+                    tooltip: coffee.isFavorite ? l.coffeesFavoriteRemove : l.coffeesFavoriteAdd,
                     onPressed: () => CoffeeActions(context, ref).toggleFavorite(coffee),
                     icon: Icon(coffee.isFavorite ? Icons.favorite : Icons.favorite_border,
                         color: coffee.isFavorite ? KColors.text : KColors.text),
@@ -68,7 +70,7 @@ class CoffeeCard extends ConsumerWidget {
                 if (coffee.tastingNotes.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
-                    child: Text('Noten: ${coffee.tastingNotes.join(', ')}',
+                    child: Text(l.coffeesNotes(coffee.tastingNotes.join(', ')),
                         maxLines: 2, overflow: TextOverflow.ellipsis, style: t.bodyMedium?.copyWith(height: 1.3)),
                   ),
                 const Spacer(),
@@ -77,7 +79,7 @@ class CoffeeCard extends ConsumerWidget {
                   child: Row(children: [
                     if (Freshness.needsWarning(coffee)) ...[const FreshnessBadge(compact: true), const SizedBox(width: 6)],
                     if (empty)
-                      const Tag('Aufgebraucht')
+                      Tag(l.coffeesUsedUp)
                     else if (coffee.priceEur != null)
                       Text.rich(TextSpan(children: [
                         TextSpan(
@@ -88,7 +90,7 @@ class CoffeeCard extends ConsumerWidget {
                       ]))
                     else
                       Text(
-                        '${Fmt.num_(coffee.remainingG, decimals: 0)} g übrig',
+                        l.coffeesGramsLeft(Fmt.num_(coffee.remainingG, decimals: 0)),
                         style: t.bodySmall?.copyWith(
                           color: coffee.stockLevel == StockLevel.ok ? null : stockColor(coffee),
                           fontWeight: coffee.stockLevel == StockLevel.ok ? null : FontWeight.w600,
@@ -122,6 +124,7 @@ class ShelfCard extends ConsumerWidget {
     final t = Theme.of(context).textTheme;
     final actions = CoffeeActions(context, ref);
     final days = Freshness.daysSinceRoast(coffee);
+    final l = context.l10n;
 
     return Panel(
       padding: EdgeInsets.zero,
@@ -158,7 +161,7 @@ class ShelfCard extends ConsumerWidget {
                   const SizedBox(height: 6),
                   Row(children: [
                     Text(
-                      'Noch ~${Fmt.num_(coffee.remainingG, decimals: 0)} g / ${Fmt.num_(coffee.bagSizeG, decimals: 0)} g',
+                      l.coffeesShelfRemaining(Fmt.num_(coffee.remainingG, decimals: 0), Fmt.num_(coffee.bagSizeG, decimals: 0)),
                       style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, fontFeatures: tabular),
                     ),
                     const Spacer(),
@@ -172,27 +175,27 @@ class ShelfCard extends ConsumerWidget {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      '${Fmt.num_(coffee.bagSizeG, decimals: 0)} g · ${days == null ? 'versiegelt' : Freshness.label(coffee)}',
+                      '${Fmt.num_(coffee.bagSizeG, decimals: 0)} g · ${days == null ? l.coffeesSealed : Freshness.label(coffee)}',
                       style: t.bodySmall,
                     ),
                   ),
                   FilledButton.icon(
                     onPressed: () => actions.open(coffee),
                     icon: const Icon(Icons.lock_open, size: 18),
-                    label: const Text('Öffnen'),
+                    label: Text(l.coffeesOpen),
                   ),
                 ]),
               CoffeeStatus.empty => Row(children: [
                   Expanded(
                     child: Text(
-                      coffee.purchaseDate == null ? 'Aufgebraucht' : 'Gekauft am ${Fmt.date(coffee.purchaseDate)}',
+                      coffee.purchaseDate == null ? l.coffeesUsedUp : l.coffeesBoughtOn(Fmt.date(coffee.purchaseDate)),
                       style: t.bodySmall,
                     ),
                   ),
                   FilledButton.icon(
                     onPressed: () => actions.addToShopping(coffee),
                     icon: const Icon(Icons.add_shopping_cart, size: 18),
-                    label: const Text('Nachbestellen'),
+                    label: Text(l.coffeesReorder),
                   ),
                 ]),
             },

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/format.dart';
 import '../core/theme.dart';
+import '../l10n/l10n.dart';
 
 class FormSection extends StatelessWidget {
   const FormSection(this.title, {super.key});
@@ -61,10 +62,11 @@ class NumberField extends StatelessWidget {
         onChanged: onChanged == null ? null : (v) => onChanged!(Fmt.parse(v)),
         validator: (v) {
           final n = Fmt.parse(v);
-          if (v == null || v.trim().isEmpty) return required ? 'Pflichtfeld' : null;
-          if (n == null) return 'Ungültige Zahl';
-          if (min != null && n < min!) return 'Mindestens ${Fmt.num_(min)}';
-          if (max != null && n > max!) return 'Höchstens ${Fmt.num_(max)}';
+          final l = context.l10n;
+          if (v == null || v.trim().isEmpty) return required ? l.sharedRequired : null;
+          if (n == null) return l.sharedInvalidNumber;
+          if (min != null && n < min!) return l.sharedMin(Fmt.num_(min));
+          if (max != null && n > max!) return l.sharedMax(Fmt.num_(max));
           return null;
         },
       );
@@ -82,7 +84,7 @@ class DateField extends StatelessWidget {
     final now = DateTime.now();
     final d = await showDatePicker(
       context: context,
-      helpText: 'Datum',
+      helpText: context.l10n.sharedDatePickerHelp,
       initialDate: value ?? now,
       firstDate: DateTime(2000),
       lastDate: DateTime(now.year + 2),
@@ -104,7 +106,7 @@ class DateField extends StatelessWidget {
           decoration: InputDecoration(
             labelText: label,
             suffixIcon: value != null && !withTime
-                ? IconButton(tooltip: 'Leeren', icon: const Icon(Icons.close, size: 18), onPressed: () => onChanged(null))
+                ? IconButton(tooltip: context.l10n.sharedClear, icon: const Icon(Icons.close, size: 18), onPressed: () => onChanged(null))
                 : const Icon(Icons.calendar_today_outlined, size: 18),
           ),
           child: Text(
@@ -164,8 +166,8 @@ class _TagInputState extends State<TagInput> {
       TextField(
         controller: _c,
         decoration: InputDecoration(
-          hintText: 'Note eingeben und Enter drücken',
-          suffixIcon: IconButton(tooltip: 'Hinzufügen', icon: const Icon(Icons.add), onPressed: () => _add(_c.text)),
+          hintText: context.l10n.sharedTagHint,
+          suffixIcon: IconButton(tooltip: context.l10n.commonAdd, icon: const Icon(Icons.add), onPressed: () => _add(_c.text)),
         ),
         onSubmitted: _add,
       ),

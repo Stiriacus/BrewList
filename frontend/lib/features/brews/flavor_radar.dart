@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 
 /// 5-Achsen-Geschmacksrad: Säure, Süße, Körper, Bitterkeit, Aroma (1–5).
 class FlavorRadar extends StatelessWidget {
@@ -14,10 +15,11 @@ class FlavorRadar extends StatelessWidget {
   final List<double>? compare;
   final double size;
 
-  static const axes = ['Säure', 'Süße', 'Körper', 'Bitterkeit', 'Aroma'];
+  static List<String> axesOf(AppLocalizations l) => [l.brewsAcidity, l.brewsSweetness, l.brewsBody, l.brewsBitterness, l.brewsAroma];
 
   @override
   Widget build(BuildContext context) {
+    final axes = axesOf(context.l10n);
     RadarDataSet set(List<double> v, Color fill, Color border, double width) => RadarDataSet(
           dataEntries: [for (final e in v) RadarEntry(value: e.clamp(0, 5).toDouble())],
           fillColor: fill,
@@ -27,7 +29,7 @@ class FlavorRadar extends StatelessWidget {
         );
 
     return Semantics(
-      label: 'Geschmacksrad: ${[for (var i = 0; i < 5; i++) '${axes[i]} ${values[i].toStringAsFixed(0)}'].join(', ')}',
+      label: context.l10n.brewsFlavorWheelSemantics([for (var i = 0; i < 5; i++) '${axes[i]} ${values[i].toStringAsFixed(0)}'].join(', ')),
       child: SizedBox(
         height: size,
         child: RadarChart(

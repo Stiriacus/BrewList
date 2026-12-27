@@ -1,5 +1,6 @@
 import '../data/models/coffee.dart';
 import '../data/models/enums.dart';
+import '../l10n/l10n.dart';
 
 /// Ergebnis einer Bestandsänderung für eine Kaffeesorte.
 class StockChange {
@@ -117,20 +118,19 @@ abstract final class Freshness {
   /// Grobe Einordnung des Röstalters für die Anzeige.
   static String label(Coffee c, {DateTime? now}) {
     final d = daysSinceRoast(c, now: now);
-    if (d == null) return 'Röstdatum unbekannt';
-    if (d < 0) return 'Röstung in ${-d} Tagen';
-    if (d == 0) return 'Heute geröstet';
-    if (d == 1) return 'Geröstet vor 1 Tag';
-    return 'Geröstet vor $d Tagen';
+    if (d == null) return l10n.coreFreshnessUnknown;
+    if (d < 0) return l10n.coreFreshnessFuture(-d);
+    if (d == 0) return l10n.coreFreshnessToday;
+    return l10n.coreFreshnessDaysAgo(d);
   }
 
   static String stage(Coffee c, {DateTime? now}) {
     final d = daysSinceRoast(c, now: now);
     if (d == null) return '';
-    if (d < 5) return 'Ausgasen';
-    if (d <= 35) return 'Optimal';
-    if (d <= warnAfterDays) return 'Gut';
-    return 'Über 90 Tage';
+    if (d < 5) return l10n.coreStageDegassing;
+    if (d <= 35) return l10n.coreStageOptimal;
+    if (d <= warnAfterDays) return l10n.coreStageGood;
+    return l10n.coreStageOver('$warnAfterDays');
   }
 }
 

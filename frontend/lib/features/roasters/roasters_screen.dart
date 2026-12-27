@@ -12,6 +12,7 @@ import '../../data/models/coffee.dart';
 import '../../data/models/roaster.dart';
 import '../../data/pb_client.dart';
 import '../../data/repository.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/responsive_scaffold.dart';
 import '../../shared/widgets.dart';
 import 'roaster_form.dart';
@@ -69,16 +70,17 @@ class _RoastersScreenState extends ConsumerState<RoastersScreen> {
     final async = ref.watch(roastersProvider);
     final width = MediaQuery.sizeOf(context).width;
     final threeCol = width >= 1000;
+    final l = context.l10n;
 
     return Scaffold(
-      floatingActionButton: isWide(context) ? null : FloatingActionButton(tooltip: 'Rösterei hinzufügen', onPressed: _add, child: const Icon(Icons.add)),
+      floatingActionButton: isWide(context) ? null : FloatingActionButton(tooltip: l.roastersAdd, onPressed: _add, child: const Icon(Icons.add)),
       body: PageBody(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           PageHeader(
-            title: 'Röstereien & Herkunft',
+            title: l.roastersTitle,
             trailingIcon: const Icon(Icons.public, color: KColors.copper, size: 22),
             actions: [
-              if (isWide(context)) FilledButton.icon(onPressed: _add, icon: const Icon(Icons.add), label: const Text('Rösterei')),
+              if (isWide(context)) FilledButton.icon(onPressed: _add, icon: const Icon(Icons.add), label: Text(l.roastersRoaster)),
             ],
           ),
           Expanded(
@@ -109,7 +111,7 @@ class _RoastersScreenState extends ConsumerState<RoastersScreen> {
                     SizedBox(
                       width: width >= 1300 ? 400 : 340,
                       child: selected == null
-                          ? const Panel(child: Center(child: Text('Rösterei wählen')))
+                          ? Panel(child: Center(child: Text(l.roastersSelectPrompt)))
                           : Panel(padding: EdgeInsets.zero, child: RoasterProfile(key: ValueKey(selected.id), roaster: selected)),
                     ),
                   ]);
@@ -117,7 +119,7 @@ class _RoastersScreenState extends ConsumerState<RoastersScreen> {
                 return DefaultTabController(
                   length: 2,
                   child: Column(children: [
-                    const TabBar(tabs: [Tab(text: 'Karte', icon: Icon(Icons.map_outlined)), Tab(text: 'Liste', icon: Icon(Icons.list))]),
+                    TabBar(tabs: [Tab(text: l.roastersTabMap, icon: const Icon(Icons.map_outlined)), Tab(text: l.roastersTabList, icon: const Icon(Icons.list))]),
                     const SizedBox(height: 12),
                     Expanded(
                       child: TabBarView(
@@ -148,11 +150,12 @@ class _RoasterList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final loc = ref.watch(userLocationProvider);
     final locCtl = ref.read(userLocationProvider.notifier);
+    final l = context.l10n;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       TextField(
         controller: search,
         onChanged: (_) => onSearch(),
-        decoration: const InputDecoration(hintText: 'Rösterei oder Stadt suchen…', prefixIcon: Icon(Icons.search)),
+        decoration: InputDecoration(hintText: l.roastersSearchHint, prefixIcon: const Icon(Icons.search)),
       ),
       if (loc == null && locCtl.isSupported)
         Align(
@@ -164,14 +167,14 @@ class _RoasterList extends ConsumerWidget {
               if (err != null) showMessage(m, err);
             },
             icon: const Icon(Icons.my_location, size: 18),
-            label: const Text('Entfernung anzeigen'),
+            label: Text(l.roastersShowDistance),
           ),
         )
       else
         const SizedBox(height: 10),
       Expanded(
         child: roasters.isEmpty
-            ? const Center(child: Text('Keine Röstereien', style: TextStyle(color: KColors.muted)))
+            ? Center(child: Text(l.roastersEmpty, style: const TextStyle(color: KColors.muted)))
             : ListView.separated(
                 padding: const EdgeInsets.only(bottom: 88),
                 itemCount: roasters.length,
@@ -213,12 +216,13 @@ class RoasterDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final r = ref.watch(roasterMapProvider)[id];
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(r?.name ?? 'Rösterei')),
+      appBar: AppBar(title: Text(r?.name ?? l.roastersRoaster)),
       body: AsyncBody(
         value: ref.watch(roastersProvider),
         builder: (_) => r == null
-            ? const EmptyState(title: 'Rösterei nicht gefunden')
+            ? EmptyState(title: l.roastersNotFound)
             : Align(
                 alignment: Alignment.topCenter,
                 child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 720), child: RoasterProfile(roaster: r)),
@@ -236,13 +240,14 @@ class RoasterProfile extends ConsumerWidget {
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final m = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
-    if (!await confirm(context, title: '„${roaster.name}“ löschen?', message: 'Verknüpfte Kaffees bleiben erhalten.')) return;
+    final l = context.l10n;
+    if (!await confirm(context, title: l.roastersDeleteConfirmTitle(roaster.name), message: l.roastersDeleteConfirmMessage)) return;
     try {
       await ref.read(repositoryProvider).deleteRoaster(roaster);
       if (router.state.pathParameters['id'] != null) router.go('/roasters');
-      showMessage(m, 'Rösterei gelöscht');
+      showMessage(m, l.roastersDeleted);
     } catch (e) {
-      showMessage(m, 'Fehler: $e');
+      showMessage(m, l.commonError('$e'));
     }
   }
 
@@ -253,6 +258,7 @@ class RoasterProfile extends ConsumerWidget {
         .toList();
     final url = fileUrl(ref.watch(serverUrlProvider), roaster.collectionId, roaster.id, roaster.image, thumb: '800x0');
     final t = Theme.of(context).textTheme;
+    final l = context.l10n;
 
     return SingleChildScrollView(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -266,21 +272,21 @@ class RoasterProfile extends ConsumerWidget {
             Row(children: [
               Expanded(child: Text(roaster.name, style: t.headlineSmall)),
               IconButton(
-                tooltip: 'Bearbeiten',
+                tooltip: l.commonEdit,
                 onPressed: () => showAdaptiveModal<void>(context, builder: (_) => RoasterForm(initial: roaster)),
                 icon: const Icon(Icons.edit_outlined),
               ),
-              IconButton(tooltip: 'Löschen', onPressed: () => _delete(context, ref), icon: const Icon(Icons.delete_outline)),
+              IconButton(tooltip: l.commonDelete, onPressed: () => _delete(context, ref), icon: const Icon(Icons.delete_outline)),
             ]),
             Row(children: [
               const Icon(Icons.location_on_outlined, size: 18),
               const SizedBox(width: 4),
-              Expanded(child: Text(roaster.locationLabel.isEmpty ? 'Ort unbekannt' : roaster.locationLabel)),
+              Expanded(child: Text(roaster.locationLabel.isEmpty ? l.roastersLocationUnknown : roaster.locationLabel)),
             ]),
             if (roaster.focus.isNotEmpty) ...[const SizedBox(height: 8), Align(alignment: Alignment.centerLeft, child: Tag(roaster.focus, filled: true))],
             if (roaster.philosophy.isNotEmpty) ...[
               const SizedBox(height: 14),
-              const Text('Philosophie', style: TextStyle(fontWeight: FontWeight.w700)),
+              Text(l.roastersPhilosophy, style: const TextStyle(fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
               Text(roaster.philosophy, style: const TextStyle(height: 1.4)),
             ],
@@ -298,10 +304,10 @@ class RoasterProfile extends ConsumerWidget {
             const SizedBox(height: 14),
             const Divider(),
             const SizedBox(height: 10),
-            Text('Meine Kaffees (${coffees.length})', style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(l.roastersMyCoffees('${coffees.length}'), style: const TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
             if (coffees.isEmpty)
-              const Text('Noch keine Kaffees dieser Rösterei.', style: TextStyle(color: KColors.muted))
+              Text(l.roastersNoCoffees, style: const TextStyle(color: KColors.muted))
             else
               for (final c in coffees)
                 ListTile(
@@ -315,7 +321,7 @@ class RoasterProfile extends ConsumerWidget {
             FilledButton.icon(
               onPressed: () => context.go('/coffees?roaster=${roaster.id}'),
               icon: const Icon(Icons.filter_alt_outlined),
-              label: const Text('Bohnen dieser Rösterei filtern'),
+              label: Text(l.roastersFilterBeans),
             ),
           ]),
         ),

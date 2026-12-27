@@ -1,0 +1,23 @@
+{
+  "sharedStarsHalf": "{value} Sterne",
+  "@sharedStarsHalf": {"placeholders": {"value": {"type": "String"}}},
+  "sharedStars": "{count, plural, =1{1 Stern} other{{count} Sterne}}",
+  "@sharedStars": {"placeholders": {"count": {"type": "int"}}},
+  "sharedFreshnessTooltip": "Röstdatum liegt mehr als {days} Tage zurück",
+  "@sharedFreshnessTooltip": {"placeholders": {"days": {"type": "String"}}},
+  "sharedFreshnessBadge": "> {days} Tage",
+  "@sharedFreshnessBadge": {"placeholders": {"days": {"type": "String"}}},
+  "sharedNoConnectionTitle": "Keine Verbindung zum Server",
+  "sharedNoConnectionMessage": "PocketBase unter {url} ist nicht erreichbar. Läuft der Backend-Container? Die Server-URL lässt sich in den Einstellungen anpassen.",
+  "@sharedNoConnectionMessage": {"placeholders": {"url": {"type": "String"}}},
+  "sharedRequired": "Pflichtfeld",
+  "sharedInvalidNumber": "Ungültige Zahl",
+  "sharedMin": "Mindestens {value}",
+  "@sharedMin": {"placeholders": {"value": {"type": "String"}}},
+  "sharedMax": "Höchstens {value}",
+  "@sharedMax": {"placeholders": {"value": {"type": "String"}}},
+  "sharedDatePickerHelp": "Datum",
+  "sharedClear": "Leeren",
+  "sharedTagHint": "Note eingeben und Enter drücken",
+  "sharedNavMore": "Mehr"
+}

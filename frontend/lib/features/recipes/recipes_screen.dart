@@ -10,6 +10,7 @@ import '../../data/models/enums.dart';
 import '../../data/models/recipe.dart';
 import '../../data/repository.dart';
 import '../../data/settings_store.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/responsive_scaffold.dart';
 import '../../shared/widgets.dart';
 import '../timer/brew_assistant_screen.dart';
@@ -37,24 +38,25 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(recipesProvider);
+    final l = context.l10n;
     return Scaffold(
       body: PageBody(
         scroll: true,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           PageHeader(
-            title: 'Rechner & Rezepte',
+            title: l.recipesTitle,
             trailingIcon: const Icon(Icons.calculate, color: KColors.copper, size: 22),
             actions: [
               FilledButton.icon(
                 onPressed: () => showAdaptiveModal<void>(context, builder: (_) => const RecipeEditor()),
                 icon: const Icon(Icons.add),
-                label: Text(isWide(context) ? 'Eigenes Rezept' : 'Neu'),
+                label: Text(isWide(context) ? l.recipesNewCustom : l.recipesNewShort),
               ),
             ],
           ),
           _calculator(async.value ?? const []),
           const SizedBox(height: 24),
-          const SectionTitle('Rezept-Bibliothek'),
+          SectionTitle(l.recipesLibrary),
           AsyncBody(value: async, builder: _library),
         ]),
       ),
@@ -67,15 +69,16 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
     final candidates = recipes.where((r) => _espresso ? r.method.isEspresso : !r.method.isEspresso).toList();
     final selected = candidates.firstWhereOrNull((r) => r.id == _recipeId);
     final wide = isWide(context);
+    final l = context.l10n;
 
     final sliders = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
-        const Expanded(child: SectionTitle('Brüh-Rechner')),
+        Expanded(child: SectionTitle(l.recipesCalculator)),
         SegmentedButton<bool>(
           showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: false, label: Text('Filter')),
-            ButtonSegment(value: true, label: Text('Espresso')),
+          segments: [
+            ButtonSegment(value: false, label: Text(l.recipesFilter)),
+            ButtonSegment(value: true, label: Text(l.recipesEspresso)),
           ],
           selected: {_espresso},
           onSelectionChanged: (s) => _setEspresso(s.first),
@@ -83,7 +86,7 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
       ]),
       const SizedBox(height: 8),
       _LabeledSlider(
-        label: 'Kaffeemenge',
+        label: l.recipesCoffeeAmount,
         value: '${Fmt.num_(_dose)} g',
         slider: Slider(
           value: _dose,
@@ -95,7 +98,7 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
         ),
       ),
       _LabeledSlider(
-        label: 'Brühverhältnis',
+        label: l.recipesBrewRatio,
         value: BrewMath.ratioLabel(_ratio),
         slider: Slider(
           value: _ratio,
@@ -109,16 +112,16 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
     ]);
 
     final results = Row(children: [
-      Expanded(child: _ResultCard(label: _espresso ? 'Ertrag' : 'Wasser', value: Fmt.num_(water, decimals: 1), unit: 'g')),
+      Expanded(child: _ResultCard(label: _espresso ? l.recipesYield : l.recipesWater, value: Fmt.num_(water, decimals: 1), unit: 'g')),
       const SizedBox(width: 10),
-      Expanded(child: _ResultCard(label: 'Kaffee', value: Fmt.num_(_dose), unit: 'g')),
+      Expanded(child: _ResultCard(label: l.recipesCoffee, value: Fmt.num_(_dose), unit: 'g')),
       const SizedBox(width: 10),
       Expanded(
         child: _ResultCard(
-          label: 'Bloom-Wasser',
+          label: l.recipesBloomWater,
           value: _espresso ? '–' : Fmt.num_(bloom, decimals: 0),
           unit: _espresso ? '' : 'g',
-          hint: _espresso ? null : '3 × Dosis',
+          hint: _espresso ? null : l.recipesBloomHint,
         ),
       ),
     ]);
@@ -129,9 +132,9 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
           borderRadius: KRadius.surfaceBr,
           initialValue: selected?.id,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Rezept skalieren'),
+          decoration: InputDecoration(labelText: l.recipesScaleRecipe),
           items: [
-            const DropdownMenuItem(value: null, child: Text('Freier Modus')),
+            DropdownMenuItem(value: null, child: Text(l.recipesFreeMode)),
             for (final r in candidates) DropdownMenuItem(value: r.id, child: Text(r.name, overflow: TextOverflow.ellipsis)),
           ],
           onChanged: (v) => setState(() => _recipeId = v),
@@ -147,7 +150,7 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
           tempC: selected?.waterTempC,
         )),
         icon: const Icon(Icons.play_arrow),
-        label: Text(wide ? 'Mit diesen Werten brühen' : 'Brühen'),
+        label: Text(wide ? l.recipesBrewWithValues : l.recipesBrew),
       ),
     ]);
 
@@ -182,9 +185,9 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
 
   Widget _library(List<Recipe> recipes) {
     if (recipes.isEmpty) {
-      return const EmptyState(
-        title: 'Keine Rezepte',
-        message: 'Preset-Rezepte lassen sich in den Einstellungen wiederherstellen.',
+      return EmptyState(
+        title: context.l10n.recipesEmptyTitle,
+        message: context.l10n.recipesEmptyMessage,
       );
     }
     return LayoutBuilder(builder: (context, c) {
@@ -252,18 +255,20 @@ class RecipeCard extends ConsumerWidget {
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final m = ScaffoldMessenger.of(context);
-    if (!await confirm(context, title: '„${recipe.name}“ löschen?')) return;
+    final l = context.l10n;
+    if (!await confirm(context, title: l.recipesDeleteConfirm(recipe.name))) return;
     try {
       await ref.read(repositoryProvider).deleteRecipe(recipe);
-      showMessage(m, 'Rezept gelöscht');
+      showMessage(m, l.recipesDeleted);
     } catch (e) {
-      showMessage(m, 'Fehler: $e');
+      showMessage(m, l.commonError('$e'));
     }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
+    final l = context.l10n;
     return Panel(
       padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -275,14 +280,14 @@ class RecipeCard extends ConsumerWidget {
               Text(recipe.name, style: t.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
               const SizedBox(height: 4),
               Wrap(spacing: 6, runSpacing: 4, children: [
-                Tag(recipe.author.isEmpty ? 'Eigene' : recipe.author, filled: true),
+                Tag(recipe.author.isEmpty ? l.recipesAuthorOwn : recipe.author, filled: true),
                 Tag(recipe.method.label),
-                if (recipe.isPreset) const Tag('Preset'),
+                if (recipe.isPreset) Tag(l.recipesPreset),
               ]),
             ]),
           ),
           PopupMenuButton<String>(
-            tooltip: 'Aktionen',
+            tooltip: l.recipesActions,
             onSelected: (v) {
               if (v == 'edit') showAdaptiveModal<void>(context, builder: (_) => RecipeEditor(initial: recipe));
               if (v == 'copy') {
@@ -292,9 +297,9 @@ class RecipeCard extends ConsumerWidget {
             },
             itemBuilder: (_) => [
               if (!recipe.isPreset)
-                const PopupMenuItem(value: 'edit', child: ListTile(leading: Icon(Icons.edit_outlined), title: Text('Bearbeiten'))),
-              const PopupMenuItem(value: 'copy', child: ListTile(leading: Icon(Icons.copy_outlined), title: Text('Duplizieren & anpassen'))),
-              const PopupMenuItem(value: 'delete', child: ListTile(leading: Icon(Icons.delete_outline), title: Text('Löschen'))),
+                PopupMenuItem(value: 'edit', child: ListTile(leading: const Icon(Icons.edit_outlined), title: Text(l.commonEdit))),
+              PopupMenuItem(value: 'copy', child: ListTile(leading: const Icon(Icons.copy_outlined), title: Text(l.recipesDuplicate))),
+              PopupMenuItem(value: 'delete', child: ListTile(leading: const Icon(Icons.delete_outline), title: Text(l.commonDelete))),
             ],
           ),
         ]),
@@ -303,7 +308,7 @@ class RecipeCard extends ConsumerWidget {
           padding: const EdgeInsets.only(right: 8),
           child: Text(
             '${Fmt.num_(recipe.defaultDoseG)} g · ${BrewMath.ratioLabel(recipe.defaultRatio)} · ${Fmt.temp(recipe.waterTempC)} · '
-            '${Fmt.duration(recipe.totalDurationSec)} min · ${recipe.phases.length} Phasen',
+            '${Fmt.duration(recipe.totalDurationSec)} min · ${l.recipesPhaseCount(recipe.phases.length)}',
             style: t.bodySmall?.copyWith(fontFeatures: tabular),
           ),
         ),
@@ -318,7 +323,7 @@ class RecipeCard extends ConsumerWidget {
           child: OutlinedButton.icon(
             onPressed: () => context.go(AssistantSetup.toLocation(recipeId: recipe.id)),
             icon: const Icon(Icons.play_arrow),
-            label: const Text('Brühen'),
+            label: Text(l.recipesBrew),
           ),
         ),
       ]),

@@ -12,6 +12,7 @@ import '../../core/theme.dart';
 import '../../data/models/brew.dart';
 import '../../data/models/coffee.dart';
 import '../../data/repository.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/responsive_scaffold.dart';
 import '../../shared/widgets.dart';
 import 'analytics_calc.dart';
@@ -41,7 +42,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
         scroll: true,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           PageHeader(
-            title: 'Einblicke',
+            title: context.l10n.insightsTitle,
             trailingIcon: const Icon(Icons.insights, color: KColors.copper, size: 22),
             actions: [
               if (wide) _periodSelector(),
@@ -52,9 +53,9 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
             value: brewsAsync,
             builder: (brews) {
               if (brews.isEmpty) {
-                return const Padding(
-                  padding: EdgeInsets.only(top: 40),
-                  child: EmptyState(title: 'Noch keine Daten', message: 'Statistiken erscheinen, sobald Brühungen geloggt sind.'),
+                return Padding(
+                  padding: const EdgeInsets.only(top: 40),
+                  child: EmptyState(title: context.l10n.insightsEmptyTitle, message: context.l10n.insightsEmptyMessage),
                 );
               }
               final a = Analytics(brews: brews, coffees: coffees, period: _period);
@@ -74,21 +75,28 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
       );
 
   Widget _dashboard(Analytics a, List<Brew> all, Map<String, Coffee> coffees) {
+    final l = context.l10n;
     final fav = a.favoriteMethod;
+    final avgRating = a.avgRating == 0 ? '–' : Fmt.num_(a.avgRating);
     final kpis = [
-      ('Brühungen', '${a.brewCount}', 'Ø ${Fmt.num_(a.avgPerDay, decimals: 1)} / Tag', Icons.local_cafe_outlined),
-      ('Verbrauch', Fmt.kg(a.gramsUsed), '${Fmt.num_(a.brewCount == 0 ? 0 : a.gramsUsed / a.brewCount)} g / Tasse', Icons.scale_outlined),
+      (l.insightsKpiBrews, '${a.brewCount}', l.insightsKpiBrewsSub(Fmt.num_(a.avgPerDay, decimals: 1)), Icons.local_cafe_outlined),
+      (
+        l.insightsKpiConsumption,
+        Fmt.kg(a.gramsUsed),
+        l.insightsKpiConsumptionSub(Fmt.num_(a.brewCount == 0 ? 0 : a.gramsUsed / a.brewCount)),
+        Icons.scale_outlined,
+      ),
       // Kosten der getrunkenen Tassen; die Käufe im Zeitraum stehen darunter.
       (
-        'Kaffeekosten',
+        l.insightsKpiCost,
         Fmt.eur(a.consumptionCost),
-        '${a.avgCostPerCup == null ? 'Ø –' : 'Ø ${Fmt.eur(a.avgCostPerCup)}'} / Tasse · Käufe ${Fmt.eur(a.spend)}',
+        l.insightsKpiCostSub(a.avgCostPerCup == null ? '–' : Fmt.eur(a.avgCostPerCup), Fmt.eur(a.spend)),
         Icons.euro,
       ),
       (
-        'Top-Methode',
+        l.insightsKpiTopMethod,
         fav == null ? '–' : fav.key.label,
-        '${fav == null ? '' : '${(fav.fraction * 100).round()} % · '}Ø ${a.avgRating == 0 ? '–' : Fmt.num_(a.avgRating)} ★',
+        fav == null ? l.insightsKpiTopMethodSubNone(avgRating) : l.insightsKpiTopMethodSub('${(fav.fraction * 100).round()}', avgRating),
         Icons.favorite_outline,
       ),
     ];
@@ -99,14 +107,14 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
       final w = (c.maxWidth - (cols - 1) * 12) / cols;
 
       final line = _ChartPanel(
-        title: 'Verlauf',
+        title: l.insightsChartHistory,
         trailing: SegmentedButton<_Metric>(
           showSelectedIcon: false,
           style: const ButtonStyle(visualDensity: VisualDensity.compact),
-          segments: const [
-            ButtonSegment(value: _Metric.cups, label: Text('Tassen')),
-            ButtonSegment(value: _Metric.grams, label: Text('Gramm')),
-            ButtonSegment(value: _Metric.rating, label: Text('Ø ★')),
+          segments: [
+            ButtonSegment(value: _Metric.cups, label: Text(l.insightsMetricCups)),
+            ButtonSegment(value: _Metric.grams, label: Text(l.insightsMetricGrams)),
+            ButtonSegment(value: _Metric.rating, label: Text(l.insightsMetricRating)),
           ],
           selected: {_metric},
           onSelectionChanged: (s) => setState(() => _metric = s.first),
@@ -114,11 +122,11 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
         child: SizedBox(height: 240, child: _LineChart(points: a.series, metric: _metric)),
       );
 
-      final origins = _ChartPanel(title: 'Herkunftsländer', child: _Donut(shares: [for (final s in a.originShares) (s.key, s.count, s.fraction)]));
-      final methods = _ChartPanel(title: 'Zubereitungsarten', child: _Donut(shares: [for (final s in a.methodShares) (s.key.label, s.count, s.fraction)]));
-      final cloud = _ChartPanel(title: 'Aromen-Tag-Cloud', child: _TagCloud(weights: a.aromaWeights));
-      final ranking = _ChartPanel(title: 'Top-Sorten', child: _Ranking(items: a.topCoffees()));
-      final sweet = _ChartPanel(title: 'Sweet-Spot', child: _sweetSpot(all, coffees));
+      final origins = _ChartPanel(title: l.insightsChartOrigins, child: _Donut(shares: [for (final s in a.originShares) (s.key, s.count, s.fraction)]));
+      final methods = _ChartPanel(title: l.insightsChartMethods, child: _Donut(shares: [for (final s in a.methodShares) (s.key.label, s.count, s.fraction)]));
+      final cloud = _ChartPanel(title: l.insightsChartAromas, child: _TagCloud(weights: a.aromaWeights));
+      final ranking = _ChartPanel(title: l.insightsChartTopCoffees, child: _Ranking(items: a.topCoffees()));
+      final sweet = _ChartPanel(title: l.insightsChartSweetSpot, child: _sweetSpot(all, coffees));
 
       Widget row(List<Widget> items) => twoCol
           ? IntrinsicHeight(
@@ -147,9 +155,10 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
   }
 
   Widget _sweetSpot(List<Brew> all, Map<String, Coffee> coffees) {
+    final l = context.l10n;
     final withRatings = all.where((b) => b.rating > 0).map((b) => b.coffeeId).toSet().where(coffees.containsKey).toList();
     if (withRatings.isEmpty) {
-      return const Text('Bewerte Brühungen, um die besten Parameter je Sorte zu sehen.', style: TextStyle(color: KColors.muted));
+      return Text(l.insightsSweetSpotEmpty, style: const TextStyle(color: KColors.muted));
     }
     final id = withRatings.contains(_sweetCoffeeId) ? _sweetCoffeeId! : withRatings.first;
     final s = Analytics.sweetSpot(all, id);
@@ -158,25 +167,25 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
         borderRadius: KRadius.surfaceBr,
         initialValue: id,
         isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Sorte', isDense: true),
+        decoration: InputDecoration(labelText: l.insightsSweetSpotCoffee, isDense: true),
         items: [for (final c in withRatings) DropdownMenuItem(value: c, child: Text(coffees[c]!.name, overflow: TextOverflow.ellipsis))],
         onChanged: (v) => setState(() => _sweetCoffeeId = v),
       ),
       const SizedBox(height: 12),
       if (s != null) ...[
-        Text('Basierend auf den ${s.basedOn} bestbewerteten Brühungen (Ø ${Fmt.num_(s.rating)} ★)',
+        Text(l.insightsSweetSpotBasedOn(s.basedOn, Fmt.num_(s.rating)),
             style: const TextStyle(fontSize: 12.5, color: KColors.muted)),
         const SizedBox(height: 10),
         // Bewusst kein GridView: der Karten-Row nutzt IntrinsicHeight, und
         // ein GridView meldet keine intrinsische Höhe (→ Überlauf).
         for (final (i, pair) in [
           [
-            ValueTile(label: 'Temperatur', value: Fmt.temp(s.tempC), icon: const Icon(Icons.thermostat_outlined, size: 16)),
-            ValueTile(label: 'Ratio', value: s.ratio == null ? '–' : BrewMath.ratioLabel(s.ratio!), icon: const Icon(Icons.balance_outlined, size: 16)),
+            ValueTile(label: l.insightsSweetSpotTemp, value: Fmt.temp(s.tempC), icon: const Icon(Icons.thermostat_outlined, size: 16)),
+            ValueTile(label: l.insightsSweetSpotRatio, value: s.ratio == null ? '–' : BrewMath.ratioLabel(s.ratio!), icon: const Icon(Icons.balance_outlined, size: 16)),
           ],
           [
-            ValueTile(label: 'Mahlgrad', value: s.grindSetting ?? '–', icon: const Icon(Icons.tune, size: 16)),
-            ValueTile(label: 'Methode', value: s.method?.label ?? '–', icon: s.method == null ? null : MethodIcon(s.method!, size: 16)),
+            ValueTile(label: l.insightsSweetSpotGrind, value: s.grindSetting ?? '–', icon: const Icon(Icons.tune, size: 16)),
+            ValueTile(label: l.insightsSweetSpotMethod, value: s.method?.label ?? '–', icon: s.method == null ? null : MethodIcon(s.method!, size: 16)),
           ],
         ].indexed) ...[
           if (i > 0) const SizedBox(height: 8),
@@ -189,7 +198,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
           ),
         ],
         if (s.grinder != null)
-          Padding(padding: const EdgeInsets.only(top: 6), child: Text('Mühle: ${s.grinder}', style: const TextStyle(fontSize: 12.5, color: KColors.muted))),
+          Padding(padding: const EdgeInsets.only(top: 6), child: Text(l.insightsSweetSpotGrinder(s.grinder!), style: const TextStyle(fontSize: 12.5, color: KColors.muted))),
       ],
     ]);
   }
@@ -221,7 +230,11 @@ class _Kpi extends StatelessWidget {
             child: Text(value, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, fontFeatures: tabular)),
           ),
           const SizedBox(height: 2),
-          Text(sub, style: const TextStyle(fontSize: 12.5, color: KColors.muted), maxLines: 2, overflow: TextOverflow.ellipsis),
+          // Immer Platz für zwei Zeilen, damit alle KPI-Kacheln gleich hoch sind.
+          SizedBox(
+            height: 34,
+            child: Text(sub, style: const TextStyle(fontSize: 12.5, color: KColors.muted, height: 1.3), maxLines: 2, overflow: TextOverflow.ellipsis),
+          ),
         ]),
       );
 }
@@ -258,6 +271,15 @@ class _LineChart extends StatelessWidget {
         _Metric.grams => p.grams,
         _Metric.rating => p.avgRating,
       };
+
+  String _tooltipValue(BuildContext context, double y) {
+    final v = Fmt.num_(y, decimals: 1);
+    return switch (metric) {
+      _Metric.cups => context.l10n.insightsTooltipCups(v),
+      _Metric.grams => '$v g',
+      _Metric.rating => '$v ★',
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -318,7 +340,7 @@ class _LineChart extends StatelessWidget {
             getTooltipItems: (spots) => [
               for (final s in spots)
                 LineTooltipItem(
-                  '${points[s.x.round()].label}\n${Fmt.num_(s.y, decimals: 1)} ${metric == _Metric.cups ? 'Tassen' : metric == _Metric.grams ? 'g' : '★'}',
+                  '${points[s.x.round()].label}\n${_tooltipValue(context, s.y)}',
                   const TextStyle(color: Colors.white, fontSize: 12),
                 ),
             ],
@@ -363,12 +385,12 @@ class _Donut extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (shares.isEmpty) return const Text('Keine Daten', style: TextStyle(color: KColors.muted));
+    if (shares.isEmpty) return Text(context.l10n.insightsNoData, style: const TextStyle(color: KColors.muted));
     // Kleine Anteile zu „Sonstige“ zusammenfassen.
     final top = shares.take(5).toList();
     final rest = shares.skip(5).toList();
     if (rest.isNotEmpty) {
-      top.add(('Sonstige', rest.fold(0, (s, e) => s + e.$2), rest.fold(0.0, (s, e) => s + e.$3)));
+      top.add((context.l10n.insightsOther, rest.fold(0, (s, e) => s + e.$2), rest.fold(0.0, (s, e) => s + e.$3)));
     }
     return Row(children: [
       SizedBox(
@@ -414,7 +436,7 @@ class _TagCloud extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (weights.isEmpty) {
-      return const Text('Noch keine Geschmacksnoten bei den gebrühten Kaffees hinterlegt.', style: TextStyle(color: KColors.muted));
+      return Text(context.l10n.insightsAromasEmpty, style: const TextStyle(color: KColors.muted));
     }
     final entries = weights.entries.take(30).toList();
     final max = entries.first.value;
@@ -425,7 +447,7 @@ class _TagCloud extends StatelessWidget {
     return Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
       for (final e in entries)
         Tooltip(
-          message: '${e.value}× gebrüht',
+          message: context.l10n.insightsBrewedTimes(e.value),
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 10 + 6 * scale(e.value), vertical: 5 + 3 * scale(e.value)),
             decoration: BoxDecoration(color: KColors.sand, borderRadius: KRadius.pillBr),
@@ -449,7 +471,7 @@ class _Ranking extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (items.isEmpty) return const Text('Noch keine bewerteten Brühungen im Zeitraum.', style: TextStyle(color: KColors.muted));
+    if (items.isEmpty) return Text(context.l10n.insightsRankingEmpty, style: const TextStyle(color: KColors.muted));
     return Column(children: [
       for (final (i, r) in items.indexed)
         InkWell(
@@ -468,7 +490,7 @@ class _Ranking extends StatelessWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(r.coffee.name, style: const TextStyle(fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis),
-                  Text('${r.brews} bewertete Brühungen', style: const TextStyle(fontSize: 12, color: KColors.muted)),
+                  Text(context.l10n.insightsRatedBrews(r.brews), style: const TextStyle(fontSize: 12, color: KColors.muted)),
                 ]),
               ),
               RatingStars(r.avgRating, showValue: true),

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/models/coffee.dart';
 import '../../data/models/enums.dart';
 import '../../data/repository.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/widgets.dart';
 import 'coffee_form.dart';
 
@@ -19,28 +20,30 @@ class CoffeeActions {
 
   Future<void> _run(Future<void> Function() f, String done, {SnackBarAction? action}) async {
     final m = ScaffoldMessenger.of(context);
+    final l = context.l10n;
     try {
       await f();
       if (done.isNotEmpty) showMessage(m, done, action: action);
     } catch (e) {
-      showMessage(m, 'Fehler: $e');
+      showMessage(m, l.commonError('$e'));
     }
   }
 
   Future<void> toggleFavorite(Coffee c) => _run(() => _repo.toggleFavorite(c), '');
 
-  Future<void> open(Coffee c) => _run(() => _repo.openBag(c), '„${c.name}“ geöffnet');
+  Future<void> open(Coffee c) => _run(() => _repo.openBag(c), context.l10n.coffeesOpened(c.name));
 
-  Future<void> markEmpty(Coffee c) => _run(() => _repo.setStatus(c, CoffeeStatus.empty), '„${c.name}“ ins Archiv verschoben');
+  Future<void> markEmpty(Coffee c) => _run(() => _repo.setStatus(c, CoffeeStatus.empty), context.l10n.coffeesArchived(c.name));
 
-  Future<void> reactivate(Coffee c) => _run(() => _repo.setStatus(c, CoffeeStatus.active), '„${c.name}“ wieder aktiv');
+  Future<void> reactivate(Coffee c) => _run(() => _repo.setStatus(c, CoffeeStatus.active), context.l10n.coffeesReactivated(c.name));
 
   Future<void> addToShopping(Coffee c) {
     final router = GoRouter.of(context);
+    final l = context.l10n;
     return _run(
       () => _repo.addToShoppingList(c),
-      '„${c.name}“ auf die Einkaufsliste gesetzt',
-      action: SnackBarAction(label: 'Anzeigen', onPressed: () => router.go('/settings')),
+      l.coffeesAddedToShopping(c.name),
+      action: SnackBarAction(label: l.coffeesShow, onPressed: () => router.go('/settings')),
     );
   }
 
@@ -49,18 +52,15 @@ class CoffeeActions {
   Future<void> add() => showAdaptiveModal<void>(context, builder: (_) => const CoffeeFormModal());
 
   Future<bool> delete(Coffee c) async {
+    final l = context.l10n;
     final n = (ref.read(brewsProvider).value ?? const []).where((b) => b.coffeeId == c.id).length;
     final ok = await confirm(
       context,
-      title: '„${c.name}“ löschen?',
-      message: n == 0
-          ? 'Die Sorte wird endgültig gelöscht.'
-          : '${n == 1 ? 'Die zugehörige Brühung wird' : 'Alle $n zugehörigen Brühungen werden'} ebenfalls gelöscht '
-              'und fehlen danach in Brüh-Log, Statistik und Export. '
-              'Tipp: Aufgebrauchte Packungen besser ins Archiv („Leer“) verschieben – dann bleibt alles erhalten.',
+      title: l.coffeesDeleteTitle(c.name),
+      message: n == 0 ? l.coffeesDeleteMessageNone : l.coffeesDeleteMessageBrews(n),
     );
     if (!ok) return false;
-    await _run(() => _repo.deleteCoffee(c), '„${c.name}“ gelöscht');
+    await _run(() => _repo.deleteCoffee(c), l.coffeesDeleted(c.name));
     return true;
   }
 

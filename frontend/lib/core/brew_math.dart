@@ -1,4 +1,5 @@
 import '../data/models/recipe.dart';
+import 'format.dart';
 
 /// Reine Rechenlogik für Brüh-Rechner und Rezept-Skalierung (ohne Flutter).
 abstract final class BrewMath {
@@ -21,11 +22,11 @@ abstract final class BrewMath {
     return first.title.toLowerCase().contains('bloom') ? first.waterAddG : null;
   }
 
-  /// Formatiert eine Ratio als `1:16,2` (eine Nachkommastelle, ohne `,0`).
+  /// Formatiert eine Ratio als `1:16,2` bzw. `1:16.2` (je nach Sprache,
+  /// eine Nachkommastelle, ohne `,0`).
   static String ratioLabel(double ratio) {
     if (ratio <= 0) return '–';
-    final s = ratio.toStringAsFixed(1);
-    return '1:${s.endsWith('.0') ? s.substring(0, s.length - 2) : s.replaceAll('.', ',')}';
+    return '1:${Fmt.plain(ratio)}';
   }
 
   /// Skaliert die Wassermengen der Phasen proportional auf [targetWaterG].

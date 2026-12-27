@@ -1,0 +1,60 @@
+{
+  "roastersAdd": "Rösterei hinzufügen",
+  "roastersTitle": "Röstereien & Herkunft",
+  "roastersRoaster": "Rösterei",
+  "roastersSelectPrompt": "Rösterei wählen",
+  "roastersTabMap": "Karte",
+  "roastersTabList": "Liste",
+  "roastersSearchHint": "Rösterei oder Stadt suchen…",
+  "roastersShowDistance": "Entfernung anzeigen",
+  "roastersEmpty": "Keine Röstereien",
+  "roastersNotFound": "Rösterei nicht gefunden",
+  "roastersDeleteConfirmTitle": "„{name}“ löschen?",
+  "@roastersDeleteConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roastersDeleteConfirmMessage": "Verknüpfte Kaffees bleiben erhalten.",
+  "roastersDeleted": "Rösterei gelöscht",
+  "roastersLocationUnknown": "Ort unbekannt",
+  "roastersPhilosophy": "Philosophie",
+  "roastersMyCoffees": "Meine Kaffees ({count})",
+  "@roastersMyCoffees": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "roastersNoCoffees": "Noch keine Kaffees dieser Rösterei.",
+  "roastersFilterBeans": "Bohnen dieser Rösterei filtern",
+  "roastersEditTitle": "Rösterei bearbeiten",
+  "roastersSaved": "Rösterei „{name}“ gespeichert",
+  "@roastersSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roastersNameLabel": "Name *",
+  "roastersNameRequired": "Bitte einen Namen angeben",
+  "roastersCity": "Stadt",
+  "roastersCountry": "Land",
+  "roastersFocus": "Fokus",
+  "roastersFocusHint": "z. B. Spezialisiert auf helle Röstungen",
+  "roastersWebsite": "Website",
+  "roastersSectionLocation": "Standort",
+  "roastersMapHint": "Auf die Karte tippen, um die Koordinaten zu setzen.",
+  "roastersLatitude": "Breitengrad",
+  "roastersLongitude": "Längengrad",
+  "roastersSectionPhoto": "Foto",
+  "roastersPickPhoto": "Foto auswählen",
+  "roastersReplacePhoto": "Foto ersetzen",
+  "roastersMapAttribution": "© OpenStreetMap-Mitwirkende",
+  "roastersZoomIn": "Vergrößern",
+  "roastersZoomOut": "Verkleinern"
+}

@@ -1,0 +1,16 @@
+{
+  "sharedStarsHalf": "{value} stars",
+  "sharedStars": "{count, plural, =1{1 star} other{{count} stars}}",
+  "sharedFreshnessTooltip": "Roast date is more than {days} days ago",
+  "sharedFreshnessBadge": "> {days} days",
+  "sharedNoConnectionTitle": "No connection to the server",
+  "sharedNoConnectionMessage": "PocketBase at {url} is not reachable. Is the backend container running? You can change the server URL in the settings.",
+  "sharedRequired": "Required",
+  "sharedInvalidNumber": "Invalid number",
+  "sharedMin": "At least {value}",
+  "sharedMax": "At most {value}",
+  "sharedDatePickerHelp": "Date",
+  "sharedClear": "Clear",
+  "sharedTagHint": "Type a note and press Enter",
+  "sharedNavMore": "More"
+}

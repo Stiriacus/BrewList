@@ -3,16 +3,23 @@ import 'package:collection/collection.dart';
 import '../../data/models/brew.dart';
 import '../../data/models/coffee.dart';
 import '../../data/models/enums.dart';
+import '../../l10n/l10n.dart';
 
 enum Period {
-  week('7 Tage', 7),
-  month('30 Tage', 30),
-  year('1 Jahr', 365),
-  all('Gesamt', null);
+  week(7),
+  month(30),
+  year(365),
+  all(null);
 
-  const Period(this.label, this.days);
-  final String label;
+  const Period(this.days);
   final int? days;
+
+  String get label => switch (this) {
+        Period.week => l10n.insightsPeriodWeek,
+        Period.month => l10n.insightsPeriodMonth,
+        Period.year => l10n.insightsPeriodYear,
+        Period.all => l10n.insightsPeriodAll,
+      };
 }
 
 class SeriesPoint {
@@ -115,7 +122,7 @@ class Analytics {
 
   List<Share<String>> get originShares => _shares(brews.map((b) {
         final c = coffees[b.coffeeId]?.originCountry ?? '';
-        return c.isEmpty ? 'Unbekannt' : c;
+        return c.isEmpty ? l10n.insightsUnknown : c;
       }));
 
   static List<Share<T>> _shares<T>(Iterable<T> items) {
@@ -169,7 +176,7 @@ class Analytics {
     }
     DateTime key(DateTime d) => byMonth ? DateTime(d.year, d.month) : _dayStart(d);
     final grouped = groupBy(brews, (Brew b) => key(b.brewedAt));
-    const months = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+    final months = l10n.insightsMonthsShort.split(',');
     return [
       for (final d in buckets)
         () {
@@ -177,7 +184,7 @@ class Analytics {
           final rated = list.where((b) => b.rating > 0).toList();
           return SeriesPoint(
             d,
-            byMonth ? months[d.month - 1] : '${d.day}.${d.month}.',
+            byMonth ? months[d.month - 1] : l10n.insightsDayLabel('${d.day}', '${d.month}'),
             list.length,
             list.fold(0, (s, b) => s + b.doseG),
             rated.isEmpty ? 0 : rated.fold<double>(0, (s, b) => s + b.rating) / rated.length,

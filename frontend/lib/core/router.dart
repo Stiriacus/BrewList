@@ -13,9 +13,10 @@ import '../features/recipes/recipes_screen.dart';
 import '../features/roasters/roasters_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/timer/brew_assistant_screen.dart';
+import '../l10n/l10n.dart';
 import '../shared/responsive_scaffold.dart';
 
-/// Navigationsziele in Reihenfolge der Shell-Branches.
+/// Ein Navigationsziel der Shell.
 class NavDest {
   const NavDest(this.path, this.label, this.icon, this.selectedIcon, {this.short});
   final String path;
@@ -25,15 +26,17 @@ class NavDest {
   final IconData selectedIcon;
 }
 
-const navDestinations = [
-  NavDest('/coffees', 'Kaffeeliste', Icons.coffee_outlined, Icons.coffee, short: 'Kaffee'),
-  NavDest('/brew', 'Brüh-Timer', Icons.timer_outlined, Icons.timer, short: 'Timer'),
-  NavDest('/log', 'Brüh-Log', Icons.menu_book_outlined, Icons.menu_book, short: 'Log'),
-  NavDest('/recipes', 'Rezepte', Icons.calculate_outlined, Icons.calculate),
-  NavDest('/roasters', 'Röstereien', Icons.storefront_outlined, Icons.storefront),
-  NavDest('/insights', 'Einblicke', Icons.insights_outlined, Icons.insights),
-  NavDest('/settings', 'Einstellungen', Icons.settings_outlined, Icons.settings),
-];
+/// Navigationsziele in Reihenfolge der Shell-Branches. Getter statt Liste,
+/// damit die Bezeichnungen nach einem Sprachwechsel neu gelesen werden.
+List<NavDest> get navDestinations => [
+      NavDest('/coffees', l10n.coreNavCoffees, Icons.coffee_outlined, Icons.coffee, short: l10n.coreNavCoffeesShort),
+      NavDest('/brew', l10n.coreNavTimer, Icons.timer_outlined, Icons.timer, short: l10n.coreNavTimerShort),
+      NavDest('/log', l10n.coreNavLog, Icons.menu_book_outlined, Icons.menu_book, short: l10n.coreNavLogShort),
+      NavDest('/recipes', l10n.coreNavRecipes, Icons.calculate_outlined, Icons.calculate),
+      NavDest('/roasters', l10n.coreNavRoasters, Icons.storefront_outlined, Icons.storefront),
+      NavDest('/insights', l10n.coreNavInsights, Icons.insights_outlined, Icons.insights),
+      NavDest('/settings', l10n.coreNavSettings, Icons.settings_outlined, Icons.settings),
+    ];
 
 /// Auf dem Handy: diese Branches in der unteren Leiste, der Rest unter „Mehr“.
 const phonePrimaryBranches = [0, 1, 2, 3, 5];

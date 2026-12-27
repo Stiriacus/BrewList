@@ -7,6 +7,7 @@ import '../../core/theme.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/recipe.dart';
 import '../../data/repository.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/form_fields.dart';
 import '../../shared/widgets.dart';
 
@@ -35,7 +36,7 @@ class _PhaseCtl {
 
   RecipePhase toPhase(int step) => RecipePhase(
         step: step,
-        title: title.text.trim().isEmpty ? 'Phase $step' : title.text.trim(),
+        title: title.text.trim().isEmpty ? l10n.recipesDefaultPhaseTitle('$step') : title.text.trim(),
         waterAddG: Fmt.parse(water.text) ?? 0,
         durationSec: (Fmt.parse(duration.text) ?? 0).round(),
         instruction: instruction.text.trim(),
@@ -52,8 +53,8 @@ class _PhaseCtl {
 class _RecipeEditorState extends ConsumerState<RecipeEditor> {
   final _formKey = GlobalKey<FormState>();
   late final _name = TextEditingController(
-      text: widget.initial == null ? '' : (widget.duplicate ? '${widget.initial!.name} (Kopie)' : widget.initial!.name));
-  late final _author = TextEditingController(text: widget.duplicate ? 'Eigene' : (widget.initial?.author ?? 'Eigene'));
+      text: widget.initial == null ? '' : (widget.duplicate ? l10n.recipesCopyName(widget.initial!.name) : widget.initial!.name));
+  late final _author = TextEditingController(text: widget.duplicate ? l10n.recipesAuthorOwn : (widget.initial?.author ?? l10n.recipesAuthorOwn));
   late final _dose = TextEditingController(text: Fmt.num_(widget.initial?.defaultDoseG ?? 15));
   late final _ratio = TextEditingController(text: Fmt.num_(widget.initial?.defaultRatio ?? 16));
   late final _temp = TextEditingController(text: Fmt.num_(widget.initial?.waterTempC ?? 93));
@@ -61,10 +62,10 @@ class _RecipeEditorState extends ConsumerState<RecipeEditor> {
   late BrewMethod _method = widget.initial?.method ?? BrewMethod.v60;
   late final List<_PhaseCtl> _phases = [
     for (final p in widget.initial?.phases ??
-        const [
-          RecipePhase(step: 1, title: 'Blooming', waterAddG: 45, durationSec: 45, instruction: 'Gleichmäßig benetzen'),
-          RecipePhase(step: 2, title: 'Aufguss', waterAddG: 195, durationSec: 60, instruction: 'Kreisend aufgießen'),
-          RecipePhase(step: 3, title: 'Drawdown', waterAddG: 0, durationSec: 60, instruction: 'Abtropfen lassen'),
+        [
+          RecipePhase(step: 1, title: l10n.recipesDefaultBloomTitle, waterAddG: 45, durationSec: 45, instruction: l10n.recipesDefaultBloomHint),
+          RecipePhase(step: 2, title: l10n.recipesDefaultPourTitle, waterAddG: 195, durationSec: 60, instruction: l10n.recipesDefaultPourHint),
+          RecipePhase(step: 3, title: l10n.recipesDefaultDrawdownTitle, waterAddG: 0, durationSec: 60, instruction: l10n.recipesDefaultDrawdownHint),
         ])
       _PhaseCtl(p),
   ];
@@ -100,6 +101,7 @@ class _RecipeEditorState extends ConsumerState<RecipeEditor> {
     if (!_formKey.currentState!.validate()) return;
     final m = ScaffoldMessenger.of(context);
     final nav = Navigator.of(context);
+    final l = context.l10n;
     final base = _editing ? widget.initial! : const Recipe(name: '');
     final r = Recipe(
       id: _editing ? base.id : '',
@@ -116,10 +118,10 @@ class _RecipeEditorState extends ConsumerState<RecipeEditor> {
     try {
       await ref.read(repositoryProvider).saveRecipe(r);
       nav.pop();
-      showMessage(m, 'Rezept „${r.name}“ gespeichert');
+      showMessage(m, l.recipesSaved(r.name));
     } catch (e) {
       setState(() => _saving = false);
-      showMessage(m, 'Speichern fehlgeschlagen: $e');
+      showMessage(m, l.commonSaveFailed('$e'));
     }
   }
 
@@ -130,38 +132,39 @@ class _RecipeEditorState extends ConsumerState<RecipeEditor> {
     final duration = phases.fold<int>(0, (s, p) => s + p.durationSec);
     final mismatch = (total - _target).abs() > 0.5;
     final wide = MediaQuery.sizeOf(context).width >= 560;
+    final l = context.l10n;
 
     return Scaffold(
       backgroundColor: KColors.background,
       appBar: AppBar(
         backgroundColor: KColors.surface,
-        leading: IconButton(tooltip: 'Schließen', icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
-        title: Text(_editing ? 'Rezept bearbeiten' : 'Neues Rezept'),
+        leading: IconButton(tooltip: l.commonClose, icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
+        title: Text(_editing ? l.recipesEditTitle : l.recipesNewTitle),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
-            child: FilledButton(onPressed: _saving ? null : _save, child: const Text('Speichern')),
+            child: FilledButton(onPressed: _saving ? null : _save, child: Text(l.commonSave)),
           ),
         ],
       ),
       body: Form(
         key: _formKey,
         child: ListView(padding: const EdgeInsets.all(20), children: [
-          const FormSection('Allgemein'),
+          FormSection(l.recipesSectionGeneral),
           TextFormField(
             controller: _name,
-            decoration: const InputDecoration(labelText: 'Name *'),
-            validator: (v) => (v == null || v.trim().isEmpty) ? 'Bitte einen Namen angeben' : null,
+            decoration: InputDecoration(labelText: l.recipesNameLabel),
+            validator: (v) => (v == null || v.trim().isEmpty) ? l.recipesNameRequired : null,
           ),
           const SizedBox(height: 12),
           Row(children: [
-            Expanded(child: TextFormField(controller: _author, decoration: const InputDecoration(labelText: 'Autor'))),
+            Expanded(child: TextFormField(controller: _author, decoration: InputDecoration(labelText: l.recipesAuthor))),
             const SizedBox(width: 12),
             Expanded(
               child: DropdownButtonFormField<BrewMethod>(
                 borderRadius: KRadius.surfaceBr,
                 initialValue: _method,
-                decoration: const InputDecoration(labelText: 'Methode'),
+                decoration: InputDecoration(labelText: l.recipesMethod),
                 items: [for (final m in BrewMethod.values) DropdownMenuItem(value: m, child: Text(m.label))],
                 onChanged: (m) => setState(() => _method = m!),
               ),
@@ -169,17 +172,17 @@ class _RecipeEditorState extends ConsumerState<RecipeEditor> {
           ]),
           const SizedBox(height: 12),
           Row(children: [
-            Expanded(child: NumberField(controller: _dose, label: 'Dosis', suffix: 'g', required: true, onChanged: (_) => setState(() {}))),
+            Expanded(child: NumberField(controller: _dose, label: l.recipesDose, suffix: 'g', required: true, onChanged: (_) => setState(() {}))),
             const SizedBox(width: 12),
-            Expanded(child: NumberField(controller: _ratio, label: 'Ratio 1:', required: true, onChanged: (_) => setState(() {}))),
+            Expanded(child: NumberField(controller: _ratio, label: l.recipesRatioLabel, required: true, onChanged: (_) => setState(() {}))),
             const SizedBox(width: 12),
-            Expanded(child: NumberField(controller: _temp, label: 'Temp.', suffix: '°C', max: 100)),
+            Expanded(child: NumberField(controller: _temp, label: l.recipesTemp, suffix: '°C', max: 100)),
           ]),
           const SizedBox(height: 12),
-          TextFormField(controller: _desc, maxLines: 2, decoration: const InputDecoration(labelText: 'Beschreibung')),
+          TextFormField(controller: _desc, maxLines: 2, decoration: InputDecoration(labelText: l.recipesDescription)),
           const SizedBox(height: 20),
           Row(children: [
-            const Expanded(child: FormSection('Phasen')),
+            Expanded(child: FormSection(l.recipesPhases)),
             Text(
               '${Fmt.num_(total)} g / ${Fmt.num_(_target)} g · ${Fmt.duration(duration)} min',
               style: TextStyle(
@@ -195,7 +198,7 @@ class _RecipeEditorState extends ConsumerState<RecipeEditor> {
               child: TextButton.icon(
                 onPressed: _scaleToTarget,
                 icon: const Icon(Icons.auto_fix_high),
-                label: Text('Wassermengen auf ${Fmt.num_(_target)} g skalieren'),
+                label: Text(l.recipesScaleWater(Fmt.num_(_target))),
               ),
             ),
           for (var i = 0; i < _phases.length; i++)
@@ -215,21 +218,21 @@ class _RecipeEditorState extends ConsumerState<RecipeEditor> {
                     Expanded(
                       child: TextFormField(
                         controller: _phases[i].title,
-                        decoration: const InputDecoration(labelText: 'Titel', isDense: true),
+                        decoration: InputDecoration(labelText: l.recipesPhaseTitle, isDense: true),
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Nach oben',
+                      tooltip: l.recipesMoveUp,
                       onPressed: i == 0 ? null : () => setState(() => _phases.insert(i - 1, _phases.removeAt(i))),
                       icon: const Icon(Icons.arrow_upward),
                     ),
                     IconButton(
-                      tooltip: 'Nach unten',
+                      tooltip: l.recipesMoveDown,
                       onPressed: i == _phases.length - 1 ? null : () => setState(() => _phases.insert(i + 1, _phases.removeAt(i))),
                       icon: const Icon(Icons.arrow_downward),
                     ),
                     IconButton(
-                      tooltip: 'Phase entfernen',
+                      tooltip: l.recipesRemovePhase,
                       onPressed: _phases.length <= 1 ? null : () => setState(() => _phases.removeAt(i).dispose()),
                       icon: const Icon(Icons.delete_outline),
                     ),
@@ -243,18 +246,18 @@ class _RecipeEditorState extends ConsumerState<RecipeEditor> {
                       children: [
                         SizedBox(
                           width: wide ? 120 : double.infinity,
-                          child: NumberField(controller: _phases[i].water, label: '+ Wasser', suffix: 'g', onChanged: (_) => setState(() {})),
+                          child: NumberField(controller: _phases[i].water, label: l.recipesWaterAdd, suffix: 'g', onChanged: (_) => setState(() {})),
                         ),
                         SizedBox(width: wide ? 10 : 0, height: wide ? 0 : 10),
                         SizedBox(
                           width: wide ? 110 : double.infinity,
-                          child: NumberField(controller: _phases[i].duration, label: 'Dauer', suffix: 's', required: true, onChanged: (_) => setState(() {})),
+                          child: NumberField(controller: _phases[i].duration, label: l.recipesDuration, suffix: 's', required: true, onChanged: (_) => setState(() {})),
                         ),
                         SizedBox(width: wide ? 10 : 0, height: wide ? 0 : 10),
                         if (wide)
-                          Expanded(child: TextFormField(controller: _phases[i].instruction, decoration: const InputDecoration(labelText: 'Gieß-Hinweis')))
+                          Expanded(child: TextFormField(controller: _phases[i].instruction, decoration: InputDecoration(labelText: l.recipesPourHint)))
                         else
-                          TextFormField(controller: _phases[i].instruction, decoration: const InputDecoration(labelText: 'Gieß-Hinweis')),
+                          TextFormField(controller: _phases[i].instruction, decoration: InputDecoration(labelText: l.recipesPourHint)),
                       ],
                     ),
                   ),
@@ -262,9 +265,9 @@ class _RecipeEditorState extends ConsumerState<RecipeEditor> {
               ),
             ),
           OutlinedButton.icon(
-            onPressed: () => setState(() => _phases.add(_PhaseCtl(RecipePhase(step: _phases.length + 1, title: 'Aufguss', durationSec: 30)))),
+            onPressed: () => setState(() => _phases.add(_PhaseCtl(RecipePhase(step: _phases.length + 1, title: l.recipesDefaultPourTitle, durationSec: 30)))),
             icon: const Icon(Icons.add),
-            label: const Text('Phase hinzufügen'),
+            label: Text(l.recipesAddPhase),
           ),
           const SizedBox(height: 40),
         ]),

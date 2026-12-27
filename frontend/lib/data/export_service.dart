@@ -4,13 +4,15 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:intl/intl.dart';
 
+import '../l10n/l10n.dart';
 import 'models/brew.dart';
 import 'models/coffee.dart';
 import 'models/recipe.dart';
 import 'models/roaster.dart';
 import 'models/shopping_item.dart';
 
-/// Baut Backups (JSON) und Tabellen (CSV, deutsch: `;` + Dezimalkomma + BOM).
+/// Baut Backups (JSON) und Tabellen (CSV mit BOM; deutsch: `;` + Dezimalkomma,
+/// englisch: `,` + Dezimalpunkt).
 abstract final class ExportBuilder {
   static String json({
     required List<Coffee> coffees,
@@ -34,26 +36,31 @@ abstract final class ExportBuilder {
     });
   }
 
-  static final _num = NumberFormat('0.##', 'de_DE');
+  static final _numDe = NumberFormat('0.##', 'de_DE');
+  static final _numEn = NumberFormat('0.##', 'en_US');
   static final _dt = DateFormat('yyyy-MM-dd HH:mm');
   static final _d = DateFormat('yyyy-MM-dd');
+
+  /// Trennzeichen passend zur Sprache (Excel/Calc erwarten es so).
+  static String get _sep => usesDecimalComma ? ';' : ',';
 
   static String _cell(Object? v) {
     if (v == null) return '';
     final s = switch (v) {
-      final num n => _num.format(n),
+      final num n => (usesDecimalComma ? _numDe : _numEn).format(n),
       final DateTime d => (d.hour == 0 && d.minute == 0) ? _d.format(d) : _dt.format(d),
       final List l => l.join(', '),
       _ => v.toString(),
     };
-    if (s.contains(RegExp(r'[;"\n\r]'))) return '"${s.replaceAll('"', '""')}"';
+    if (s.contains(_sep) || s.contains(RegExp(r'["\n\r]'))) return '"${s.replaceAll('"', '""')}"';
     return s;
   }
 
   static String _table(List<String> header, Iterable<List<Object?>> rows) {
-    final b = StringBuffer('\uFEFF')..writeln(header.map(_cell).join(';'));
+    final sep = _sep;
+    final b = StringBuffer('\uFEFF')..writeln(header.map(_cell).join(sep));
     for (final r in rows) {
-      b.writeln(r.map(_cell).join(';'));
+      b.writeln(r.map(_cell).join(sep));
     }
     return b.toString();
   }
@@ -61,9 +68,10 @@ abstract final class ExportBuilder {
   /// Brühungen inkl. Sortenname – die wichtigste Tabelle für Excel/Calc.
   static String brewsCsv(List<Brew> brews, Map<String, Coffee> coffees, Map<String, Recipe> recipes) => _table(
         [
-          'Datum', 'Kaffee', 'Rösterei', 'Methode', 'Rezept', 'Dosis (g)', 'Wasser (g)', 'Ratio',
-          'Temperatur (°C)', 'Mühle', 'Mahlgrad', 'Brühzeit (s)', 'Bewertung', 'Säure', 'Süße',
-          'Körper', 'Bitterkeit', 'Aroma', 'Notizen',
+          l10n.dataCsvDate, l10n.dataCsvCoffee, l10n.dataCsvRoaster, l10n.dataCsvMethod, l10n.dataCsvRecipe,
+          l10n.dataCsvDose, l10n.dataCsvWater, l10n.dataCsvRatio, l10n.dataCsvTemp, l10n.dataCsvGrinder,
+          l10n.dataCsvGrindSetting, l10n.dataCsvBrewTime, l10n.dataCsvRating, l10n.dataCsvAcidity,
+          l10n.dataCsvSweetness, l10n.dataCsvBody, l10n.dataCsvBitterness, l10n.dataCsvAroma, l10n.dataCsvNotes,
         ],
         brews.map((b) {
           final c = coffees[b.coffeeId];
@@ -77,13 +85,15 @@ abstract final class ExportBuilder {
 
   static String coffeesCsv(List<Coffee> coffees) => _table(
         [
-          'Name', 'Rösterei', 'Land', 'Region', 'Höhe', 'Aufbereitung', 'Röstgrad', 'Geschmacksnoten',
-          'Kaufdatum', 'Röstdatum', 'Packung (g)', 'Rest (g)', 'Preis (€)', 'Status', 'Favorit',
+          l10n.dataCsvName, l10n.dataCsvRoaster, l10n.dataCsvCountry, l10n.dataCsvRegion, l10n.dataCsvAltitude,
+          l10n.dataCsvProcess, l10n.dataCsvRoastLevel, l10n.dataCsvTastingNotes, l10n.dataCsvPurchaseDate,
+          l10n.dataCsvRoastDate, l10n.dataCsvBagSize, l10n.dataCsvRemaining, l10n.dataCsvPrice, l10n.dataCsvStatus,
+          l10n.dataCsvFavorite,
         ],
         coffees.map((c) => [
               c.name, c.roasterName, c.originCountry, c.originRegion, c.altitude, c.process?.label,
               c.roastLevel?.label, c.tastingNotes, c.purchaseDate, c.roastDate, c.bagSizeG, c.remainingG,
-              c.priceEur, c.status.label, c.isFavorite ? 'ja' : 'nein',
+              c.priceEur, c.status.label, c.isFavorite ? l10n.commonYes : l10n.commonNo,
             ]),
       );
 }

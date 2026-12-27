@@ -1,19 +1,31 @@
-/// Enums mit stabilen API-Werten (PocketBase) und deutschen Bezeichnungen.
+/// Enums mit stabilen API-Werten (PocketBase) und übersetzten Bezeichnungen.
 library;
 
-enum BrewMethod {
-  v60('v60', 'V60', 'assets/icons/v60.svg'),
-  espresso('espresso', 'Espresso', 'assets/icons/espresso.svg'),
-  aeropress('aeropress', 'AeroPress', 'assets/icons/aeropress.svg'),
-  chemex('chemex', 'Chemex', 'assets/icons/chemex.svg'),
-  frenchPress('french_press', 'French Press', 'assets/icons/french_press.svg'),
-  vollautomat('vollautomat', 'Vollautomat', 'assets/icons/vollautomat.svg'),
-  other('other', 'Andere', 'assets/icons/other.svg');
+import '../../l10n/l10n.dart';
 
-  const BrewMethod(this.api, this.label, this.icon);
+enum BrewMethod {
+  v60('v60', 'assets/icons/v60.svg'),
+  espresso('espresso', 'assets/icons/espresso.svg'),
+  aeropress('aeropress', 'assets/icons/aeropress.svg'),
+  chemex('chemex', 'assets/icons/chemex.svg'),
+  frenchPress('french_press', 'assets/icons/french_press.svg'),
+  vollautomat('vollautomat', 'assets/icons/vollautomat.svg'),
+  other('other', 'assets/icons/other.svg');
+
+  const BrewMethod(this.api, this.icon);
   final String api;
-  final String label;
   final String icon;
+
+  /// Bezeichnung in der aktuellen Sprache (Produktnamen bleiben unübersetzt).
+  String get label => switch (this) {
+        v60 => 'V60',
+        espresso => 'Espresso',
+        aeropress => 'AeroPress',
+        chemex => 'Chemex',
+        frenchPress => 'French Press',
+        vollautomat => l10n.dataMethodVollautomat,
+        other => l10n.dataMethodOther,
+      };
 
   bool get isEspresso => this == espresso || this == vollautomat;
 
@@ -22,15 +34,22 @@ enum BrewMethod {
 }
 
 enum Process {
-  washed('washed', 'Gewaschen'),
-  natural('natural', 'Natural'),
-  honey('honey', 'Honey'),
-  anaerobic('anaerobic', 'Anaerob'),
-  other('other', 'Andere');
+  washed('washed'),
+  natural('natural'),
+  honey('honey'),
+  anaerobic('anaerobic'),
+  other('other');
 
-  const Process(this.api, this.label);
+  const Process(this.api);
   final String api;
-  final String label;
+
+  String get label => switch (this) {
+        washed => l10n.dataProcessWashed,
+        natural => l10n.dataProcessNatural,
+        honey => l10n.dataProcessHoney,
+        anaerobic => l10n.dataProcessAnaerobic,
+        other => l10n.dataProcessOther,
+      };
 
   static Process? fromApi(String? v) {
     if (v == null || v.isEmpty) return null;
@@ -47,20 +66,26 @@ enum Process {
 }
 
 enum RoastLevel {
-  light('light', 'Hell'),
-  medium('medium', 'Mittel'),
-  dark('dark', 'Dunkel'),
-  omni('omni', 'Omni');
+  light('light'),
+  medium('medium'),
+  dark('dark'),
+  omni('omni');
 
-  const RoastLevel(this.api, this.label);
+  const RoastLevel(this.api);
   final String api;
-  final String label;
+
+  String get label => switch (this) {
+        light => l10n.dataRoastLight,
+        medium => l10n.dataRoastMedium,
+        dark => l10n.dataRoastDark,
+        omni => l10n.dataRoastOmni,
+      };
 
   String get longLabel => switch (this) {
-        light => 'Helle Röstung',
-        medium => 'Mittlere Röstung',
-        dark => 'Dunkle Röstung',
-        omni => 'Omni-Röstung',
+        light => l10n.dataRoastLightLong,
+        medium => l10n.dataRoastMediumLong,
+        dark => l10n.dataRoastDarkLong,
+        omni => l10n.dataRoastOmniLong,
       };
 
   static RoastLevel? fromApi(String? v) {
@@ -78,13 +103,18 @@ enum RoastLevel {
 }
 
 enum CoffeeStatus {
-  active('active', 'Geöffnet'),
-  stock('stock', 'Vorrat'),
-  empty('empty', 'Aufgebraucht');
+  active('active'),
+  stock('stock'),
+  empty('empty');
 
-  const CoffeeStatus(this.api, this.label);
+  const CoffeeStatus(this.api);
   final String api;
-  final String label;
+
+  String get label => switch (this) {
+        active => l10n.dataStatusActive,
+        stock => l10n.dataStatusStock,
+        empty => l10n.dataStatusEmpty,
+      };
 
   static CoffeeStatus fromApi(String? v) =>
       values.firstWhere((e) => e.api == v, orElse: () => active);

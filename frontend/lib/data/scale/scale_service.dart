@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/l10n.dart';
 import 'scale_protocols.dart';
 import 'scale_service_stub.dart' if (dart.library.js_interop) 'scale_service_web.dart' as impl;
 
@@ -70,9 +71,9 @@ class ScaleController extends Notifier<ScaleState> {
 
   String _friendly(Object e) {
     final s = e.toString();
-    if (s.contains('NotFoundError') || s.contains('cancel')) return 'Keine Waage ausgewählt.';
-    if (s.contains('SecurityError')) return 'Web Bluetooth benötigt HTTPS oder localhost.';
-    return 'Verbindung fehlgeschlagen: $s';
+    if (s.contains('NotFoundError') || s.contains('cancel')) return l10n.dataScaleNoneSelected;
+    if (s.contains('SecurityError')) return l10n.dataScaleNeedsHttps;
+    return l10n.dataScaleConnectFailed(s);
   }
 }
 

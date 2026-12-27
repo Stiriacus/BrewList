@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import 'scale_protocols.dart';
 import 'scale_service.dart';
 
@@ -13,7 +14,7 @@ class _UnsupportedScale implements ScaleService {
   @override
   Stream<ScaleReading> get readings => const Stream.empty();
   @override
-  Future<void> connect() async => throw UnsupportedError('Web Bluetooth nicht verfügbar');
+  Future<void> connect() async => throw UnsupportedError(l10n.dataScaleUnsupported);
   @override
   Future<void> disconnect() async {}
 }

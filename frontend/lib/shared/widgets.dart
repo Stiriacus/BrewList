@@ -8,6 +8,7 @@ import '../core/theme.dart';
 import '../data/models/coffee.dart';
 import '../data/models/enums.dart';
 import '../data/pb_client.dart';
+import '../l10n/l10n.dart';
 
 /// Breakpoint laut Spezifikation: ab 700 px NavigationRail + Mehrspalten-Layouts.
 bool isWide(BuildContext context) => MediaQuery.sizeOf(context).width >= 700;
@@ -118,7 +119,7 @@ class RatingInput extends StatelessWidget {
                   Expanded(
                     child: Semantics(
                       button: true,
-                      label: '${Fmt.num_(i - 0.5)} Sterne',
+                      label: context.l10n.sharedStarsHalf(Fmt.num_(i - 0.5)),
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () => onChanged(value == i - 0.5 ? 0 : i - 0.5),
@@ -128,7 +129,7 @@ class RatingInput extends StatelessWidget {
                   Expanded(
                     child: Semantics(
                       button: true,
-                      label: i == 1 ? '1 Stern' : '$i Sterne',
+                      label: context.l10n.sharedStars(i),
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () => onChanged(value == i.toDouble() ? 0 : i.toDouble()),
@@ -182,7 +183,7 @@ class FreshnessBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Tooltip(
-        message: 'Röstdatum liegt mehr als ${Freshness.warnAfterDays} Tage zurück',
+        message: context.l10n.sharedFreshnessTooltip('${Freshness.warnAfterDays}'),
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 8, vertical: 4),
           decoration: BoxDecoration(
@@ -194,7 +195,7 @@ class FreshnessBadge extends StatelessWidget {
             const Icon(Icons.notifications_active_outlined, size: 15, color: KColors.text),
             if (!compact) ...[
               const SizedBox(width: 4),
-              const Text('> 90 Tage', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+              Text(context.l10n.sharedFreshnessBadge('${Freshness.warnAfterDays}'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
             ],
           ]),
         ),
@@ -352,13 +353,12 @@ class ConnectionError extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => EmptyState(
-        title: 'Keine Verbindung zum Server',
-        message: 'PocketBase unter ${ref.watch(serverUrlProvider)} ist nicht erreichbar. '
-            'Läuft der Backend-Container? Die Server-URL lässt sich in den Einstellungen anpassen.',
+        title: context.l10n.sharedNoConnectionTitle,
+        message: context.l10n.sharedNoConnectionMessage(ref.watch(serverUrlProvider)),
         action: OutlinedButton.icon(
           onPressed: () => ref.invalidate(pbProvider),
           icon: const Icon(Icons.refresh),
-          label: const Text('Erneut versuchen'),
+          label: Text(context.l10n.commonRetry),
         ),
       );
 }
@@ -462,15 +462,16 @@ Future<T?> showAdaptiveModal<T>(BuildContext context, {required WidgetBuilder bu
   );
 }
 
-Future<bool> confirm(BuildContext context, {required String title, String? message, String ok = 'Löschen'}) async {
+Future<bool> confirm(BuildContext context, {required String title, String? message, String? ok}) async {
+  final l = context.l10n;
   final r = await showDialog<bool>(
     context: context,
     builder: (c) => AlertDialog(
       title: Text(title),
       content: message == null ? null : Text(message),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Abbrechen')),
-        FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(ok)),
+        TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.commonCancel)),
+        FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(ok ?? l.commonDelete)),
       ],
     ),
   );

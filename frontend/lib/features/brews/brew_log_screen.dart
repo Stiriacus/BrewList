@@ -8,6 +8,7 @@ import '../../core/theme.dart';
 import '../../data/models/brew.dart';
 import '../../data/models/enums.dart';
 import '../../data/repository.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/responsive_scaffold.dart';
 import '../../shared/widgets.dart';
 import 'brew_detail_screen.dart';
@@ -38,26 +39,27 @@ class _BrewLogScreenState extends ConsumerState<BrewLogScreen> {
     final coffees = ref.watch(coffeeMapProvider);
     final width = MediaQuery.sizeOf(context).width;
     final split = width >= 960;
+    final l = context.l10n;
 
     return Scaffold(
       floatingActionButton: isWide(context)
           ? null
           : FloatingActionButton(
-              tooltip: 'Brühung loggen',
+              tooltip: l.brewsLogBrew,
               onPressed: () => context.go(_coffeeId == null ? '/log/new' : '/log/new?coffee=$_coffeeId'),
               child: const Icon(Icons.add),
             ),
       body: PageBody(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           PageHeader(
-            title: 'Mein Brüh-Log',
+            title: l.brewsLogTitle,
             trailingIcon: const Icon(Icons.menu_book, color: KColors.copper, size: 22),
             actions: [
               if (isWide(context))
                 FilledButton.icon(
                   onPressed: () => context.go(_coffeeId == null ? '/log/new' : '/log/new?coffee=$_coffeeId'),
                   icon: const Icon(Icons.add),
-                  label: const Text('Brühung loggen'),
+                  label: Text(l.brewsLogBrew),
                 ),
             ],
           ),
@@ -75,16 +77,16 @@ class _BrewLogScreenState extends ConsumerState<BrewLogScreen> {
                 }).toList();
                 if (all.isEmpty) {
                   return EmptyState(
-                    title: 'Noch keine Brühungen',
-                    message: 'Starte den Brüh-Assistenten oder logge eine Brühung direkt.',
+                    title: l.brewsEmptyTitle,
+                    message: l.brewsEmptyMessage,
                     action: FilledButton.icon(
                       onPressed: () => context.go('/brew'),
                       icon: const Icon(Icons.timer_outlined),
-                      label: const Text('Zum Brüh-Assistenten'),
+                      label: Text(l.brewsToAssistant),
                     ),
                   );
                 }
-                if (list.isEmpty) return const EmptyState(title: 'Keine Treffer', message: 'Filter anpassen.');
+                if (list.isEmpty) return EmptyState(title: l.brewsNoMatchesTitle, message: l.brewsNoMatchesMessage);
 
                 final selected = split ? (list.firstWhereOrNull((b) => b.id == _selectedId) ?? list.first) : null;
                 final history = ListView.separated(
@@ -118,26 +120,27 @@ class _BrewLogScreenState extends ConsumerState<BrewLogScreen> {
 
   Widget _filters(Map<String, dynamic> coffees) {
     final coffeeList = ref.watch(coffeesProvider).value ?? const [];
+    final l = context.l10n;
     return Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
       _FilterMenu<String?>(
         icon: Icons.coffee_outlined,
-        label: _coffeeId == null ? 'Alle Sorten' : (ref.watch(coffeeMapProvider)[_coffeeId]?.name ?? 'Sorte'),
+        label: _coffeeId == null ? l.brewsFilterAllCoffees : (ref.watch(coffeeMapProvider)[_coffeeId]?.name ?? l.brewsFilterCoffee),
         active: _coffeeId != null,
-        items: [(null, 'Alle Sorten'), for (final c in coffeeList) (c.id, c.name)],
+        items: [(null, l.brewsFilterAllCoffees), for (final c in coffeeList) (c.id, c.name)],
         onSelected: (v) => setState(() => _coffeeId = v),
       ),
       _FilterMenu<BrewMethod?>(
         icon: Icons.filter_alt_outlined,
-        label: _method?.label ?? 'Alle Methoden',
+        label: _method?.label ?? l.brewsFilterAllMethods,
         active: _method != null,
-        items: [(null, 'Alle Methoden'), for (final m in BrewMethod.values) (m, m.label)],
+        items: [(null, l.brewsFilterAllMethods), for (final m in BrewMethod.values) (m, m.label)],
         onSelected: (v) => setState(() => _method = v),
       ),
       _FilterMenu<double>(
         icon: Icons.star_outline_rounded,
-        label: _minRating == 0 ? 'Jede Bewertung' : 'ab ${Fmt.num_(_minRating)} ★',
+        label: _minRating == 0 ? l.brewsFilterAnyRating : l.brewsFilterMinRating(Fmt.num_(_minRating)),
         active: _minRating > 0,
-        items: const [(0.0, 'Jede Bewertung'), (3.0, 'ab 3 ★'), (3.5, 'ab 3,5 ★'), (4.0, 'ab 4 ★'), (4.5, 'ab 4,5 ★')],
+        items: [(0.0, l.brewsFilterAnyRating), for (final r in const [3.0, 3.5, 4.0, 4.5]) (r, l.brewsFilterMinRating(Fmt.num_(r)))],
         onSelected: (v) => setState(() => _minRating = v),
       ),
     ]);
@@ -214,7 +217,7 @@ class BrewListCard extends ConsumerWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(Fmt.weekdayTime(brew.brewedAt), style: t.bodySmall?.copyWith(fontFeatures: tabular)),
-                  Text(coffee?.name ?? 'Gelöschte Sorte',
+                  Text(coffee?.name ?? context.l10n.brewsDeletedCoffee,
                       maxLines: 1, overflow: TextOverflow.ellipsis, style: t.titleMedium),
                   const SizedBox(height: 2),
                   Text(

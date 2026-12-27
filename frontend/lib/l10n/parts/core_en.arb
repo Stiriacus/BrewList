@@ -1,0 +1,20 @@
+{
+  "coreNavCoffees": "Coffee list",
+  "coreNavCoffeesShort": "Coffee",
+  "coreNavTimer": "Brew timer",
+  "coreNavTimerShort": "Timer",
+  "coreNavLog": "Brew log",
+  "coreNavLogShort": "Log",
+  "coreNavRecipes": "Recipes",
+  "coreNavRoasters": "Roasters",
+  "coreNavInsights": "Insights",
+  "coreNavSettings": "Settings",
+  "coreFreshnessUnknown": "Roast date unknown",
+  "coreFreshnessFuture": "{count, plural, =1{Roast in 1 day} other{Roast in {count} days}}",
+  "coreFreshnessToday": "Roasted today",
+  "coreFreshnessDaysAgo": "{count, plural, =1{Roasted 1 day ago} other{Roasted {count} days ago}}",
+  "coreStageDegassing": "Degassing",
+  "coreStageOptimal": "Optimal",
+  "coreStageGood": "Good",
+  "coreStageOver": "Over {days} days"
+}

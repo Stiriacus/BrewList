@@ -1,0 +1,126 @@
+{
+  "brewsLogBrew": "Brühung loggen",
+  "brewsLogTitle": "Mein Brüh-Log",
+  "brewsEmptyTitle": "Noch keine Brühungen",
+  "brewsEmptyMessage": "Starte den Brüh-Assistenten oder logge eine Brühung direkt.",
+  "brewsToAssistant": "Zum Brüh-Assistenten",
+  "brewsNoMatchesTitle": "Keine Treffer",
+  "brewsNoMatchesMessage": "Filter anpassen.",
+  "brewsFilterAllCoffees": "Alle Sorten",
+  "brewsFilterCoffee": "Sorte",
+  "brewsFilterAllMethods": "Alle Methoden",
+  "brewsFilterAnyRating": "Jede Bewertung",
+  "brewsFilterMinRating": "ab {rating} ★",
+  "@brewsFilterMinRating": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsDeletedCoffee": "Gelöschte Sorte",
+  "brewsDetailTitle": "Brühung",
+  "brewsNotFound": "Brühung nicht gefunden",
+  "brewsDeleteTitle": "Brühung löschen?",
+  "brewsDeleteMessage": "Die Dosis von {dose} wird dem Bestand wieder gutgeschrieben.",
+  "@brewsDeleteMessage": {
+    "placeholders": {
+      "dose": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsDeleted": "Brühung gelöscht",
+  "brewsMoreActions": "Weitere Aktionen",
+  "brewsGoToCoffee": "Zur Sorte",
+  "brewsFlavorWheel": "Geschmacksrad",
+  "brewsFlavorWheelSemantics": "Geschmacksrad: {values}",
+  "@brewsFlavorWheelSemantics": {
+    "placeholders": {
+      "values": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsLegendThisBrew": "Diese Brühung",
+  "brewsLegendCoffeeAverage": "Ø dieser Sorte",
+  "brewsNoSensory": "Keine Sensorik-Werte erfasst. Über „Bearbeiten“ ergänzen.",
+  "brewsParameters": "Parameter",
+  "brewsDose": "Dosis",
+  "brewsWater": "Wasser",
+  "brewsRatio": "Ratio",
+  "brewsTemperature": "Temperatur",
+  "brewsBrewTimeTile": "Durchlaufzeit",
+  "brewsGrindSize": "Mahlgrad",
+  "brewsNotes": "Notizen",
+  "brewsNoNotes": "Keine Notizen.",
+  "brewsRepeatRecipe": "Dieses Rezept wiederholen",
+  "brewsLogWithParams": "Direkt mit diesen Parametern loggen",
+  "brewsAcidity": "Säure",
+  "brewsSweetness": "Süße",
+  "brewsBody": "Körper",
+  "brewsBitterness": "Bitterkeit",
+  "brewsAroma": "Aroma",
+  "brewsEditTitle": "Brühung bearbeiten",
+  "brewsNoBrewForCoffee": "Für diese Sorte gibt es noch keine Brühung.",
+  "brewsParamsApplied": "Parameter vom {date} übernommen",
+  "@brewsParamsApplied": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsDepleted": "„{name}“ ist aufgebraucht (Bestand ≤ 0 g).",
+  "@brewsDepleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsMoveToArchive": "Ins Archiv",
+  "brewsSavedDeducted": "Brühung gespeichert – {dose} vom Bestand abgezogen",
+  "@brewsSavedDeducted": {
+    "placeholders": {
+      "dose": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsChangesSaved": "Änderungen gespeichert",
+  "brewsSectionCoffeeRecipe": "Kaffee & Rezept",
+  "brewsCoffeeRequired": "Kaffee *",
+  "brewsSelectCoffee": "Bitte eine Sorte wählen",
+  "brewsTakeLast": "Letzte Parameter dieser Sorte übernehmen",
+  "brewsRecipeOptional": "Rezept (optional)",
+  "brewsDateTime": "Zeitpunkt",
+  "brewsMethod": "Methode",
+  "brewsYield": "Ertrag",
+  "brewsRatioValue": "Ratio: {ratio}",
+  "@brewsRatioValue": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsOverdraw": "Nur noch {available} im Bestand – es werden höchstens {available} abgezogen.",
+  "@brewsOverdraw": {
+    "placeholders": {
+      "available": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsWaterTemp": "Wassertemperatur",
+  "brewsBrewTime": "Brühzeit",
+  "brewsBrewTimeHint": "m:ss, z. B. 2:45",
+  "brewsBrewTimeFormat": "Format m:ss",
+  "brewsGrinder": "Mühle",
+  "brewsGrindHint": "z. B. 22 Klicks",
+  "brewsSectionRating": "Bewertung & Sensorik",
+  "brewsNotesHint": "Geschmackseindrücke, Anpassungen für das nächste Mal…",
+  "brewsSaveBrew": "Brühung speichern",
+  "brewsNotRated": "nicht bewertet"
+}
