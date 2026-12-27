@@ -1,0 +1,66 @@
+# BrewList – Self-hosted Kaffee-App
+# Start:  docker compose up -d --build
+# Aufruf: http://<homelab-host>:8080   (Admin-Dashboard: /_/)
+
+name: brewlist
+
+services:
+  backend:
+    build:
+      context: ./backend
+      args:
+        PB_VERSION: "0.40.6"
+    image: brewlist-backend:latest
+    container_name: brewlist-backend
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
+      # Optional: Superuser für /_/ automatisch anlegen
+      PB_ADMIN_EMAIL: ${PB_ADMIN_EMAIL:-}
+      PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD:-}
+    volumes:
+      - pb_data:/pb/pb_data
+    networks:
+      - brewlist
+    # Direkter Zugriff auf PocketBase nur bei Bedarf freigeben:
+    # ports:
+    #   - "8090:8090"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8090/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        FLUTTER_VERSION: "3.50.4"
+        APP_VERSION: "1.0.0"
+    image: brewlist-frontend:latest
+    container_name: brewlist-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${BREWLIST_PORT:-8080}:80"
+    networks:
+      - brewlist
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    # Beispiel für Traefik (auskommentiert):
+    # labels:
+    #   - traefik.enable=true
+    #   - traefik.http.routers.brewlist.rule=Host(`kaffee.example.lan`)
+    #   - traefik.http.services.brewlist.loadbalancer.server.port=80
+
+volumes:
+  pb_data:
+
+networks:
+  brewlist:

@@ -1,0 +1,6 @@
+# Lokale Konfiguration & Daten
+.env
+pb_data/
+backend/pb_data/
+*.log
+.DS_Store

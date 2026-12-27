@@ -1,0 +1,53 @@
+name: brewlist
+description: "BrewList – Kaffee verwalten, brühen, bewerten und analysieren."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  collection: ^1.19.1
+  file_picker: ^13.6.3
+  fl_chart: ^1.3.2
+  flutter:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+  flutter_map: ^8.4.0
+  flutter_riverpod: ^3.5.0
+  flutter_svg: ^2.6.0
+  go_router: ^18.2.1
+  http: ^1.7.0
+  image: ^4.15.1
+  intl: ^0.20.3
+  latlong2: ^0.10.1
+  material_ui: ^1.1.0
+  pocketbase: ^0.26.0
+  shared_preferences: ^2.5.6
+  url_launcher: ^6.3.3
+  web: ^1.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icons/
+    - assets/images/
+    - assets/data/
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter_400Regular.ttf
+        - asset: assets/fonts/Inter_500Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter_600SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter_700Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Inter_800ExtraBold.ttf
+          weight: 800

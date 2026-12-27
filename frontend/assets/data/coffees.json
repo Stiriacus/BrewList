@@ -1,0 +1,752 @@
+[
+ {
+  "id": "local-001",
+  "name": "Äthiopien Yirgacheffe Kochere",
+  "roaster_name": "",
+  "origin_country": "Äthiopien",
+  "origin_region": "Yirgacheffe",
+  "altitude": "1950m",
+  "process": "washed",
+  "roast_level": "light",
+  "tasting_notes": [
+   "Jasmin",
+   "Bergamotte",
+   "Pfirsich"
+  ]
+ },
+ {
+  "id": "local-002",
+  "name": "Äthiopien Guji Hambela",
+  "roaster_name": "",
+  "origin_country": "Äthiopien",
+  "origin_region": "Guji",
+  "altitude": "2100m",
+  "process": "natural",
+  "roast_level": "light",
+  "tasting_notes": [
+   "Blaubeere",
+   "Erdbeere",
+   "Kakao"
+  ]
+ },
+ {
+  "id": "local-003",
+  "name": "Äthiopien Sidamo Bensa",
+  "roaster_name": "",
+  "origin_country": "Äthiopien",
+  "origin_region": "Sidamo",
+  "altitude": "2200m",
+  "process": "washed",
+  "roast_level": "light",
+  "tasting_notes": [
+   "Zitrone",
+   "Schwarztee",
+   "Honig"
+  ]
+ },
+ {
+  "id": "local-004",
+  "name": "Äthiopien Limu",
+  "roaster_name": "",
+  "origin_country": "Äthiopien",
+  "origin_region": "Limu",
+  "altitude": "1900m",
+  "process": "washed",
+  "roast_level": "medium",
+  "tasting_notes": [
+   "Aprikose",
+   "Karamell",
+   "Blüten"
+  ]
+ },
+ {
+  "id": "local-005",
+  "name": "Äthiopien Harrar",
+  "roaster_name": "",
+  "origin_country": "Äthiopien",
+  "origin_region": "Harrar",
+  "altitude": "1800m",
+  "process": "natural",
+  "roast_level": "medium",
+  "tasting_notes": [
+   "Heidelbeere",
+   "Wein",
+   "Schokolade"
+  ]
+ },
+ {
+  "id": "local-006",
+  "name": "Kenia Nyeri AA",
+  "roaster_name": "",
+  "origin_country": "Kenia",
+  "origin_region": "Nyeri",
+  "altitude": "1800m",
+  "process": "washed",
+  "roast_level": "light",
+  "tasting_notes": [
+   "Schwarze Johannisbeere",
+   "Zitrus",
+   "Tomate"
+  ]
+ },
+ {
+  "id": "local-007",
+  "name": "Kenia Kirinyaga Peaberry",
+  "roaster_name": "",
+  "origin_country": "Kenia",
+  "origin_region": "Kirinyaga",
+  "altitude": "1700m",
+  "process": "washed",
+  "roast_level": "light",
+  "tasting_notes": [
+   "Grapefruit",
+   "Rhabarber",
+   "Rohrzucker"
+  ]
+ },
+ {
+  "id": "local-008",
+  "name": "Kenia Embu",
+  "roaster_name": "",
+  "origin_country": "Kenia",
+  "origin_region": "Embu",
+  "altitude": "1650m",
+  "process": "washed",
+  "roast_level": "medium",
+  "tasting_notes": [
+   "Brombeere",
+   "Limette",
+   "Karamell"
+  ]
+ },
+ {
+  "id": "local-009",
+  "name": "Ruanda Huye Mountain",
+  "roaster_name": "",
+  "origin_country": "Ruanda",
+  "origin_region": "Huye",
+  "altitude": "1900m",
+  "process": "washed",
+  "roast_level": "light",
+  "tasting_notes": [
+   "Rote Johannisbeere",
+   "Orange",
+   "Honig"
+  ]
+ },
+ {
+  "id": "local-010",
+  "name": "Ruanda Nyamasheke",
+  "roaster_name": "",
+  "origin_country": "Ruanda",
+  "origin_region": "Nyamasheke",
+  "altitude": "1800m",
+  "process": "natural",
+  "roast_level": "light",
+  "tasting_notes": [
+   "Kirsche",
+   "Hibiskus",
+   "Kakao"
+  ]
+ },
+ {
+  "id": "local-011",
+  "name": "Burundi Kayanza",
+  "roaster_name": "",
+  "origin_country": "Burundi",
+  "origin_region": "Kayanza",
+  "altitude": "1850m",
+  "process": "washed",
+  "roast_level": "light",
+  "tasting_notes": [
+   "Cranberry",
+   "Schwarztee",
+   "Rohrzucker"
+  ]
+ },
+ {
+  "id": "local-012",
+  "name": "Uganda Mount Elgon",
+  "roaster_name": "",
+  "origin_country": "Uganda",
+  "origin_region": "Mount Elgon",
+  "altitude": "1900m",
+  "process": "natural",
+  "roast_level": "medium",
+  "tasting_notes": [
+   "Pflaume",
+   "Schokolade",
+   "Gewürze"
+  ]
+ },
+ {
+  "id": "local-013",
+  "name": "Tansania Kilimanjaro Peaberry",
+  "roaster_name": "",
+  "origin_country": "Tansania",
+  "origin_region": "Kilimanjaro",
+  "altitude": "1600m",
+  "process": "washed",
+  "roast_level": "medium",
+  "tasting_notes": [
+   "Zitrus",
+   "Milchschokolade",
+   "Nuss"
+  ]
+ },
+ {
+  "id": "local-014",
+  "name": "Kolumbien Huila",
+  "roaster_name": "",
+  "origin_country": "Kolumbien",
+  "origin_region": "Huila",
+  "altitude": "1700m",
+  "process": "washed",
+  "roast_level": "medium",
+  "tasting_notes": [
+   "Milchschokolade",
+   "Karamell",
+   "Rote Äpfel"
+  ]
+ },
+ {
+  "id": "local-015",
+  "name": "Kolumbien Nariño",
+  "roaster_name": "",
+  "origin_country": "Kolumbien",
+  "origin_region": "Nariño",
+  "altitude": "2000m",
+  "process": "washed",
+  "roast_level": "light",
+  "tasting_notes": [
+   "Orange",
+   "Panela",
+   "Blüten"
+  ]
+ },
+ {
+  "id": "local-016",
+  "name": "Kolumbien Cauca Popayán",
+  "roaster_name": "",
+  "origin_country": "Kolumbien",
+  "origin_region": "Cauca",
+  "altitude": "1800m",
+  "process": "honey",
+  "roast_level": "medium",
+  "tasting_notes": [
+   "Mango",
+   "Karamell",
+   "Vanille"
+  ]
+ },
+ {
+  "id": "local-017",
+  "name": "Kolumbien Tolima Decaf",
+  "roaster_name": "",
+  "origin_country": "Kolumbien",
+  "origin_region": "Tolima",
+  "altitude": "1600m",
+  "process": "washed",
+  "roast_level": "medium",
+  "tasting_notes": [
+   "Schokolade",
+   "Melasse",
+   "Nuss"
+  ]
+ },
+ {
+  "id": "local-018",
+  "name": "Kolumbien Pink Bourbon",
+  "roaster_name": "",
+  "origin_country": "Kolumbien",
+  "origin_region": "Huila",
+  "altitude": "1850m",
+  "process": "washed",
+  "roast_level": "light",
+  "tasting_notes": [
+   "Rosenblüte",
+   "Mandarine",
+   "Honig"
+  ]
+ },
+ {
+  "id": "local-019",
+  "name": "Kolumbien Anaerobic Gesha",
+  "roaster_name": "",
+  "origin_country": "Kolumbien",
+  "origin_region": "Quindío",
+  "altitude": "1750m",
+  "process": "anaerobic",
+  "roast_level": "light",
+  "tasting_notes": [
+   "Tropische Früchte",
+   "Zimt",
+   "Wein"
+  ]
+ },
+ {
+  "id": "local-020",
+  "name": "Guatemala Antigua",
+  "roaster_name": "",
+  "origin_country": "Guatemala",
+  "origin_region": "Antigua",
+  "altitude": "1500m",
+  "process": "washed",
+  "roast_level": "medium",
+  "tasting_notes": [
+   "Kakao",
+   "Mandel",
+   "Würzig"
+  ]
+ },
+ {
+  "id": "local-021",
+  "name": "Guatemala Huehuetenango",
+  "roaster_name": "",
+  "origin_country": "Guatemala",
+  "origin_region": "Huehuetenango",
+  "altitude": "1800m",
+  "process": "washed",
+  "roast_level": "light",
+  "tasting_notes": [
+   "Grüner Apfel",
+   "Karamell",
+   "Blüten"
+  ]
+ },
+ {
+  "id": "local-022",
+  "name": "Guatemala Atitlán",
+  "roaster_name": "",
+  "origin_country": "Guatemala",
+  "origin_region": "Atitlán",
+  "altitude": "1600m",
+  "process": "washed",
+  "roast_level": "medium",
+  "tasting_notes": [
+   "Schokolade",
+   "Orange",
+   "Nuss"
+  ]
+ },
+ {
+  "id": "local-023",
+  "name": "Costa Rica Tarrazú",
+  "roaster_name": "",
+  "origin_country": "Costa Rica",
+  "origin_region": "Tarrazú",
+  "altitude": "1700m",
+  "process": "honey",
+  "roast_level": "medium",
+  "tasting_notes": [
+   "Honig",
+   "Rote Beeren",
+   "Karamell"
+  ]
+ },
+ {
+  "id": "local-024",
+  "name": "Costa Rica West Valley",
+  "roaster_name": "",
+  "origin_country": "Costa Rica",
+  "origin_region": "West Valley",
+  "altitude": "1500m",
+  "process": "natural",
+  "roast_level": "light",
+  "tasting_notes": [
+   "Erdbeere",
+   "Kakaonibs",
+   "Rum"
+  ]
+ },
+ {
+  "id": "local-025",
+  "name": "Honduras Santa Bárbara",
+  "roaster_name": "",
+  "origin_country": "Honduras",
+  "origin_region": "Santa Bárbara",
+  "altitude": "1600m",
+  "process": "washed",
+  "roast_level": "medium",
+  "tasting_notes": [
+   "Pfirsich",
+   "Milchschokolade",
+   "Haselnuss"
+  ]
+ },
+ {
+  "id": "local-026",
+  "name": "Honduras Marcala",
+  "roaster_name": "",
+  "origin_country": "Honduras",
+  "origin_region": "Marcala",
+  "altitude": "1500m",
+  "process": "washed",
+  "roast_level": "medium",
+  "tasting_notes": [
+   "Karamell",
+   "Apfel",
+   "Nuss"
+  ]
+ },
+ {
+  "id": "local-027",
+  "name": "El Salvador Santa Ana Pacamara",
+  "roaster_name": "",
+  "origin_country": "El Salvador",
+  "origin_region": "Santa Ana",
+  "altitude": "1600m",
+  "process": "honey",
+  "roast_level": "light",
+  "tasting_notes": [
+   "Steinobst",
+   "Zuckerrohr",
+   "Kräuter"
+  ]
+ },
+ {
+  "id": "local-028",
+  "name": "Nicaragua Jinotega",
+  "roaster_name": "",
+  "origin_country": "Nicaragua",
+  "origin_region": "Jinotega",
+  "altitude": "1400m",
+  "process": "washed",
+  "roast_level": "medium",
+  "tasting_notes": [
+   "Kakao",
+   "Rosine",
+   "Karamell"
+  ]
+ },
+ {
+  "id": "local-029",
+  "name": "Panama Boquete Gesha",
+  "roaster_name": "",
+  "origin_country": "Panama",
+  "origin_region": "Boquete",
+  "altitude": "1800m",
+  "process": "washed",
+  "roast_level": "light",
+  "tasting_notes": [
+   "Jasmin",
+   "Bergamotte",
+   "Papaya"
+  ]
+ },
+ {
+  "id": "local-030",
+  "name": "Panama Volcán Catuai",
+  "roaster_name": "",
+  "origin_country": "Panama",
+  "origin_region": "Volcán",
+  "altitude": "1500m",
+  "process": "natural",
+  "roast_level": "medium",
+  "tasting_notes": [
+   "Kirsche",
+   "Schokolade",
+   "Vanille"
+  ]
+ },
+ {
+  "id": "local-031",
+  "name": "Mexiko Chiapas",
+  "roaster_name": "",
+  "origin_country": "Mexiko",
+  "origin_region": "Chiapas",
+  "altitude": "1400m",
+  "process": "washed",
+  "roast_level": "medium",
+  "tasting_notes": [
+   "Nougat",
+   "Schokolade",
+   "Orange"
+  ]
+ },
+ {
+  "id": "local-032",
+  "name": "Mexiko Oaxaca Pluma",
+  "roaster_name": "",
+  "origin_country": "Mexiko",
+  "origin_region": "Oaxaca",
+  "altitude": "1500m",
+  "process": "washed",
+  "roast_level": "medium",
+  "tasting_notes": [
+   "Karamell",
+   "Mandel",
+   "Zitrus"
+  ]
+ },
+ {
+  "id": "local-033",
+  "name": "Peru Cajamarca",
+  "roaster_name": "",
+  "origin_country": "Peru",
+  "origin_region": "Cajamarca",
+  "altitude": "1800m",
+  "process": "washed",
+  "roast_level": "medium",
+  "tasting_notes": [
+   "Toffee",
+   "Rote Äpfel",
+   "Kakao"
+  ]
+ },
+ {
+  "id": "local-034",
+  "name": "Bolivien Caranavi",
+  "roaster_name": "",
+  "origin_country": "Bolivien",
+  "origin_region": "Caranavi",
+  "altitude": "1600m",
+  "process": "washed",
+  "roast_level": "light",
+  "tasting_notes": [
+   "Pfirsich",
+   "Honig",
+   "Blüten"
+  ]
+ },
+ {
+  "id": "local-035",
+  "name": "Ecuador Loja Typica",
+  "roaster_name": "",
+  "origin_country": "Ecuador",
+  "origin_region": "Loja",
+  "altitude": "1900m",
+  "process": "washed",
+  "roast_level": "light",
+  "tasting_notes": [
+   "Mandarine",
+   "Rohrzucker",
+   "Kräuter"
+  ]
+ },
+ {
+  "id": "local-036",
+  "name": "Brasilien Cerrado Mineiro",
+  "roaster_name": "",
+  "origin_country": "Brasilien",
+  "origin_region": "Cerrado Mineiro",
+  "altitude": "1100m",
+  "process": "natural",
+  "roast_level": "medium",
+  "tasting_notes": [
+   "Erdnuss",
+   "Schokolade",
+   "Karamell"
+  ]
+ },
+ {
+  "id": "local-037",
+  "name": "Brasilien Sul de Minas Yellow Bourbon",
+  "roaster_name": "",
+  "origin_country": "Brasilien",
+  "origin_region": "Sul de Minas",
+  "altitude": "1200m",
+  "process": "natural",
+  "roast_level": "medium",
+  "tasting_notes": [
+   "Haselnuss",
+   "Milchschokolade",
+   "Gelbe Früchte"
+  ]
+ },
+ {
+  "id": "local-038",
+  "name": "Brasilien Mogiana",
+  "roaster_name": "",
+  "origin_country": "Brasilien",
+  "origin_region": "Mogiana",
+  "altitude": "1000m",
+  "process": "honey",
+  "roast_level": "dark",
+  "tasting_notes": [
+   "Dunkle Schokolade",
+   "Nuss",
+   "Malz"
+  ]
+ },
+ {
+  "id": "local-039",
+  "name": "Indonesien Sumatra Gayo",
+  "roaster_name": "",
+  "origin_country": "Indonesien",
+  "origin_region": "Aceh",
+  "altitude": "1500m",
+  "process": "other",
+  "roast_level": "dark",
+  "tasting_notes": [
+   "Erdig",
+   "Zedernholz",
+   "Dunkle Schokolade"
+  ]
+ },
+ {
+  "id": "local-040",
+  "name": "Indonesien Java Ijen",
+  "roaster_name": "",
+  "origin_country": "Indonesien",
+  "origin_region": "Java",
+  "altitude": "1400m",
+  "process": "washed",
+  "roast_level": "medium",
+  "tasting_notes": [
+   "Gewürze",
+   "Kakao",
+   "Tabak"
+  ]
+ },
+ {
+  "id": "local-041",
+  "name": "Papua-Neuguinea Eastern Highlands",
+  "roaster_name": "",
+  "origin_country": "Papua-Neuguinea",
+  "origin_region": "Eastern Highlands",
+  "altitude": "1700m",
+  "process": "washed",
+  "roast_level": "medium",
+  "tasting_notes": [
+   "Ananas",
+   "Karamell",
+   "Kräuter"
+  ]
+ },
+ {
+  "id": "local-042",
+  "name": "Indien Monsooned Malabar",
+  "roaster_name": "",
+  "origin_country": "Indien",
+  "origin_region": "Malabar",
+  "altitude": "1100m",
+  "process": "other",
+  "roast_level": "dark",
+  "tasting_notes": [
+   "Würzig",
+   "Holz",
+   "Dunkle Schokolade"
+  ]
+ },
+ {
+  "id": "local-043",
+  "name": "Indien Chikmagalur",
+  "roaster_name": "",
+  "origin_country": "Indien",
+  "origin_region": "Karnataka",
+  "altitude": "1300m",
+  "process": "washed",
+  "roast_level": "medium",
+  "tasting_notes": [
+   "Gewürze",
+   "Schokolade",
+   "Nuss"
+  ]
+ },
+ {
+  "id": "local-044",
+  "name": "Jemen Haraz Mokka",
+  "roaster_name": "",
+  "origin_country": "Jemen",
+  "origin_region": "Haraz",
+  "altitude": "2200m",
+  "process": "natural",
+  "roast_level": "light",
+  "tasting_notes": [
+   "Trockenfrüchte",
+   "Gewürze",
+   "Wein"
+  ]
+ },
+ {
+  "id": "local-045",
+  "name": "China Yunnan Pu'er",
+  "roaster_name": "",
+  "origin_country": "China",
+  "origin_region": "Yunnan",
+  "altitude": "1600m",
+  "process": "honey",
+  "roast_level": "medium",
+  "tasting_notes": [
+   "Pflaume",
+   "Brauner Zucker",
+   "Kräuter"
+  ]
+ },
+ {
+  "id": "local-046",
+  "name": "Vietnam Da Lat Arabica",
+  "roaster_name": "",
+  "origin_country": "Vietnam",
+  "origin_region": "Lam Dong",
+  "altitude": "1500m",
+  "process": "washed",
+  "roast_level": "medium",
+  "tasting_notes": [
+   "Schokolade",
+   "Karamell",
+   "Nuss"
+  ]
+ },
+ {
+  "id": "local-047",
+  "name": "Hausmischung Espresso",
+  "roaster_name": "",
+  "origin_country": "Brasilien / Äthiopien",
+  "origin_region": "Blend",
+  "altitude": "",
+  "process": "natural",
+  "roast_level": "dark",
+  "tasting_notes": [
+   "Dunkle Schokolade",
+   "Nuss",
+   "Karamell"
+  ]
+ },
+ {
+  "id": "local-048",
+  "name": "Espresso Blend Klassisch",
+  "roaster_name": "",
+  "origin_country": "Brasilien / Indien",
+  "origin_region": "Blend",
+  "altitude": "",
+  "process": "other",
+  "roast_level": "dark",
+  "tasting_notes": [
+   "Kakao",
+   "Haselnuss",
+   "Würzig"
+  ]
+ },
+ {
+  "id": "local-049",
+  "name": "Filter Blend Saisonal",
+  "roaster_name": "",
+  "origin_country": "Äthiopien / Kolumbien",
+  "origin_region": "Blend",
+  "altitude": "",
+  "process": "washed",
+  "roast_level": "light",
+  "tasting_notes": [
+   "Steinobst",
+   "Blüten",
+   "Honig"
+  ]
+ },
+ {
+  "id": "local-050",
+  "name": "Omni Blend Ostafrika",
+  "roaster_name": "",
+  "origin_country": "Kenia / Ruanda",
+  "origin_region": "Blend",
+  "altitude": "",
+  "process": "washed",
+  "roast_level": "omni",
+  "tasting_notes": [
+   "Beeren",
+   "Zitrus",
+   "Kakao"
+  ]
+ }
+]

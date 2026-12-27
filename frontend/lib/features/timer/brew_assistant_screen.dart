@@ -1,0 +1,806 @@
+import 'dart:math' as math;
+
+import 'package:collection/collection.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/brew_math.dart';
+import '../../core/format.dart';
+import '../../core/theme.dart';
+import '../../data/models/brew.dart';
+import '../../data/models/coffee.dart';
+import '../../data/models/enums.dart';
+import '../../data/models/recipe.dart';
+import '../../data/repository.dart';
+import '../../data/scale/scale_service.dart';
+import '../../data/settings_store.dart';
+import '../../data/wake_lock.dart';
+import '../../shared/responsive_scaffold.dart';
+import '../../shared/widgets.dart';
+
+/// Startparameter des Assistenten (aus URL-Query).
+class AssistantSetup {
+  const AssistantSetup({
+    this.recipeId,
+    this.coffeeId,
+    this.method,
+    this.doseG,
+    this.ratio,
+    this.tempC,
+    this.grinder,
+    this.grindSetting,
+  });
+
+  final String? recipeId;
+  final String? coffeeId;
+  final BrewMethod? method;
+  final double? doseG;
+  final double? ratio;
+  final double? tempC;
+  final String? grinder;
+  final String? grindSetting;
+
+  factory AssistantSetup.fromQuery(Map<String, String> q) => AssistantSetup(
+        recipeId: q['recipe'],
+        coffeeId: q['coffee'],
+        method: q['method'] == null ? null : BrewMethod.fromApi(q['method']),
+        doseG: double.tryParse(q['dose'] ?? ''),
+        ratio: double.tryParse(q['ratio'] ?? ''),
+        tempC: double.tryParse(q['temp'] ?? ''),
+        grinder: q['grinder'],
+        grindSetting: q['grind'],
+      );
+
+  static String toLocation({
+    String? recipeId,
+    String? coffeeId,
+    BrewMethod? method,
+    double? doseG,
+    double? ratio,
+    double? tempC,
+    String? grinder,
+    String? grindSetting,
+  }) =>
+      Uri(path: '/brew', queryParameters: {
+        'recipe': ?recipeId,
+        'coffee': ?coffeeId,
+        'method': ?method?.api,
+        'dose': ?doseG?.toString(),
+        'ratio': ?ratio?.toString(),
+        'temp': ?tempC?.toString(),
+        if (grinder != null && grinder.isNotEmpty) 'grinder': grinder,
+        if (grindSetting != null && grindSetting.isNotEmpty) 'grind': grindSetting,
+      }).toString();
+}
+
+class BrewAssistantScreen extends ConsumerStatefulWidget {
+  const BrewAssistantScreen({super.key, this.setup = const AssistantSetup()});
+  final AssistantSetup setup;
+
+  @override
+  ConsumerState<BrewAssistantScreen> createState() => _BrewAssistantScreenState();
+}
+
+class _BrewAssistantScreenState extends ConsumerState<BrewAssistantScreen> with SingleTickerProviderStateMixin {
+  late final Ticker _ticker = createTicker(_onTick);
+  Duration _accumulated = Duration.zero;
+  Duration _runStart = Duration.zero;
+  bool _running = false;
+  double _elapsed = 0;
+  int _lastPhase = -1;
+
+  String? _coffeeId;
+  String? _recipeId; // null = freier Modus
+  bool _initialized = false;
+  double _dose = 15;
+  double _ratio = 16;
+  double? _temp;
+  BrewMethod _freeMethod = BrewMethod.v60;
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    WakeLock.disable();
+    super.dispose();
+  }
+
+  void _initFrom(List<Recipe> recipes, List<Coffee> coffees) {
+    if (_initialized) return;
+    _initialized = true;
+    final s = widget.setup;
+    final settings = ref.read(settingsProvider);
+    Recipe? r = s.recipeId == null ? null : recipes.firstWhereOrNull((e) => e.id == s.recipeId);
+    final method = s.method ?? (s.recipeId == null && s.doseG == null ? settings.defaultMethod : null);
+    if (r == null && method != null && s.doseG == null) {
+      r = recipes.firstWhereOrNull((e) => e.method == method && e.isPreset) ?? recipes.firstWhereOrNull((e) => e.method == method);
+    }
+    r ??= s.doseG == null ? recipes.firstOrNull : null;
+    _recipeId = r?.id;
+    _freeMethod = method ?? r?.method ?? settings.defaultMethod;
+    _dose = s.doseG ?? r?.defaultDoseG ?? settings.defaultDoseG;
+    _ratio = s.ratio ?? r?.defaultRatio ?? settings.defaultRatio;
+    _temp = s.tempC ?? r?.waterTempC ?? settings.defaultTempC;
+    final active = coffees.where((c) => c.status == CoffeeStatus.active).toList();
+    _coffeeId = s.coffeeId ?? (active.length == 1 ? active.first.id : null);
+  }
+
+  // ------------------------------------------------------------------ Timer
+
+  void _onTick(Duration d) {
+    final e = (_accumulated + d - _runStart).inMilliseconds / 1000.0;
+    setState(() => _elapsed = e);
+    final phases = _scaled?.phases ?? const [];
+    final idx = BrewMath.phaseIndexAt(phases, e);
+    if (idx != _lastPhase) {
+      if (_lastPhase >= 0) HapticFeedback.mediumImpact();
+      _lastPhase = idx;
+    }
+  }
+
+  void _toggle() {
+    if (_running) {
+      _ticker.stop();
+      _accumulated = Duration(milliseconds: (_elapsed * 1000).round());
+      WakeLock.disable();
+    } else {
+      _runStart = Duration.zero;
+      _ticker.start();
+      WakeLock.enable();
+    }
+    setState(() => _running = !_running);
+  }
+
+  void _reset() {
+    _ticker.stop();
+    WakeLock.disable();
+    setState(() {
+      _running = false;
+      _accumulated = Duration.zero;
+      _elapsed = 0;
+      _lastPhase = -1;
+    });
+  }
+
+  Recipe? get _recipe => _recipeId == null ? null : ref.read(recipeMapProvider)[_recipeId];
+
+  Recipe? get _scaled {
+    final r = _recipe;
+    return r == null ? null : BrewMath.scaleRecipe(r, doseG: _dose, ratio: _ratio);
+  }
+
+  BrewMethod get _method => _recipe?.method ?? _freeMethod;
+
+  double get _water => BrewMath.water(_dose, _ratio);
+
+  void _finish() {
+    final scale = ref.read(scaleProvider);
+    if (_running) _toggle();
+    final settings = ref.read(settingsProvider);
+    final last = _coffeeId == null ? null : ref.read(repositoryProvider).lastBrewFor(_coffeeId!);
+    final draft = BrewDraft(
+      coffeeId: _coffeeId,
+      recipeId: _recipeId,
+      method: _method,
+      doseG: _dose,
+      waterG: scale.connected && scale.grams > 1 ? double.parse(scale.grams.toStringAsFixed(1)) : _water,
+      waterTempC: _temp,
+      grinder: widget.setup.grinder ?? (last?.grinder.isNotEmpty == true ? last!.grinder : settings.defaultGrinder),
+      grindSetting: widget.setup.grindSetting ?? last?.grindSetting,
+      brewTimeSec: _elapsed.round(),
+    );
+    context.go('/log/new', extra: draft);
+  }
+
+  // ------------------------------------------------------------------ Build
+
+  @override
+  Widget build(BuildContext context) {
+    final recipesAsync = ref.watch(recipesProvider);
+    final coffeesAsync = ref.watch(coffeesProvider);
+    final wide = isWide(context);
+
+    return Scaffold(
+      body: PageBody(
+        child: AsyncBody(
+          value: recipesAsync,
+          builder: (recipes) {
+            final coffees = coffeesAsync.value ?? const <Coffee>[];
+            _initFrom(recipes, coffees);
+            final scaled = _scaled;
+            final phases = scaled?.phases ?? const <RecipePhase>[];
+            final total = phases.isEmpty ? 0 : scaled!.totalDurationSec;
+
+            final setupCard = _SetupCard(
+              coffees: coffees,
+              recipes: recipes,
+              coffeeId: _coffeeId,
+              recipeId: _recipeId,
+              dose: _dose,
+              ratio: _ratio,
+              temp: _temp,
+              method: _method,
+              locked: _running || _elapsed > 0,
+              onCoffee: (id) => setState(() => _coffeeId = id),
+              onRecipe: (id) {
+                final r = id == null ? null : ref.read(recipeMapProvider)[id];
+                setState(() {
+                  _recipeId = id;
+                  if (r != null) {
+                    _dose = r.defaultDoseG;
+                    _ratio = r.defaultRatio;
+                    _temp = r.waterTempC;
+                  }
+                });
+              },
+              onDose: (v) => setState(() => _dose = v),
+              onRatio: (v) => setState(() => _ratio = v),
+              onMethod: (m) => setState(() => _freeMethod = m),
+            );
+
+            final timeline = _PhaseTimeline(phases: phases, elapsed: _elapsed, started: _elapsed > 0);
+
+            final timerCol = Column(mainAxisSize: MainAxisSize.min, children: [
+              _CircleTimer(
+                elapsed: _elapsed,
+                totalSec: total,
+                label: _phaseLabel(phases),
+                size: wide ? 300 : 240,
+              ),
+              const SizedBox(height: 16),
+              _WeightPanel(phases: phases, elapsed: _elapsed, totalWater: _water),
+              const SizedBox(height: 16),
+              _Controls(
+                running: _running,
+                canReset: _elapsed > 0,
+                onToggle: _toggle,
+                onReset: _reset,
+                onFinish: _elapsed > 0 ? _finish : null,
+              ),
+            ]);
+
+            if (!wide) {
+              return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
+                const PageHeader(title: 'Brüh-Assistent'),
+                setupCard,
+                const SizedBox(height: 16),
+                timerCol,
+                const SizedBox(height: 20),
+                if (phases.isNotEmpty) ...[const SectionTitle('Phasen'), timeline],
+              ]);
+            }
+
+            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const PageHeader(title: 'Brüh-Assistent', subtitle: 'Rezept wählen, Timer starten, Phasen folgen.'),
+              Expanded(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  SizedBox(
+                    width: MediaQuery.sizeOf(context).width >= 1200 ? 440 : 380,
+                    child: ListView(children: [
+                      setupCard,
+                      const SizedBox(height: 16),
+                      if (phases.isNotEmpty)
+                        Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          const SectionTitle('Phasen-Leitfaden'),
+                          timeline,
+                        ]))
+                      else
+                        const Panel(
+                          child: Text('Freier Modus: Der Timer zählt hoch, ohne Phasen-Vorgaben.',
+                              style: TextStyle(color: KColors.muted)),
+                        ),
+                    ]),
+                  ),
+                  const SizedBox(width: 20),
+                  Expanded(
+                    child: Panel(
+                      padding: const EdgeInsets.all(24),
+                      child: Center(child: SingleChildScrollView(child: timerCol)),
+                    ),
+                  ),
+                ]),
+              ),
+            ]);
+          },
+        ),
+      ),
+    );
+  }
+
+  String _phaseLabel(List<RecipePhase> phases) {
+    if (phases.isEmpty) return _running ? 'Läuft' : (_elapsed > 0 ? 'Pausiert' : 'Bereit');
+    final i = BrewMath.phaseIndexAt(phases, _elapsed);
+    if (_elapsed == 0 && !_running) return 'Bereit';
+    if (i >= phases.length) return 'Fertig';
+    return phases[i].title;
+  }
+}
+
+// ----------------------------------------------------------------- Setup
+
+class _SetupCard extends StatelessWidget {
+  const _SetupCard({
+    required this.coffees,
+    required this.recipes,
+    required this.coffeeId,
+    required this.recipeId,
+    required this.dose,
+    required this.ratio,
+    required this.temp,
+    required this.method,
+    required this.locked,
+    required this.onCoffee,
+    required this.onRecipe,
+    required this.onDose,
+    required this.onRatio,
+    required this.onMethod,
+  });
+
+  final List<Coffee> coffees;
+  final List<Recipe> recipes;
+  final String? coffeeId;
+  final String? recipeId;
+  final double dose;
+  final double ratio;
+  final double? temp;
+  final BrewMethod method;
+  final bool locked;
+  final ValueChanged<String?> onCoffee;
+  final ValueChanged<String?> onRecipe;
+  final ValueChanged<double> onDose;
+  final ValueChanged<double> onRatio;
+  final ValueChanged<BrewMethod> onMethod;
+
+  @override
+  Widget build(BuildContext context) {
+    final selectable = coffees.where((c) => c.status != CoffeeStatus.empty || c.id == coffeeId).toList();
+    final espresso = ratio < 4;
+    return Panel(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        DropdownButtonFormField<String?>(
+          initialValue: selectable.any((c) => c.id == coffeeId) ? coffeeId : null,
+          isExpanded: true,
+          decoration: const InputDecoration(labelText: 'Kaffee', prefixIcon: Icon(Icons.coffee_outlined)),
+          items: [
+            const DropdownMenuItem(value: null, child: Text('– Kaffee wählen –')),
+            for (final c in selectable)
+              DropdownMenuItem(
+                value: c.id,
+                child: Text(
+                  '${c.name}${c.status == CoffeeStatus.active ? ' · ${Fmt.num_(c.remainingG, decimals: 0)} g' : ' · Vorrat'}',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+          ],
+          onChanged: onCoffee,
+        ),
+        const SizedBox(height: 12),
+        DropdownButtonFormField<String?>(
+          initialValue: recipes.any((r) => r.id == recipeId) ? recipeId : null,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: 'Rezept',
+            prefixIcon: Padding(padding: const EdgeInsets.all(12), child: MethodIcon(method, size: 22)),
+          ),
+          items: [
+            const DropdownMenuItem(value: null, child: Text('Freier Modus (ohne Phasen)')),
+            for (final r in recipes) DropdownMenuItem(value: r.id, child: Text(r.name, overflow: TextOverflow.ellipsis)),
+          ],
+          onChanged: locked ? null : onRecipe,
+        ),
+        if (recipeId == null) ...[
+          const SizedBox(height: 12),
+          DropdownButtonFormField<BrewMethod>(
+            initialValue: method,
+            decoration: const InputDecoration(labelText: 'Methode'),
+            items: [for (final m in BrewMethod.values) DropdownMenuItem(value: m, child: Text(m.label))],
+            onChanged: locked ? null : (m) => onMethod(m!),
+          ),
+        ],
+        const SizedBox(height: 14),
+        Row(children: [
+          Expanded(
+            child: _Stepper(
+              label: 'Dosis',
+              value: '${Fmt.num_(dose)} g',
+              onMinus: locked || dose <= 5 ? null : () => onDose(dose - 0.5),
+              onPlus: locked || dose >= 80 ? null : () => onDose(dose + 0.5),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _Stepper(
+              label: 'Ratio',
+              value: BrewMath.ratioLabel(ratio),
+              onMinus: locked || ratio <= 1 ? null : () => onRatio(ratio - (espresso ? 0.1 : 0.5)),
+              onPlus: locked || ratio >= 25 ? null : () => onRatio(ratio + (espresso ? 0.1 : 0.5)),
+            ),
+          ),
+        ]),
+        const SizedBox(height: 10),
+        Wrap(spacing: 16, runSpacing: 6, children: [
+          _Fact(Icons.water_drop_outlined, 'Wasser', '${Fmt.num_(BrewMath.water(dose, ratio), decimals: 1)} g'),
+          _Fact(Icons.thermostat_outlined, 'Temperatur', Fmt.temp(temp)),
+          if (!espresso) _Fact(Icons.bubble_chart_outlined, 'Bloom', '${Fmt.num_(BrewMath.bloom(dose), decimals: 0)} g'),
+        ]),
+      ]),
+    );
+  }
+}
+
+class _Fact extends StatelessWidget {
+  const _Fact(this.icon, this.label, this.value);
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, size: 17),
+        const SizedBox(width: 4),
+        Text('$label: ', style: const TextStyle(color: KColors.muted, fontSize: 13)),
+        Text(value, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, fontFeatures: tabular)),
+      ]);
+}
+
+class _Stepper extends StatelessWidget {
+  const _Stepper({required this.label, required this.value, this.onMinus, this.onPlus});
+  final String label;
+  final String value;
+  final VoidCallback? onMinus;
+  final VoidCallback? onPlus;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        decoration: BoxDecoration(color: Colors.white, borderRadius: KRadius.controlBr, border: Border.all(color: KColors.border)),
+        child: Row(children: [
+          IconButton(tooltip: '$label verringern', onPressed: onMinus, icon: const Icon(Icons.remove)),
+          Expanded(
+            child: Column(children: [
+              Text(label, style: const TextStyle(fontSize: 11.5, color: KColors.muted)),
+              Text(value, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, fontFeatures: tabular)),
+            ]),
+          ),
+          IconButton(tooltip: '$label erhöhen', onPressed: onPlus, icon: const Icon(Icons.add)),
+        ]),
+      );
+}
+
+// --------------------------------------------------------------- Timeline
+
+class _PhaseTimeline extends StatelessWidget {
+  const _PhaseTimeline({required this.phases, required this.elapsed, required this.started});
+  final List<RecipePhase> phases;
+  final double elapsed;
+  final bool started;
+
+  @override
+  Widget build(BuildContext context) {
+    final current = started ? BrewMath.phaseIndexAt(phases, elapsed) : -1;
+    final targets = BrewMath.cumulativeTargets(phases);
+    final starts = BrewMath.phaseStarts(phases);
+
+    return Column(children: [
+      for (var i = 0; i < phases.length; i++)
+        IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            SizedBox(
+              width: 36,
+              child: Column(children: [
+                _StepDot(state: i < current ? 2 : (i == current ? 1 : 0), number: i + 1),
+                if (i < phases.length - 1)
+                  Expanded(child: Container(width: 2, color: i < current ? KColors.copper : KColors.border)),
+              ]),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: i == current ? KColors.copperTint : Colors.transparent,
+                  borderRadius: KRadius.controlBr,
+                  border: Border.all(color: i == current ? KColors.copper : Colors.transparent),
+                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Expanded(
+                      child: Text(phases[i].title,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
+                            color: i < current ? KColors.muted : KColors.text,
+                          )),
+                    ),
+                    Text(
+                      '${Fmt.duration(starts[i])}–${Fmt.duration(starts[i] + phases[i].durationSec)}',
+                      style: const TextStyle(fontSize: 12, color: KColors.muted, fontFeatures: tabular),
+                    ),
+                  ]),
+                  const SizedBox(height: 2),
+                  Text(
+                    phases[i].waterAddG > 0
+                        ? '+${Fmt.num_(phases[i].waterAddG)} g → Ziel ${Fmt.num_(targets[i])} g'
+                        : 'Kein Wasser · ${phases[i].durationSec} s',
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: KColors.copper, fontFeatures: tabular),
+                  ),
+                  if (phases[i].instruction.isNotEmpty)
+                    Text(phases[i].instruction, style: const TextStyle(fontSize: 13, color: KColors.muted)),
+                ]),
+              ),
+            ),
+          ]),
+        ),
+    ]);
+  }
+}
+
+class _StepDot extends StatelessWidget {
+  const _StepDot({required this.state, required this.number});
+
+  /// 0 = offen, 1 = aktiv, 2 = erledigt
+  final int state;
+  final int number;
+
+  @override
+  Widget build(BuildContext context) => AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        width: 30,
+        height: 30,
+        margin: const EdgeInsets.only(top: 6),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: state == 2 ? KColors.copper : (state == 1 ? KColors.text : KColors.surface),
+          border: Border.all(color: state == 0 ? KColors.border : Colors.transparent, width: 1.5),
+        ),
+        alignment: Alignment.center,
+        child: state == 2
+            ? const Icon(Icons.check, size: 18, color: Colors.white)
+            : Text('$number',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                  color: state == 1 ? Colors.white : KColors.muted,
+                )),
+      );
+}
+
+// ------------------------------------------------------------ Kreis-Timer
+
+class _CircleTimer extends StatelessWidget {
+  const _CircleTimer({required this.elapsed, required this.totalSec, required this.label, this.size = 280});
+  final double elapsed;
+  final int totalSec;
+  final String label;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = totalSec > 0 ? (elapsed / totalSec).clamp(0.0, 1.0) : (elapsed % 60) / 60;
+    return Semantics(
+      label: 'Timer ${Fmt.clock(elapsed)}${totalSec > 0 ? ' von ${Fmt.clock(totalSec.toDouble())}' : ''}',
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: CustomPaint(
+          painter: _RingPainter(progress: progress, overtime: totalSec > 0 && elapsed > totalSec),
+          child: Center(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(
+                Fmt.clock(elapsed),
+                style: TextStyle(fontSize: size * 0.2, fontWeight: FontWeight.w700, fontFeatures: tabular, height: 1),
+              ),
+              if (totalSec > 0)
+                Text(
+                  '/ ${Fmt.clock(totalSec.toDouble())}',
+                  style: TextStyle(fontSize: size * 0.07, color: KColors.muted, fontFeatures: tabular),
+                ),
+              const SizedBox(height: 8),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: size * 0.62),
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: size * 0.06, fontWeight: FontWeight.w600, color: KColors.copper),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  _RingPainter({required this.progress, required this.overtime});
+  final double progress;
+  final bool overtime;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = size.width * 0.055;
+    final rect = Offset(stroke / 2, stroke / 2) & Size(size.width - stroke, size.height - stroke);
+    canvas.drawArc(
+      rect,
+      0,
+      math.pi * 2,
+      false,
+      Paint()
+        ..color = KColors.border
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke,
+    );
+    if (progress > 0) {
+      canvas.drawArc(
+        rect,
+        -math.pi / 2,
+        math.pi * 2 * progress,
+        false,
+        Paint()
+          ..shader = SweepGradient(
+            startAngle: -math.pi / 2,
+            endAngle: math.pi * 1.5,
+            colors: overtime ? const [KColors.text, KColors.text] : const [KColors.copperLight, KColors.copper],
+            transform: const GradientRotation(-math.pi / 2),
+          ).createShader(rect)
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = stroke,
+      );
+      // Knopf am Ende des Bogens.
+      final angle = -math.pi / 2 + math.pi * 2 * progress;
+      final r = rect.width / 2;
+      final c = rect.center + Offset(math.cos(angle) * r, math.sin(angle) * r);
+      canvas.drawCircle(c, stroke * 0.75, Paint()..color = Colors.white);
+      canvas.drawCircle(c, stroke * 0.45, Paint()..color = overtime ? KColors.text : KColors.copper);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) => old.progress != progress || old.overtime != overtime;
+}
+
+// ------------------------------------------------------------- Waage
+
+class _WeightPanel extends ConsumerWidget {
+  const _WeightPanel({required this.phases, required this.elapsed, required this.totalWater});
+  final List<RecipePhase> phases;
+  final double elapsed;
+  final double totalWater;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scale = ref.watch(scaleProvider);
+    final ctrl = ref.read(scaleProvider.notifier);
+    final target = phases.isEmpty ? totalWater : BrewMath.targetWaterAt(phases, elapsed);
+    final idx = BrewMath.phaseIndexAt(phases, elapsed);
+    final phaseTarget = phases.isEmpty
+        ? totalWater
+        : BrewMath.cumulativeTargets(phases)[idx.clamp(0, phases.length - 1)];
+
+    Widget big(String value, String unit, {bool accent = true}) => Text.rich(
+          TextSpan(children: [
+            TextSpan(
+              text: value,
+              style: TextStyle(fontSize: 34, fontWeight: FontWeight.w700, color: accent ? KColors.copper : KColors.text),
+            ),
+            TextSpan(text: unit, style: const TextStyle(fontSize: 16, color: KColors.muted)),
+          ]),
+          style: const TextStyle(fontFeatures: tabular),
+        );
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 460),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: KColors.background, borderRadius: KRadius.surfaceBr, border: Border.all(color: KColors.border)),
+        child: Column(children: [
+          if (scale.connected) ...[
+            Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('Gewicht', style: TextStyle(fontSize: 12.5, color: KColors.muted)),
+                  big(Fmt.num_(scale.grams, decimals: 1), ' g / ${Fmt.num_(phaseTarget, decimals: 0)} g'),
+                ]),
+              ),
+              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                const Text('Flow-Rate', style: TextStyle(fontSize: 12.5, color: KColors.muted)),
+                big(Fmt.num_(scale.flow, decimals: 1), ' g/s', accent: false),
+              ]),
+            ]),
+            const SizedBox(height: 8),
+            Row(children: [
+              const SvgIcon('assets/icons/scale.svg', size: 18),
+              const SizedBox(width: 6),
+              Expanded(child: Text(scale.deviceName ?? 'Waage', style: const TextStyle(fontSize: 12.5, color: KColors.muted))),
+              TextButton(onPressed: ctrl.tare, child: const Text('Tara')),
+              TextButton(onPressed: ctrl.disconnect, child: const Text('Trennen')),
+            ]),
+          ] else ...[
+            Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('Soll-Wassermenge', style: TextStyle(fontSize: 12.5, color: KColors.muted)),
+                  big(Fmt.num_(target, decimals: 0), ' g / ${Fmt.num_(totalWater, decimals: 0)} g'),
+                ]),
+              ),
+              if (phases.isNotEmpty && idx >= 0 && idx < phases.length)
+                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  const Text('Phasenziel', style: TextStyle(fontSize: 12.5, color: KColors.muted)),
+                  big(Fmt.num_(phaseTarget, decimals: 0), ' g', accent: false),
+                ]),
+            ]),
+            const SizedBox(height: 8),
+            if (scale.supported)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: scale.connecting ? null : ctrl.connect,
+                  icon: const SvgIcon('assets/icons/scale.svg', size: 18, color: KColors.copper),
+                  label: Text(scale.connecting ? 'Verbinde…' : 'Bluetooth-Waage verbinden'),
+                ),
+              )
+            else
+              const Row(children: [
+                Icon(Icons.bluetooth_disabled, size: 16, color: KColors.muted),
+                SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Manueller Modus – dieser Browser unterstützt kein Web Bluetooth (z. B. Safari/iPadOS).',
+                    style: TextStyle(fontSize: 12, color: KColors.muted),
+                  ),
+                ),
+              ]),
+            if (scale.error != null)
+              Text(scale.error!, style: const TextStyle(fontSize: 12, color: KColors.negative)),
+          ],
+        ]),
+      ),
+    );
+  }
+}
+
+// ----------------------------------------------------------- Steuerung
+
+class _Controls extends StatelessWidget {
+  const _Controls({required this.running, required this.canReset, required this.onToggle, required this.onReset, this.onFinish});
+  final bool running;
+  final bool canReset;
+  final VoidCallback onToggle;
+  final VoidCallback onReset;
+  final VoidCallback? onFinish;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = FilledButton.styleFrom(
+      backgroundColor: KColors.text,
+      foregroundColor: Colors.white,
+      minimumSize: const Size(64, 56),
+      shape: RoundedRectangleBorder(borderRadius: KRadius.surfaceBr),
+    );
+    return Wrap(alignment: WrapAlignment.center, spacing: 12, runSpacing: 12, children: [
+      FilledButton.icon(
+        style: dark.copyWith(minimumSize: const WidgetStatePropertyAll(Size(150, 56))),
+        onPressed: onToggle,
+        icon: Icon(running ? Icons.pause : Icons.play_arrow, size: 28),
+        label: Text(running ? 'Pause' : (canReset ? 'Weiter' : 'Start'), style: const TextStyle(fontSize: 17)),
+      ),
+      FilledButton(
+        style: dark,
+        onPressed: canReset ? onReset : null,
+        child: const Tooltip(message: 'Zurücksetzen', child: Icon(Icons.replay, size: 26)),
+      ),
+      FilledButton.icon(
+        style: dark.copyWith(minimumSize: const WidgetStatePropertyAll(Size(180, 56))),
+        onPressed: onFinish,
+        icon: const Icon(Icons.flag_outlined),
+        label: const Text('Abschließen & Loggen', style: TextStyle(fontSize: 15)),
+      ),
+    ]);
+  }
+}

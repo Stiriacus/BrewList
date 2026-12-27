@@ -1,0 +1,100 @@
+import 'package:brewlist/core/brew_math.dart';
+import 'package:brewlist/data/models/recipe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('Ratio & Bloom', () {
+    test('Wasser = Dosis × Ratio, bei Filter auf ganze Gramm gerundet', () {
+      expect(BrewMath.water(15, 16), 240);
+      expect(BrewMath.water(15, 16.67), 250);
+      expect(BrewMath.water(18.5, 16.2), 300);
+    });
+
+    test('Espresso-Ratios werden auf 0,1 g gerundet', () {
+      expect(BrewMath.water(18, 2), 36);
+      expect(BrewMath.water(18.3, 2.1), 38.4);
+    });
+
+    test('Ratio = Wasser / Dosis, 0 bei fehlender Dosis', () {
+      expect(BrewMath.ratio(300, 18.5), closeTo(16.216, 0.001));
+      expect(BrewMath.ratio(300, 0), 0);
+    });
+
+    test('Bloom = 3 × Dosis, nie mehr als Gesamtwasser', () {
+      expect(BrewMath.bloom(15), 45);
+      expect(BrewMath.bloom(20), 60);
+      expect(BrewMath.bloom(18, totalWaterG: 36), 36);
+    });
+
+    test('Ratio-Label', () {
+      expect(BrewMath.ratioLabel(16), '1:16');
+      expect(BrewMath.ratioLabel(16.216), '1:16.2');
+      expect(BrewMath.ratioLabel(2), '1:2');
+      expect(BrewMath.ratioLabel(0), '–');
+    });
+  });
+
+  group('Phasen-Skalierung', () {
+    const phases = [
+      RecipePhase(step: 1, title: 'Blooming', waterAddG: 50, durationSec: 45),
+      RecipePhase(step: 2, title: '1. Aufguss', waterAddG: 125, durationSec: 45),
+      RecipePhase(step: 3, title: '2. Aufguss', waterAddG: 125, durationSec: 45),
+      RecipePhase(step: 4, title: 'Drawdown', waterAddG: 0, durationSec: 45),
+    ];
+
+    test('skaliert proportional und erhält Dauern', () {
+      final s = BrewMath.scalePhases(phases, 600);
+      expect(s.map((p) => p.waterAddG), [100, 250, 250, 0]);
+      expect(s.map((p) => p.durationSec), [45, 45, 45, 45]);
+    });
+
+    test('Summe entspricht exakt der Zielmenge (Rundungsrest in letzter Wasserphase)', () {
+      final s = BrewMath.scalePhases(phases, 250);
+      expect(s.fold<double>(0, (a, p) => a + p.waterAddG), 250);
+      expect(s.last.waterAddG, 0, reason: 'Drawdown bleibt ohne Wasser');
+    });
+
+    test('Rezept auf neue Dosis/Ratio', () {
+      const r = Recipe(name: 'Test', defaultDoseG: 18.75, defaultRatio: 16, phases: phases);
+      final scaled = BrewMath.scaleRecipe(r, doseG: 20, ratio: 15);
+      expect(scaled.totalWaterG, 300);
+      expect(scaled.defaultDoseG, 20);
+      expect(scaled.defaultRatio, 15);
+    });
+
+    test('leere bzw. wasserlose Phasen bleiben unverändert', () {
+      expect(BrewMath.scalePhases(const [], 300), isEmpty);
+      const dry = [RecipePhase(step: 1, title: 'Ziehen', durationSec: 60)];
+      expect(BrewMath.scalePhases(dry, 300).single.waterAddG, 0);
+    });
+  });
+
+  group('Timer-Fortschritt', () {
+    const phases = [
+      RecipePhase(step: 1, title: 'A', waterAddG: 50, durationSec: 30),
+      RecipePhase(step: 2, title: 'B', waterAddG: 100, durationSec: 30),
+      RecipePhase(step: 3, title: 'C', durationSec: 30),
+    ];
+
+    test('aktive Phase', () {
+      expect(BrewMath.phaseIndexAt(phases, 0), 0);
+      expect(BrewMath.phaseIndexAt(phases, 29.9), 0);
+      expect(BrewMath.phaseIndexAt(phases, 30), 1);
+      expect(BrewMath.phaseIndexAt(phases, 89), 2);
+      expect(BrewMath.phaseIndexAt(phases, 90), 3, reason: 'alle Phasen erledigt');
+    });
+
+    test('kumulierte Ziele und Startzeiten', () {
+      expect(BrewMath.cumulativeTargets(phases), [50, 150, 150]);
+      expect(BrewMath.phaseStarts(phases), [0, 30, 60]);
+    });
+
+    test('Soll-Wassermenge wird in der ersten Phasenhälfte interpoliert', () {
+      expect(BrewMath.targetWaterAt(phases, 0), 0);
+      expect(BrewMath.targetWaterAt(phases, 7.5), 25);
+      expect(BrewMath.targetWaterAt(phases, 15), 50);
+      expect(BrewMath.targetWaterAt(phases, 40), closeTo(116.7, 0.1));
+      expect(BrewMath.targetWaterAt(phases, 200), 150);
+    });
+  });
+}

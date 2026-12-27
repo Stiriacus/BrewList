@@ -1,0 +1,330 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/format.dart';
+import '../../core/inventory.dart';
+import '../../core/theme.dart';
+import '../../data/models/coffee.dart';
+import '../../data/models/enums.dart';
+import '../../data/repository.dart';
+import '../../shared/widgets.dart';
+import 'coffee_actions.dart';
+import 'coffee_providers.dart';
+
+/// Eigene Route für das Handy bzw. schmale Tablets.
+class CoffeeDetailScreen extends ConsumerWidget {
+  const CoffeeDetailScreen({super.key, required this.id});
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(coffeesProvider);
+    final coffee = ref.watch(coffeeMapProvider)[id];
+    return Scaffold(
+      appBar: AppBar(title: Text(coffee?.name ?? 'Kaffee')),
+      body: AsyncBody(
+        value: async,
+        builder: (_) => coffee == null
+            ? const EmptyState(title: 'Kaffee nicht gefunden')
+            : Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 720),
+                  child: CoffeeDetailPanel(coffee: coffee),
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+class CoffeeDetailPanel extends ConsumerWidget {
+  const CoffeeDetailPanel({super.key, required this.coffee, this.compact = false});
+  final Coffee coffee;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final stats = ref.watch(coffeeStatsProvider)[coffee.id] ?? const CoffeeStats();
+    final actions = CoffeeActions(context, ref);
+    final roaster = coffee.roasterId == null ? null : ref.watch(roasterMapProvider)[coffee.roasterId];
+    final t = Theme.of(context).textTheme;
+
+    return SingleChildScrollView(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        AspectRatio(
+          aspectRatio: compact ? 16 / 9 : 2,
+          child: Stack(fit: StackFit.expand, children: [
+            CoffeeImage(coffee: coffee, thumb: '800x0'),
+            Positioned(
+              top: 8,
+              right: 8,
+              child: Row(children: [
+                _RoundIcon(
+                  icon: coffee.isFavorite ? Icons.favorite : Icons.favorite_border,
+                  tooltip: 'Favorit',
+                  onTap: () => actions.toggleFavorite(coffee),
+                ),
+                const SizedBox(width: 6),
+                _MoreMenu(coffee: coffee),
+              ]),
+            ),
+            if (Freshness.needsWarning(coffee)) const Positioned(left: 10, top: 10, child: FreshnessBadge()),
+          ]),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(
+              coffee.roasterName.isEmpty ? coffee.name : '${coffee.name} — ${coffee.roasterName}',
+              style: t.headlineSmall,
+            ),
+            const SizedBox(height: 12),
+            LayoutBuilder(builder: (context, c) {
+              final facts = _Facts(coffee: coffee);
+              final sensory = _SensoryBars(stats: stats);
+              if (c.maxWidth < 330) {
+                return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [facts, const SizedBox(height: 12), sensory]);
+              }
+              return IntrinsicHeight(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(flex: 11, child: facts),
+                  const VerticalDivider(width: 20),
+                  Expanded(flex: 9, child: sensory),
+                ]),
+              );
+            }),
+            const SizedBox(height: 14),
+            if (coffee.status != CoffeeStatus.stock) ...[
+              Row(children: [
+                const Text('Restmenge', style: TextStyle(fontWeight: FontWeight.w600)),
+                const Spacer(),
+                Text(
+                  '${Fmt.num_(coffee.remainingG, decimals: 0)} g / ${Fmt.num_(coffee.bagSizeG, decimals: 0)} g',
+                  style: const TextStyle(fontFeatures: tabular, fontWeight: FontWeight.w600),
+                ),
+              ]),
+              const SizedBox(height: 6),
+              FillBar(value: coffee.fillLevel),
+              const SizedBox(height: 4),
+            ],
+            Text(
+              [
+                Freshness.label(coffee),
+                if (stats.brewCount > 0) '${stats.brewCount} Brühungen',
+                if (stats.avgRating > 0) 'Ø ${Fmt.num_(stats.avgRating)} ★',
+              ].join(' · '),
+              style: t.bodySmall,
+            ),
+            if (coffee.tastingNotes.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Wrap(spacing: 6, runSpacing: 6, children: [for (final n in coffee.tastingNotes) Tag(n, filled: true)]),
+            ],
+            const SizedBox(height: 16),
+            if (coffee.status == CoffeeStatus.stock)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: FilledButton.icon(
+                  onPressed: () => actions.open(coffee),
+                  icon: const Icon(Icons.lock_open),
+                  label: const Text('Packung öffnen'),
+                ),
+              ),
+            FilledButton.icon(
+              onPressed: () => actions.startAssistant(coffee),
+              icon: const Icon(Icons.play_arrow_outlined),
+              label: const Text('Brüh-Assistent starten'),
+            ),
+            const SizedBox(height: 8),
+            Row(children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => actions.logBrew(coffee),
+                  icon: const Icon(Icons.edit_note),
+                  label: const Text('Brühung loggen'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => actions.addToShopping(coffee),
+                  icon: const Icon(Icons.add_shopping_cart),
+                  label: const Text('Einkaufsliste', overflow: TextOverflow.ellipsis),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 14),
+            Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
+              for (final m in const [BrewMethod.v60, BrewMethod.aeropress, BrewMethod.chemex, BrewMethod.espresso])
+                Tooltip(
+                  message: '${m.label}-Brühung starten',
+                  child: InkWell(
+                    borderRadius: KRadius.controlBr,
+                    onTap: () => actions.startAssistant(coffee, method: m),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                      child: Column(children: [
+                        MethodIcon(m, size: 28),
+                        const SizedBox(height: 4),
+                        Text(m.label, style: const TextStyle(fontSize: 12)),
+                      ]),
+                    ),
+                  ),
+                ),
+            ]),
+            if (roaster != null) ...[
+              const SizedBox(height: 12),
+              const Divider(),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.storefront_outlined),
+                title: Text(roaster.name),
+                subtitle: Text(roaster.locationLabel),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.go('/roasters?selected=${roaster.id}'),
+              ),
+            ],
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+class _Facts extends StatelessWidget {
+  const _Facts({required this.coffee});
+  final Coffee coffee;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <(IconData, String, String)>[
+      (Icons.place_outlined, 'Herkunft', coffee.originCountry),
+      if (coffee.originRegion.isNotEmpty) (Icons.map_outlined, 'Region', coffee.originRegion),
+      (Icons.water_drop_outlined, 'Aufbereitung', coffee.process?.label ?? '–'),
+      (Icons.terrain_outlined, 'Anbauhöhe', coffee.altitude),
+      (Icons.local_fire_department_outlined, 'Röstgrad', coffee.roastLevel?.label ?? '–'),
+      if (coffee.priceEur != null) (Icons.euro, 'Preis', '${Fmt.eur(coffee.priceEur)} / ${Fmt.num_(coffee.bagSizeG, decimals: 0)} g'),
+      if (coffee.roastDate != null) (Icons.event_outlined, 'Röstdatum', Fmt.date(coffee.roastDate)),
+    ];
+    return Column(children: [
+      for (final (icon, label, value) in rows)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 3),
+          child: Row(children: [
+            Icon(icon, size: 17, color: KColors.text),
+            const SizedBox(width: 6),
+            Text('$label:', style: const TextStyle(fontSize: 13, color: KColors.muted)),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                value.isEmpty ? '–' : value,
+                textAlign: TextAlign.right,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ]),
+        ),
+    ]);
+  }
+}
+
+class _SensoryBars extends StatelessWidget {
+  const _SensoryBars({required this.stats});
+  final CoffeeStats stats;
+
+  static String _level(double v) => v >= 4 ? 'Hoch' : (v >= 2.5 ? 'Mittel' : (v > 0 ? 'Niedrig' : '–'));
+
+  @override
+  Widget build(BuildContext context) {
+    if (!stats.hasSensory) {
+      return const Padding(
+        padding: EdgeInsets.only(top: 4),
+        child: Text(
+          'Sensorik-Ø erscheint nach der ersten bewerteten Brühung.',
+          style: TextStyle(fontSize: 12.5, color: KColors.muted),
+        ),
+      );
+    }
+    final rows = [
+      ('Säure', stats.acidity),
+      ('Süße', stats.sweetness),
+      ('Körper', stats.body),
+      ('Bitterkeit', stats.bitterness),
+      ('Aroma', stats.aroma),
+    ];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      for (final (label, v) in rows)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 5),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              Text('$label:', style: const TextStyle(fontSize: 12.5, color: KColors.muted)),
+              const Spacer(),
+              Text(_level(v), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+            ]),
+            const SizedBox(height: 3),
+            FillBar(value: v / 5, height: 5),
+          ]),
+        ),
+    ]);
+  }
+}
+
+class _RoundIcon extends StatelessWidget {
+  const _RoundIcon({required this.icon, required this.tooltip, required this.onTap});
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: KColors.surface.withValues(alpha: 0.92),
+        shape: const CircleBorder(),
+        child: IconButton(tooltip: tooltip, onPressed: onTap, icon: Icon(icon)),
+      );
+}
+
+class _MoreMenu extends ConsumerWidget {
+  const _MoreMenu({required this.coffee});
+  final Coffee coffee;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final a = CoffeeActions(context, ref);
+    return Material(
+      color: KColors.surface.withValues(alpha: 0.92),
+      shape: const CircleBorder(),
+      child: PopupMenuButton<String>(
+        tooltip: 'Weitere Aktionen',
+        icon: const Icon(Icons.more_vert),
+        onSelected: (v) async {
+          switch (v) {
+            case 'edit':
+              await a.edit(coffee);
+            case 'empty':
+              await a.markEmpty(coffee);
+            case 'active':
+              await a.reactivate(coffee);
+            case 'log':
+              if (context.mounted) context.go('/log?coffee=${coffee.id}');
+            case 'delete':
+              final router = GoRouter.of(context);
+              final deleted = await a.delete(coffee);
+              if (deleted && router.state.pathParameters['id'] != null) router.go('/coffees');
+          }
+        },
+        itemBuilder: (_) => [
+          const PopupMenuItem(value: 'edit', child: ListTile(leading: Icon(Icons.edit_outlined), title: Text('Bearbeiten'))),
+          const PopupMenuItem(value: 'log', child: ListTile(leading: Icon(Icons.history), title: Text('Brühungen anzeigen'))),
+          if (coffee.status != CoffeeStatus.empty)
+            const PopupMenuItem(value: 'empty', child: ListTile(leading: Icon(Icons.archive_outlined), title: Text('Als aufgebraucht markieren')))
+          else
+            const PopupMenuItem(value: 'active', child: ListTile(leading: Icon(Icons.unarchive_outlined), title: Text('Wieder aktivieren'))),
+          const PopupMenuItem(value: 'delete', child: ListTile(leading: Icon(Icons.delete_outline), title: Text('Löschen'))),
+        ],
+      ),
+    );
+  }
+}
