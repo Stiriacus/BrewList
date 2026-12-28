@@ -101,7 +101,7 @@ class _Rail extends StatelessWidget {
               child: IntrinsicHeight(
                 child: Column(children: [
                   const SizedBox(height: 20),
-                  SvgPicture.asset('assets/images/logo_mark.svg', width: 44),
+                  SvgPicture.asset(themedAsset('assets/images/logo_mark.svg'), width: 48),
                   const SizedBox(height: 6),
                   const Text('BrewList', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                   const SizedBox(height: 18),
