@@ -1512,7 +1512,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguageTitle => 'Sprache / Language';
 
   @override
-  String get settingsLanguageSubtitle => 'Interface language';
+  String get settingsLanguageSubtitle => 'Interface language and appearance';
 
   @override
   String get settingsLanguageLabel => 'Language';
@@ -1614,6 +1614,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsCheckAgain => 'Check again';
+
+  @override
+  String get settingsAppearanceLabel => 'Appearance';
+
+  @override
+  String get settingsAppearanceSystem => 'System';
+
+  @override
+  String get settingsAppearanceLight => 'Light';
+
+  @override
+  String get settingsAppearanceDark => 'Dark';
+
+  @override
+  String settingsAppearanceSystemHint(String mode) {
+    return 'Follows your device setting (currently: $mode).';
+  }
 
   @override
   String sharedStarsHalf(String value) {

@@ -53,7 +53,7 @@ class _BrewLogScreenState extends ConsumerState<BrewLogScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           PageHeader(
             title: l.brewsLogTitle,
-            trailingIcon: const Icon(Icons.menu_book, color: KColors.copper, size: 22),
+            trailingIcon: Icon(Icons.menu_book, color: KColors.copper, size: 22),
             actions: [
               if (isWide(context))
                 FilledButton.icon(
@@ -194,7 +194,7 @@ class BrewListCard extends ConsumerWidget {
     final t = Theme.of(context).textTheme;
     return Container(
       decoration: BoxDecoration(
-        color: selected ? const Color(0xFFFFFBF7) : KColors.surface,
+        color: selected ? KColors.selectedSurface : KColors.surface,
         borderRadius: KRadius.surfaceBr,
         border: Border.all(color: selected ? KColors.copper : KColors.border, width: selected ? 2 : 1),
       ),

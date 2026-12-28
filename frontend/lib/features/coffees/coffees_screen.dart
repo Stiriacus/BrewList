@@ -120,7 +120,7 @@ class _CoffeesScreenState extends ConsumerState<CoffeesScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           PageHeader(
             title: _shelf ? l.coffeesMyStock : l.coffeesListTitle,
-            trailingIcon: const Icon(Icons.coffee, color: KColors.copper, size: 22),
+            trailingIcon: Icon(Icons.coffee, color: KColors.copper, size: 22),
             actions: [
               SegmentedButton<bool>(
                 showSelectedIcon: false,
@@ -315,7 +315,7 @@ class _ShelfBoard extends StatelessWidget {
     if (items.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(24),
-        child: Text(l.coffeesNoBags, textAlign: TextAlign.center, style: const TextStyle(color: KColors.muted)),
+        child: Text(l.coffeesNoBags, textAlign: TextAlign.center, style: TextStyle(color: KColors.muted)),
       );
     }
     return ListView.separated(

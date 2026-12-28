@@ -78,7 +78,7 @@ class _RoastersScreenState extends ConsumerState<RoastersScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           PageHeader(
             title: l.roastersTitle,
-            trailingIcon: const Icon(Icons.public, color: KColors.copper, size: 22),
+            trailingIcon: Icon(Icons.public, color: KColors.copper, size: 22),
             actions: [
               if (isWide(context)) FilledButton.icon(onPressed: _add, icon: const Icon(Icons.add), label: Text(l.roastersRoaster)),
             ],
@@ -174,7 +174,7 @@ class _RoasterList extends ConsumerWidget {
         const SizedBox(height: 10),
       Expanded(
         child: roasters.isEmpty
-            ? Center(child: Text(l.roastersEmpty, style: const TextStyle(color: KColors.muted)))
+            ? Center(child: Text(l.roastersEmpty, style: TextStyle(color: KColors.muted)))
             : ListView.separated(
                 padding: const EdgeInsets.only(bottom: 88),
                 itemCount: roasters.length,
@@ -187,7 +187,7 @@ class _RoasterList extends ConsumerWidget {
                       : null;
                   return Container(
                     decoration: BoxDecoration(
-                      color: sel ? const Color(0xFFFFFBF7) : KColors.surface,
+                      color: sel ? KColors.selectedSurface : KColors.surface,
                       borderRadius: KRadius.surfaceBr,
                       border: Border.all(color: sel ? KColors.copper : KColors.border, width: sel ? 2 : 1),
                     ),
@@ -307,7 +307,7 @@ class RoasterProfile extends ConsumerWidget {
             Text(l.roastersMyCoffees('${coffees.length}'), style: const TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
             if (coffees.isEmpty)
-              Text(l.roastersNoCoffees, style: const TextStyle(color: KColors.muted))
+              Text(l.roastersNoCoffees, style: TextStyle(color: KColors.muted))
             else
               for (final c in coffees)
                 ListTile(

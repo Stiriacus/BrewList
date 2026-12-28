@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/router.dart';
 import 'core/theme.dart';
 import 'data/settings_store.dart';
+import 'l10n/html_lang.dart';
 import 'l10n/l10n.dart';
 
 Future<void> main() async {
@@ -24,22 +25,51 @@ Future<void> main() async {
   ));
 }
 
-class BrewListApp extends ConsumerWidget {
+class BrewListApp extends ConsumerStatefulWidget {
   const BrewListApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final language = ref.watch(settingsProvider.select((s) => s.language));
-    final locale = resolveAppLocale(language, WidgetsBinding.instance.platformDispatcher.locale);
+  ConsumerState<BrewListApp> createState() => _BrewListAppState();
+}
+
+class _BrewListAppState extends ConsumerState<BrewListApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // Systemeinstellung hell/dunkel geändert → bei „System“ neu aufbauen.
+  @override
+  void didChangePlatformBrightness() => setState(() {});
+
+  @override
+  void didChangeLocales(List<Locale>? locales) => setState(() {});
+
+  @override
+  Widget build(BuildContext context) {
+    final (language, themeMode) = ref.watch(settingsProvider.select((s) => (s.language, s.themeMode)));
+    final dispatcher = WidgetsBinding.instance.platformDispatcher;
+    final locale = resolveAppLocale(language, dispatcher.locale);
+    final palette = resolvePalette(themeMode, dispatcher.platformBrightness);
     // Vor dem Aufbau setzen, damit auch Code ohne BuildContext (Enum-Labels,
-    // Formatierung, Export) die neue Sprache verwendet.
+    // Formatierung, Export, Farb-Tokens) Sprache und Palette verwendet.
     setAppLocale(locale);
+    final theme = AppTheme.build(palette);
+    setDocumentColors(palette.background, dark: palette.brightness == Brightness.dark);
     return MaterialApp.router(
       title: 'BrewList',
-      // Ändert sich die Sprache, alles neu aufbauen (auch zwischengespeicherte Labels).
-      key: ValueKey(locale.languageCode),
+      // Ändern sich Sprache oder Helligkeit, alles neu aufbauen – auch Stellen,
+      // die Texte oder Farben beim Aufbau übernommen haben.
+      key: ValueKey('${locale.languageCode}-${palette.brightness.name}'),
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
+      theme: theme,
       scrollBehavior: const AppScrollBehavior(),
       locale: locale,
       supportedLocales: supportedAppLocales,

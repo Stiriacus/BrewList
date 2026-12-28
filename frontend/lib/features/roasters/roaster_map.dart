@@ -16,6 +16,15 @@ const _sepia = ColorFilter.matrix(<double>[
   0, 0, 0, 1, 0,
 ]);
 
+/// Dunkle Karte: Helligkeit invertiert und warm getönt (Espresso-Palette).
+/// Land (#F2EFE9) → #261F1B, Straßen (weiß) → #18140F, Wasser (#AAD3DF) → #483A33.
+const _espresso = ColorFilter.matrix(<double>[
+  -0.875 * 0.30, -0.875 * 0.59, -0.875 * 0.11, 0, 247, //
+  -0.69 * 0.30, -0.69 * 0.59, -0.69 * 0.11, 0, 196,
+  -0.625 * 0.30, -0.625 * 0.59, -0.625 * 0.11, 0, 176,
+  0, 0, 0, 1, 0,
+]);
+
 class CopperPin extends StatelessWidget {
   const CopperPin({super.key, this.selected = false});
   final bool selected;
@@ -82,6 +91,7 @@ class _RoasterMapState extends ConsumerState<RoasterMap> {
         initialCameraFit: CameraFit.coordinates(coordinates: pts, padding: const EdgeInsets.all(48), maxZoom: 9),
         onTap: widget.onTapMap == null ? null : (_, p) => widget.onTapMap!(p),
         onMapReady: () => _ready = true,
+        backgroundColor: KColors.sand,
       );
     }
     return MapOptions(
@@ -89,6 +99,7 @@ class _RoasterMapState extends ConsumerState<RoasterMap> {
       initialZoom: pts.isEmpty ? 4.5 : 10,
       onTap: widget.onTapMap == null ? null : (_, p) => widget.onTapMap!(p),
       onMapReady: () => _ready = true,
+      backgroundColor: KColors.sand,
     );
   }
 
@@ -98,14 +109,14 @@ class _RoasterMapState extends ConsumerState<RoasterMap> {
     return ClipRRect(
       borderRadius: KRadius.surfaceBr,
       child: DecoratedBox(
-        decoration: const BoxDecoration(color: KColors.sand),
+        decoration: BoxDecoration(color: KColors.sand),
         child: Stack(children: [
           FlutterMap(
             mapController: _controller,
             options: _options(),
             children: [
               ColorFiltered(
-                colorFilter: _sepia,
+                colorFilter: KColors.isDark ? _espresso : _sepia,
                 child: TileLayer(urlTemplate: tileUrl, userAgentPackageName: 'de.brewlist.app', maxZoom: 19),
               ),
               MarkerLayer(markers: [
@@ -141,7 +152,7 @@ class _RoasterMapState extends ConsumerState<RoasterMap> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(color: KColors.surface.withValues(alpha: 0.85), borderRadius: KRadius.controlBr),
-              child: Text(context.l10n.roastersMapAttribution, style: const TextStyle(fontSize: 10.5, color: KColors.muted)),
+              child: Text(context.l10n.roastersMapAttribution, style: TextStyle(fontSize: 10.5, color: KColors.muted)),
             ),
           ),
           Positioned(
@@ -168,7 +179,7 @@ class _MapButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
         color: KColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: KRadius.controlBr, side: const BorderSide(color: KColors.border)),
+        shape: RoundedRectangleBorder(borderRadius: KRadius.controlBr, side: BorderSide(color: KColors.border)),
         child: IconButton(tooltip: tooltip, onPressed: onTap, icon: Icon(icon)),
       );
 }

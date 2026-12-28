@@ -304,7 +304,7 @@ class _BrewAssistantScreenState extends ConsumerState<BrewAssistantScreen> with 
                       else
                         Panel(
                           child: Text(l.timerFreeModeHint,
-                              style: const TextStyle(color: KColors.muted)),
+                              style: TextStyle(color: KColors.muted)),
                         ),
                     ]),
                   ),
@@ -461,7 +461,7 @@ class _Fact extends StatelessWidget {
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, size: 17),
         const SizedBox(width: 4),
-        Text('$label: ', style: const TextStyle(color: KColors.muted, fontSize: 13)),
+        Text('$label: ', style: TextStyle(color: KColors.muted, fontSize: 13)),
         Text(value, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, fontFeatures: tabular)),
       ]);
 }
@@ -475,12 +475,12 @@ class _Stepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        decoration: BoxDecoration(color: Colors.white, borderRadius: KRadius.controlBr, border: Border.all(color: KColors.border)),
+        decoration: BoxDecoration(color: KColors.field, borderRadius: KRadius.controlBr, border: Border.all(color: KColors.border)),
         child: Row(children: [
           IconButton(tooltip: context.l10n.timerDecrease(label), onPressed: onMinus, icon: const Icon(Icons.remove)),
           Expanded(
             child: Column(children: [
-              Text(label, style: const TextStyle(fontSize: 11.5, color: KColors.muted)),
+              Text(label, style: TextStyle(fontSize: 11.5, color: KColors.muted)),
               Text(value, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, fontFeatures: tabular)),
             ]),
           ),
@@ -537,7 +537,7 @@ class _PhaseTimeline extends StatelessWidget {
                     ),
                     Text(
                       '${Fmt.duration(starts[i])}–${Fmt.duration(starts[i] + phases[i].durationSec)}',
-                      style: const TextStyle(fontSize: 12, color: KColors.muted, fontFeatures: tabular),
+                      style: TextStyle(fontSize: 12, color: KColors.muted, fontFeatures: tabular),
                     ),
                   ]),
                   const SizedBox(height: 2),
@@ -545,10 +545,10 @@ class _PhaseTimeline extends StatelessWidget {
                     phases[i].waterAddG > 0
                         ? context.l10n.timerPhaseWater(Fmt.num_(phases[i].waterAddG), Fmt.num_(targets[i]))
                         : context.l10n.timerPhaseNoWater('${phases[i].durationSec}'),
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: KColors.copper, fontFeatures: tabular),
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: KColors.copper, fontFeatures: tabular),
                   ),
                   if (phases[i].instruction.isNotEmpty)
-                    Text(phases[i].instruction, style: const TextStyle(fontSize: 13, color: KColors.muted)),
+                    Text(phases[i].instruction, style: TextStyle(fontSize: 13, color: KColors.muted)),
                 ]),
               ),
             ),
@@ -578,12 +578,12 @@ class _StepDot extends StatelessWidget {
         ),
         alignment: Alignment.center,
         child: state == 2
-            ? const Icon(Icons.check, size: 18, color: Colors.white)
+            ? Icon(Icons.check, size: 18, color: KColors.onCopper)
             : Text('$number',
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
-                  color: state == 1 ? Colors.white : KColors.muted,
+                  color: state == 1 ? KColors.onText : KColors.muted,
                 )),
       );
 }
@@ -668,7 +668,7 @@ class _RingPainter extends CustomPainter {
           ..shader = SweepGradient(
             startAngle: -math.pi / 2,
             endAngle: math.pi * 1.5,
-            colors: overtime ? const [KColors.text, KColors.text] : const [KColors.copperLight, KColors.copper],
+            colors: overtime ? [KColors.text, KColors.text] : [KColors.copperLight, KColors.copper],
             transform: const GradientRotation(-math.pi / 2),
           ).createShader(rect)
           ..style = PaintingStyle.stroke
@@ -679,7 +679,7 @@ class _RingPainter extends CustomPainter {
       final angle = -math.pi / 2 + math.pi * 2 * progress;
       final r = rect.width / 2;
       final c = rect.center + Offset(math.cos(angle) * r, math.sin(angle) * r);
-      canvas.drawCircle(c, stroke * 0.75, Paint()..color = Colors.white);
+      canvas.drawCircle(c, stroke * 0.75, Paint()..color = KColors.field);
       canvas.drawCircle(c, stroke * 0.45, Paint()..color = overtime ? KColors.text : KColors.copper);
     }
   }
@@ -713,7 +713,7 @@ class _WeightPanel extends ConsumerWidget {
               text: value,
               style: TextStyle(fontSize: 34, fontWeight: FontWeight.w700, color: accent ? KColors.copper : KColors.text),
             ),
-            TextSpan(text: unit, style: const TextStyle(fontSize: 16, color: KColors.muted)),
+            TextSpan(text: unit, style: TextStyle(fontSize: 16, color: KColors.muted)),
           ]),
           style: const TextStyle(fontFeatures: tabular),
         );
@@ -728,12 +728,12 @@ class _WeightPanel extends ConsumerWidget {
             Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(l.timerWeight, style: const TextStyle(fontSize: 12.5, color: KColors.muted)),
+                  Text(l.timerWeight, style: TextStyle(fontSize: 12.5, color: KColors.muted)),
                   big(Fmt.num_(scale.grams, decimals: 1), ' g / ${Fmt.num_(phaseTarget, decimals: 0)} g'),
                 ]),
               ),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text(l.timerFlowRate, style: const TextStyle(fontSize: 12.5, color: KColors.muted)),
+                Text(l.timerFlowRate, style: TextStyle(fontSize: 12.5, color: KColors.muted)),
                 big(Fmt.num_(scale.flow, decimals: 1), ' g/s', accent: false),
               ]),
             ]),
@@ -741,7 +741,7 @@ class _WeightPanel extends ConsumerWidget {
             Row(children: [
               const SvgIcon('assets/icons/scale.svg', size: 18),
               const SizedBox(width: 6),
-              Expanded(child: Text(scale.deviceName ?? l.timerScale, style: const TextStyle(fontSize: 12.5, color: KColors.muted))),
+              Expanded(child: Text(scale.deviceName ?? l.timerScale, style: TextStyle(fontSize: 12.5, color: KColors.muted))),
               TextButton(onPressed: ctrl.tare, child: Text(l.timerTare)),
               TextButton(onPressed: ctrl.disconnect, child: Text(l.timerDisconnect)),
             ]),
@@ -749,13 +749,13 @@ class _WeightPanel extends ConsumerWidget {
             Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(l.timerTargetWater, style: const TextStyle(fontSize: 12.5, color: KColors.muted)),
+                  Text(l.timerTargetWater, style: TextStyle(fontSize: 12.5, color: KColors.muted)),
                   big(Fmt.num_(target, decimals: 0), ' g / ${Fmt.num_(totalWater, decimals: 0)} g'),
                 ]),
               ),
               if (phases.isNotEmpty && idx >= 0 && idx < phases.length)
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text(l.timerPhaseTarget, style: const TextStyle(fontSize: 12.5, color: KColors.muted)),
+                  Text(l.timerPhaseTarget, style: TextStyle(fontSize: 12.5, color: KColors.muted)),
                   big(Fmt.num_(phaseTarget, decimals: 0), ' g', accent: false),
                 ]),
             ]),
@@ -765,23 +765,23 @@ class _WeightPanel extends ConsumerWidget {
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
                   onPressed: scale.connecting ? null : ctrl.connect,
-                  icon: const SvgIcon('assets/icons/scale.svg', size: 18, color: KColors.copper),
+                  icon: SvgIcon('assets/icons/scale.svg', size: 18, color: KColors.copper),
                   label: Text(scale.connecting ? l.timerConnecting : l.timerConnectScale),
                 ),
               )
             else
               Row(children: [
-                const Icon(Icons.bluetooth_disabled, size: 16, color: KColors.muted),
+                Icon(Icons.bluetooth_disabled, size: 16, color: KColors.muted),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     l.timerManualMode,
-                    style: const TextStyle(fontSize: 12, color: KColors.muted),
+                    style: TextStyle(fontSize: 12, color: KColors.muted),
                   ),
                 ),
               ]),
             if (scale.error != null)
-              Text(scale.error!, style: const TextStyle(fontSize: 12, color: KColors.negative)),
+              Text(scale.error!, style: TextStyle(fontSize: 12, color: KColors.negative)),
           ],
         ]),
       ),
@@ -803,7 +803,7 @@ class _Controls extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = FilledButton.styleFrom(
       backgroundColor: KColors.text,
-      foregroundColor: Colors.white,
+      foregroundColor: KColors.onText,
       minimumSize: const Size(64, 56),
       shape: RoundedRectangleBorder(borderRadius: KRadius.surfaceBr),
     );

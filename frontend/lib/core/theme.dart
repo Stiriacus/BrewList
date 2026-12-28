@@ -2,35 +2,177 @@ import 'dart:ui' show FontFeature, PointerDeviceKind;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Zentrale Design-Tokens: Farben (Beige / Kupfer / Schwarz).
-abstract final class KColors {
-  static const background = Color(0xFFF5EFE6); // warmes Beige
-  static const surface = Color(0xFFFAF6F0); // helles Creme
-  static const surfaceAlt = Color(0xFFEFE7DC); // getönte Flächen, Tabellenkopf
-  static const sand = Color(0xFFEDE2D4); // Frische-Badge
-  static const copper = Color(0xFFB86B43); // Akzent primär
-  static const copperLight = Color(0xFFD49A7A); // Akzent sekundär
-  static const copperTint = Color(0xFFF4E6DC); // Auswahl-Hintergrund
-  static const text = Color(0xFF1A1A1A);
-  static const muted = Color(0xFF5C554F);
-  static const border = Color(0xFFE2D9CE);
-  static const negative = Color(0xFF9B2C2C);
-  static const positive = Color(0xFF3E7D4A);
-  static const warning = Color(0xFFB7791F); // Ocker: Bestand knapp
-  static const disabledBg = Color(0xFFE8E2DA);
-  static const disabledFg = Color(0xFF7A746E);
-  static const hairline = Color(0x1A2D1E14);
+/// Eine vollständige Farbpalette. Es gibt eine helle und eine dunkle Variante.
+class KPalette {
+  const KPalette({
+    required this.brightness,
+    required this.background,
+    required this.surface,
+    required this.surfaceAlt,
+    required this.sand,
+    required this.copper,
+    required this.copperLight,
+    required this.copperTint,
+    required this.text,
+    required this.muted,
+    required this.border,
+    required this.negative,
+    required this.positive,
+    required this.warning,
+    required this.disabledBg,
+    required this.disabledFg,
+    required this.hairline,
+    required this.onCopper,
+    required this.onText,
+    required this.field,
+    required this.selectedSurface,
+    required this.zebra,
+    required this.errorContainer,
+    required this.shadow,
+    required this.chart,
+  });
 
-  /// Abstufungen für Charts (Kupfer → Schwarz).
-  static const chart = [
-    Color(0xFFB86B43),
-    Color(0xFFD49A7A),
-    Color(0xFF7A4429),
-    Color(0xFF1A1A1A),
-    Color(0xFFE8C9B5),
-    Color(0xFF5C554F),
-    Color(0xFF9C8B7C),
-  ];
+  final Brightness brightness;
+  final Color background, surface, surfaceAlt, sand;
+  final Color copper, copperLight, copperTint;
+  final Color text, muted, border;
+  final Color negative, positive, warning;
+  final Color disabledBg, disabledFg, hairline;
+
+  /// Vordergrund auf Kupfer (Buttons, aktive Navigation).
+  final Color onCopper;
+
+  /// Vordergrund auf [text]-farbigen Flächen (z. B. aktiver Segment-Schalter).
+  final Color onText;
+
+  /// Füllung von Eingabefeldern und hellsten Flächen.
+  final Color field;
+
+  /// Hintergrund ausgewählter Karten.
+  final Color selectedSurface;
+
+  /// Jede zweite Zeile in Listen.
+  final Color zebra;
+  final Color errorContainer;
+
+  /// Grundfarbe für Schatten.
+  final Color shadow;
+  final List<Color> chart;
+
+  static const light = KPalette(
+    brightness: Brightness.light,
+    background: Color(0xFFF5EFE6), // warmes Beige
+    surface: Color(0xFFFAF6F0), // helles Creme
+    surfaceAlt: Color(0xFFEFE7DC), // getönte Flächen, Tabellenkopf
+    sand: Color(0xFFEDE2D4), // Frische-Badge
+    copper: Color(0xFFB86B43), // Akzent primär
+    copperLight: Color(0xFFD49A7A), // Akzent sekundär
+    copperTint: Color(0xFFF4E6DC), // Auswahl-Hintergrund
+    text: Color(0xFF1A1A1A),
+    muted: Color(0xFF5C554F),
+    border: Color(0xFFE2D9CE),
+    negative: Color(0xFF9B2C2C),
+    positive: Color(0xFF3E7D4A),
+    warning: Color(0xFFB7791F), // Ocker: Bestand knapp
+    disabledBg: Color(0xFFE8E2DA),
+    disabledFg: Color(0xFF7A746E),
+    hairline: Color(0x1A2D1E14),
+    onCopper: Color(0xFFFFFFFF),
+    onText: Color(0xFFFFFFFF),
+    field: Color(0xFFFFFFFF),
+    selectedSurface: Color(0xFFFFFBF7),
+    zebra: Color(0xFFF8F3EC),
+    errorContainer: Color(0xFFF8EDEB),
+    shadow: Color(0xFF2D1E14),
+    // Abstufungen für Charts (Kupfer → Schwarz).
+    chart: [
+      Color(0xFFB86B43),
+      Color(0xFFD49A7A),
+      Color(0xFF7A4429),
+      Color(0xFF1A1A1A),
+      Color(0xFFE8C9B5),
+      Color(0xFF5C554F),
+      Color(0xFF9C8B7C),
+    ],
+  );
+
+  /// Dunkel: warme Espresso-Töne statt neutralem Grau, Kupfer etwas heller
+  /// für ausreichenden Kontrast (Text ≥ 4.5:1 auf allen Flächen).
+  static const dark = KPalette(
+    brightness: Brightness.dark,
+    background: Color(0xFF17120F), // Espresso
+    surface: Color(0xFF211A16), // Karten
+    surfaceAlt: Color(0xFF2B231E),
+    sand: Color(0xFF3A2E26),
+    copper: Color(0xFFD9895C),
+    copperLight: Color(0xFFE6AD8A),
+    copperTint: Color(0xFF3B2A20),
+    text: Color(0xFFF3ECE4),
+    muted: Color(0xFFB8AA9D),
+    border: Color(0xFF3D332C),
+    negative: Color(0xFFEF8A7E),
+    positive: Color(0xFF8CCB97),
+    warning: Color(0xFFE9B04F),
+    disabledBg: Color(0xFF2F2823),
+    disabledFg: Color(0xFF8C8178),
+    hairline: Color(0x1FFFFFFF),
+    onCopper: Color(0xFF1A120D),
+    onText: Color(0xFF17120F),
+    field: Color(0xFF1B1512),
+    selectedSurface: Color(0xFF2A211B),
+    zebra: Color(0xFF1D1713),
+    errorContainer: Color(0xFF3A201C),
+    shadow: Color(0xFF000000),
+    chart: [
+      Color(0xFFD9895C),
+      Color(0xFFE6AD8A),
+      Color(0xFF9C5A36),
+      Color(0xFFF3ECE4),
+      Color(0xFF6E4A35),
+      Color(0xFFB8AA9D),
+      Color(0xFF7D6E62),
+    ],
+  );
+}
+
+/// Wählt die Palette aus der Einstellung (`system`, `light`, `dark`) und der
+/// Helligkeit des Betriebssystems.
+KPalette resolvePalette(String themeMode, Brightness system) => switch (themeMode) {
+      'light' => KPalette.light,
+      'dark' => KPalette.dark,
+      _ => system == Brightness.dark ? KPalette.dark : KPalette.light,
+    };
+
+/// Zentrale Design-Tokens. Die Werte kommen aus der aktiven Palette
+/// (hell oder dunkel), die beim Aufbau der App gesetzt wird.
+abstract final class KColors {
+  /// Aktive Palette. Wird vor dem Neuaufbau der App gesetzt.
+  static KPalette palette = KPalette.light;
+  static KPalette get _p => palette;
+  static bool get isDark => _p.brightness == Brightness.dark;
+
+  static Color get background => _p.background;
+  static Color get surface => _p.surface;
+  static Color get surfaceAlt => _p.surfaceAlt;
+  static Color get sand => _p.sand;
+  static Color get copper => _p.copper;
+  static Color get copperLight => _p.copperLight;
+  static Color get copperTint => _p.copperTint;
+  static Color get text => _p.text;
+  static Color get muted => _p.muted;
+  static Color get border => _p.border;
+  static Color get negative => _p.negative;
+  static Color get positive => _p.positive;
+  static Color get warning => _p.warning;
+  static Color get disabledBg => _p.disabledBg;
+  static Color get disabledFg => _p.disabledFg;
+  static Color get hairline => _p.hairline;
+  static Color get onCopper => _p.onCopper;
+  static Color get onText => _p.onText;
+  static Color get field => _p.field;
+  static Color get selectedSurface => _p.selectedSurface;
+  static Color get zebra => _p.zebra;
+  static List<Color> get chart => _p.chart;
 }
 
 /// Feste Radien-Stufen – nirgends eigene Werte verwenden:
@@ -47,24 +189,31 @@ abstract final class KRadius {
 }
 
 abstract final class KShadow {
-  static const card = [
-    BoxShadow(color: Color(0x0F2D1E14), blurRadius: 2, offset: Offset(0, 1)),
-    BoxShadow(color: Color(0x0A2D1E14), blurRadius: 10, offset: Offset(0, 4)),
-  ];
-  static const pressed = [
-    BoxShadow(color: Color(0x142D1E14), blurRadius: 1, offset: Offset(0, 1)),
-  ];
+  // Im Dunkeln sind Schatten kaum sichtbar → etwas kräftiger.
+  static double get _k => KColors.isDark ? 3 : 1;
+  static List<BoxShadow> get card => [
+        BoxShadow(color: KColors.palette.shadow.withValues(alpha: 0.06 * _k), blurRadius: 2, offset: const Offset(0, 1)),
+        BoxShadow(color: KColors.palette.shadow.withValues(alpha: 0.04 * _k), blurRadius: 10, offset: const Offset(0, 4)),
+      ];
+  static List<BoxShadow> get pressed => [
+        BoxShadow(color: KColors.palette.shadow.withValues(alpha: 0.08 * _k), blurRadius: 1, offset: const Offset(0, 1)),
+      ];
 }
 
 /// Ziffern fester Breite für Mengen, Zeiten und Preise.
 const tabular = [FontFeature.tabularFigures()];
 
 class AppTheme {
-  static ThemeData light() {
-    const scheme = ColorScheme(
-      brightness: Brightness.light,
+  static ThemeData light() => build(KPalette.light);
+  static ThemeData dark() => build(KPalette.dark);
+
+  /// Baut das Theme für eine Palette und setzt sie als aktive Palette.
+  static ThemeData build(KPalette palette) {
+    KColors.palette = palette;
+    final scheme = ColorScheme(
+      brightness: palette.brightness,
       primary: KColors.copper,
-      onPrimary: Colors.white,
+      onPrimary: KColors.onCopper,
       primaryContainer: KColors.copperTint,
       onPrimaryContainer: KColors.text,
       secondary: KColors.copperLight,
@@ -72,26 +221,26 @@ class AppTheme {
       secondaryContainer: KColors.sand,
       onSecondaryContainer: KColors.text,
       tertiary: KColors.text,
-      onTertiary: Colors.white,
+      onTertiary: KColors.onText,
       tertiaryContainer: KColors.surfaceAlt,
       onTertiaryContainer: KColors.text,
       error: KColors.negative,
-      onError: Colors.white,
-      errorContainer: Color(0xFFF8EDEB),
+      onError: KColors.onText,
+      errorContainer: palette.errorContainer,
       onErrorContainer: KColors.negative,
       surface: KColors.surface,
       onSurface: KColors.text,
       onSurfaceVariant: KColors.muted,
       surfaceDim: KColors.background,
       surfaceBright: KColors.surface,
-      surfaceContainerLowest: Colors.white,
+      surfaceContainerLowest: KColors.field,
       surfaceContainerLow: KColors.surface,
       surfaceContainer: KColors.background,
       surfaceContainerHigh: KColors.surfaceAlt,
       surfaceContainerHighest: KColors.sand,
       outline: KColors.border,
       outlineVariant: KColors.border,
-      shadow: Color(0xFF2D1E14),
+      shadow: palette.shadow,
       scrim: Colors.black,
       inverseSurface: KColors.text,
       onInverseSurface: KColors.surface,
@@ -126,7 +275,7 @@ class AppTheme {
         bodyMedium: text.bodyMedium?.copyWith(fontSize: 14.5),
         bodySmall: text.bodySmall?.copyWith(fontSize: 13, color: KColors.muted),
       ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: KColors.background,
         foregroundColor: KColors.text,
         elevation: 0,
@@ -140,14 +289,14 @@ class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: KRadius.surfaceBr,
-          side: const BorderSide(color: KColors.border),
+          side: BorderSide(color: KColors.border),
         ),
       ),
-      dividerTheme: const DividerThemeData(color: KColors.border, thickness: 1, space: 1),
+      dividerTheme: DividerThemeData(color: KColors.border, thickness: 1, space: 1),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: KColors.copper,
-          foregroundColor: Colors.white,
+          foregroundColor: KColors.onCopper,
           disabledBackgroundColor: KColors.disabledBg,
           disabledForegroundColor: KColors.disabledFg,
           minimumSize: const Size(48, 48),
@@ -159,7 +308,7 @@ class AppTheme {
           elevation: WidgetStateProperty.resolveWith(
             (s) => s.contains(WidgetState.disabled) ? 0 : (s.contains(WidgetState.pressed) ? 0.5 : 1),
           ),
-          shadowColor: const WidgetStatePropertyAll(Color(0x552D1E14)),
+          shadowColor: WidgetStatePropertyAll(palette.shadow.withValues(alpha: 0.33)),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -167,7 +316,7 @@ class AppTheme {
           foregroundColor: KColors.copper,
           minimumSize: const Size(48, 48),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          side: const BorderSide(color: KColors.copper),
+          side: BorderSide(color: KColors.copper),
           shape: controlShape,
           textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
@@ -187,7 +336,7 @@ class AppTheme {
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: KColors.copper,
-        foregroundColor: Colors.white,
+        foregroundColor: KColors.onCopper,
         elevation: 2,
         shape: RoundedRectangleBorder(borderRadius: KRadius.surfaceBr),
       ),
@@ -195,46 +344,46 @@ class AppTheme {
         backgroundColor: KColors.surface,
         selectedColor: KColors.copperTint,
         disabledColor: KColors.disabledBg,
-        side: const BorderSide(color: KColors.border),
+        side: BorderSide(color: KColors.border),
         shape: RoundedRectangleBorder(borderRadius: KRadius.pillBr),
-        labelStyle: const TextStyle(color: KColors.text, fontSize: 13.5, fontWeight: FontWeight.w500),
+        labelStyle: TextStyle(color: KColors.text, fontSize: 13.5, fontWeight: FontWeight.w500),
         checkmarkColor: KColors.copper,
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
         showCheckmark: false,
       ),
-      sliderTheme: const SliderThemeData(
+      sliderTheme: SliderThemeData(
         activeTrackColor: KColors.copper,
         inactiveTrackColor: KColors.border,
         thumbColor: KColors.copper,
-        overlayColor: Color(0x29B86B43),
+        overlayColor: KColors.copper.withValues(alpha: 0.16),
         valueIndicatorColor: KColors.text,
         trackHeight: 6,
         showValueIndicator: ShowValueIndicator.onDrag,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: KColors.field,
         isDense: false,
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        labelStyle: const TextStyle(color: KColors.muted),
-        floatingLabelStyle: const TextStyle(color: KColors.copper),
+        labelStyle: TextStyle(color: KColors.muted),
+        floatingLabelStyle: TextStyle(color: KColors.copper),
         border: OutlineInputBorder(
           borderRadius: KRadius.controlBr,
-          borderSide: const BorderSide(color: KColors.border),
+          borderSide: BorderSide(color: KColors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: KRadius.controlBr,
-          borderSide: const BorderSide(color: KColors.border),
+          borderSide: BorderSide(color: KColors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: KRadius.controlBr,
-          borderSide: const BorderSide(color: KColors.copper, width: 2),
+          borderSide: BorderSide(color: KColors.copper, width: 2),
         ),
       ),
-      navigationRailTheme: const NavigationRailThemeData(
+      navigationRailTheme: NavigationRailThemeData(
         backgroundColor: KColors.surface,
         indicatorColor: KColors.copper,
-        selectedIconTheme: IconThemeData(color: Colors.white),
+        selectedIconTheme: IconThemeData(color: KColors.onCopper),
         unselectedIconTheme: IconThemeData(color: KColors.text),
         selectedLabelTextStyle: TextStyle(color: KColors.copper, fontWeight: FontWeight.w600, fontSize: 12.5),
         unselectedLabelTextStyle: TextStyle(color: KColors.text, fontSize: 12.5),
@@ -247,7 +396,7 @@ class AppTheme {
         height: 68,
         elevation: 0,
         iconTheme: WidgetStateProperty.resolveWith(
-          (s) => IconThemeData(color: s.contains(WidgetState.selected) ? Colors.white : KColors.text),
+          (s) => IconThemeData(color: s.contains(WidgetState.selected) ? KColors.onCopper : KColors.text),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (s) => TextStyle(
@@ -262,19 +411,19 @@ class AppTheme {
         style: ButtonStyle(
           minimumSize: const WidgetStatePropertyAll(Size(48, 44)),
           shape: WidgetStatePropertyAll(controlShape),
-          side: const WidgetStatePropertyAll(BorderSide(color: KColors.border)),
+          side: WidgetStatePropertyAll(BorderSide(color: KColors.border)),
           backgroundColor: WidgetStateProperty.resolveWith(
             (s) => s.contains(WidgetState.selected) ? KColors.text : KColors.surface,
           ),
           foregroundColor: WidgetStateProperty.resolveWith(
-            (s) => s.contains(WidgetState.selected) ? Colors.white : KColors.text,
+            (s) => s.contains(WidgetState.selected) ? KColors.onText : KColors.text,
           ),
           iconColor: WidgetStateProperty.resolveWith(
             (s) => s.contains(WidgetState.selected) ? KColors.copperLight : KColors.text,
           ),
         ),
       ),
-      tabBarTheme: const TabBarThemeData(
+      tabBarTheme: TabBarThemeData(
         labelColor: KColors.copper,
         unselectedLabelColor: KColors.muted,
         indicatorColor: KColors.copper,
@@ -283,7 +432,7 @@ class AppTheme {
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? Colors.white : KColors.muted,
+          (s) => s.contains(WidgetState.selected) ? KColors.onCopper : KColors.muted,
         ),
         trackColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected) ? KColors.copper : KColors.border,
@@ -294,10 +443,10 @@ class AppTheme {
         fillColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected) ? KColors.copper : Colors.transparent,
         ),
-        side: const BorderSide(color: KColors.muted, width: 1.5),
+        side: BorderSide(color: KColors.muted, width: 1.5),
         shape: RoundedRectangleBorder(borderRadius: KRadius.controlBr),
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
+      progressIndicatorTheme: ProgressIndicatorThemeData(
         color: KColors.copper,
         linearTrackColor: KColors.border,
         circularTrackColor: KColors.border,
@@ -305,7 +454,7 @@ class AppTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: KColors.text,
-        contentTextStyle: const TextStyle(color: KColors.surface, fontSize: 14.5),
+        contentTextStyle: TextStyle(color: KColors.surface, fontSize: 14.5),
         actionTextColor: KColors.copperLight,
         shape: RoundedRectangleBorder(borderRadius: KRadius.surfaceBr),
       ),
@@ -316,7 +465,7 @@ class AppTheme {
       ),
       // Alle Radien kommen aus KRadius – keine Material-Standardwerte (28 px
       // bei Sheets/Date-Picker, eckige Dropdown-Menüs) mischen sich darunter.
-      bottomSheetTheme: const BottomSheetThemeData(
+      bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: KColors.surface,
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
@@ -337,7 +486,7 @@ class AppTheme {
       ),
       menuTheme: MenuThemeData(
         style: MenuStyle(
-          backgroundColor: const WidgetStatePropertyAll(KColors.surface),
+          backgroundColor: WidgetStatePropertyAll(KColors.surface),
           surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
           shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: KRadius.surfaceBr)),
         ),
@@ -347,13 +496,13 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: KRadius.surfaceBr),
       ),
-      listTileTheme: const ListTileThemeData(
+      listTileTheme: ListTileThemeData(
         iconColor: KColors.text,
         minTileHeight: 52,
       ),
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(color: KColors.text, borderRadius: KRadius.controlBr),
-        textStyle: const TextStyle(color: KColors.surface, fontSize: 12.5),
+        textStyle: TextStyle(color: KColors.surface, fontSize: 12.5),
       ),
     );
   }

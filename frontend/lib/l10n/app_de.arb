@@ -873,7 +873,7 @@
   "settingsTiles": "Karten-Kacheln",
   "settingsTilesHelper": "Standard: OpenStreetMap",
   "settingsLanguageTitle": "Sprache / Language",
-  "settingsLanguageSubtitle": "Sprache der Oberfläche",
+  "settingsLanguageSubtitle": "Sprache und Darstellung der Oberfläche",
   "settingsLanguageLabel": "Sprache",
   "settingsLanguageSystem": "System ({language})",
   "@settingsLanguageSystem": {
@@ -930,6 +930,18 @@
   "settingsUnavailable": "Nicht verfügbar",
   "settingsAppVersion": "App-Version",
   "settingsCheckAgain": "Erneut prüfen",
+  "settingsAppearanceLabel": "Darstellung",
+  "settingsAppearanceSystem": "System",
+  "settingsAppearanceLight": "Hell",
+  "settingsAppearanceDark": "Dunkel",
+  "settingsAppearanceSystemHint": "Folgt der Einstellung des Geräts (aktuell: {mode}).",
+  "@settingsAppearanceSystemHint": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
   "sharedStarsHalf": "{value} Sterne",
   "@sharedStarsHalf": {
     "placeholders": {

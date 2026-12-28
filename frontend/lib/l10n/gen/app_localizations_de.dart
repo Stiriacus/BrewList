@@ -1510,7 +1510,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsLanguageTitle => 'Sprache / Language';
 
   @override
-  String get settingsLanguageSubtitle => 'Sprache der Oberfläche';
+  String get settingsLanguageSubtitle =>
+      'Sprache und Darstellung der Oberfläche';
 
   @override
   String get settingsLanguageLabel => 'Sprache';
@@ -1612,6 +1613,23 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsCheckAgain => 'Erneut prüfen';
+
+  @override
+  String get settingsAppearanceLabel => 'Darstellung';
+
+  @override
+  String get settingsAppearanceSystem => 'System';
+
+  @override
+  String get settingsAppearanceLight => 'Hell';
+
+  @override
+  String get settingsAppearanceDark => 'Dunkel';
+
+  @override
+  String settingsAppearanceSystemHint(String mode) {
+    return 'Folgt der Einstellung des Geräts (aktuell: $mode).';
+  }
 
   @override
   String sharedStarsHalf(String value) {

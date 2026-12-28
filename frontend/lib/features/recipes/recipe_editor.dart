@@ -212,7 +212,7 @@ class _RecipeEditorState extends ConsumerState<RecipeEditor> {
                     CircleAvatar(
                       radius: 14,
                       backgroundColor: KColors.text,
-                      child: Text('${i + 1}', style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
+                      child: Text('${i + 1}', style: TextStyle(color: KColors.onText, fontSize: 13, fontWeight: FontWeight.w700)),
                     ),
                     const SizedBox(width: 10),
                     Expanded(

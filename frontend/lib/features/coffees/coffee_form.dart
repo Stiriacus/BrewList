@@ -204,7 +204,7 @@ class _CoffeeFormModalState extends ConsumerState<CoffeeFormModal> with SingleTi
           decoration: InputDecoration(
             labelText: l.coffeesRoaster,
             helperText: _roasterId != null ? l.coffeesRoasterLinked : l.coffeesRoasterHelper,
-            suffixIcon: _roasterId != null ? const Icon(Icons.link, color: KColors.copper) : null,
+            suffixIcon: _roasterId != null ? Icon(Icons.link, color: KColors.copper) : null,
           ),
         ),
       ),
@@ -301,7 +301,7 @@ class _ImagePickerRow extends StatelessWidget {
     } else if (hasExisting && existing != null) {
       preview = CoffeeImage(coffee: existing!);
     } else {
-      preview = const ColoredBox(color: KColors.surfaceAlt, child: Icon(Icons.photo_camera_outlined, color: KColors.muted));
+      preview = ColoredBox(color: KColors.surfaceAlt, child: Icon(Icons.photo_camera_outlined, color: KColors.muted));
     }
     final l = context.l10n;
     return Row(children: [
@@ -316,7 +316,7 @@ class _ImagePickerRow extends StatelessWidget {
           ),
           if (image != null || hasExisting)
             TextButton.icon(onPressed: onRemove, icon: const Icon(Icons.delete_outline), label: Text(l.coffeesRemove)),
-          Text(l.coffeesPhotoHint, style: const TextStyle(fontSize: 12, color: KColors.muted)),
+          Text(l.coffeesPhotoHint, style: TextStyle(fontSize: 12, color: KColors.muted)),
         ]),
       ),
     ]);
@@ -394,7 +394,7 @@ class _ImportTabState extends ConsumerState<_ImportTab> {
                   : _fallback
                       ? l.coffeesImportFallback
                       : l.coffeesImportExternal,
-              style: const TextStyle(fontSize: 12.5, color: KColors.muted),
+              style: TextStyle(fontSize: 12.5, color: KColors.muted),
             ),
           ),
         ]),
@@ -425,7 +425,7 @@ class _ImportTabState extends ConsumerState<_ImportTab> {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        trailing: const Icon(Icons.download_outlined, color: KColors.copper),
+                        trailing: Icon(Icons.download_outlined, color: KColors.copper),
                       );
                     },
                   ),

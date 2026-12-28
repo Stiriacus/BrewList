@@ -32,7 +32,7 @@ class ResponsiveScaffold extends StatelessWidget {
     return Scaffold(
       body: SafeArea(bottom: false, child: shell),
       bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(border: Border(top: BorderSide(color: KColors.border))),
+        decoration: BoxDecoration(border: Border(top: BorderSide(color: KColors.border))),
         child: NavigationBar(
           selectedIndex: idx >= 0 ? idx : phonePrimaryBranches.length,
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
@@ -109,7 +109,7 @@ class _Rail extends StatelessWidget {
                     _RailItem(dest: dests[i], selected: current == i, onTap: () => onSelect(i)),
                   const Spacer(),
                   const Divider(indent: 16, endIndent: 16),
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(vertical: 10),
                     child: Text('v$appVersion', style: TextStyle(fontSize: 11, color: KColors.muted)),
                   ),
@@ -146,7 +146,7 @@ class _RailItem extends StatelessWidget {
               height: 64,
               width: double.infinity,
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(selected ? dest.selectedIcon : dest.icon, color: selected ? Colors.white : KColors.text, size: 24),
+                Icon(selected ? dest.selectedIcon : dest.icon, color: selected ? KColors.onCopper : KColors.text, size: 24),
                 const SizedBox(height: 4),
                 Text(
                   dest.label,
@@ -155,7 +155,7 @@ class _RailItem extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12,
-                    color: selected ? Colors.white : KColors.text,
+                    color: selected ? KColors.onCopper : KColors.text,
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                   ),
                 ),

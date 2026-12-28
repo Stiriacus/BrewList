@@ -299,19 +299,19 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
                       padding: const EdgeInsets.only(top: 6, bottom: 12),
                       child: Text(
                         l.brewsRatioValue(BrewMath.ratioLabel(BrewMath.ratio(water, dose))),
-                        style: const TextStyle(color: KColors.copper, fontWeight: FontWeight.w600, fontFeatures: tabular),
+                        style: TextStyle(color: KColors.copper, fontWeight: FontWeight.w600, fontFeatures: tabular),
                       ),
                     ),
                     if (overdraw)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: Row(children: [
-                          const Icon(Icons.warning_amber_rounded, size: 18, color: KColors.warning),
+                          Icon(Icons.warning_amber_rounded, size: 18, color: KColors.warning),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
                               l.brewsOverdraw(Fmt.grams(available)),
-                              style: const TextStyle(fontSize: 13, color: KColors.muted),
+                              style: TextStyle(fontSize: 13, color: KColors.muted),
                             ),
                           ),
                         ]),

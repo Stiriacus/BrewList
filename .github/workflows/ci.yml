@@ -96,7 +96,9 @@ jobs:
           curl -fsS -X DELETE "$base/api/collections/coffees/records/$id" -o /dev/null
 
           echo "→ Realtime (SSE) über Nginx"
-          curl -sN --max-time 3 "$base/api/realtime" | grep -q "PB_CONNECT" || { echo "kein PB_CONNECT"; exit 1; }
+          # Der Stream bleibt offen: curl endet per Timeout (Exit 28), das ist hier erwartet.
+          sse=$(curl -sN --max-time 3 "$base/api/realtime" || true)
+          grep -q "event:PB_CONNECT" <<<"$sse" || { echo "kein PB_CONNECT (Puffern im Proxy?)"; exit 1; }
 
           echo "Alles in Ordnung."
 

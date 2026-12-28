@@ -1,5 +1,7 @@
 # BrewList
 
+[![CI](https://github.com/Stiriacus/BrewList/actions/workflows/ci.yml/badge.svg)](https://github.com/Stiriacus/BrewList/actions/workflows/ci.yml)
+
 Selbst gehostete Web-App für Kaffeeliebhaber: Bohnen-Inventar, geführter Brüh-Assistent, Brüh-Log mit Geschmacksprofil, Rezeptrechner, Röstereien-Karte und Konsum-Statistiken. Läuft komplett im eigenen Homelab, ohne Cloud-Konto.
 
 - **Frontend:** Flutter Web (Material 3, Inter), Riverpod, go_router, fl_chart, flutter_map
@@ -20,6 +22,8 @@ Selbst gehostete Web-App für Kaffeeliebhaber: Bohnen-Inventar, geführter Brüh
 | **Einstellungen** | Einkaufsliste (→ „in den Vorrat“), Standard-Equipment, externe Quellen, Export (JSON-Backup, CSV für Excel), System-Status, Demo-Daten. |
 
 **Sprachen:** Deutsch und Englisch. Standard ist die Browsersprache (Deutsch für deutschsprachige Browser, sonst Englisch), umschaltbar unter *Einstellungen → Sprache*. Zahlen, Datum, Währung und CSV-Export folgen der Sprache (Deutsch: Dezimalkomma und `;`, Englisch: Dezimalpunkt und `,`). Eigene Daten wie Sortennamen, Rezepte und Notizen werden nicht übersetzt.
+
+**Darstellung:** Hell, Dunkel oder *System* (Standard: folgt dem Gerät und wechselt mit, wenn das Gerät umschaltet). Umschaltbar unter *Einstellungen → Sprache / Language → Darstellung*. Der dunkle Modus nutzt warme Espresso-Töne mit etwas hellerem Kupfer. Karte, Platzhalterbilder, Diagramme, Ladebildschirm und Browserleiste passen sich an.
 
 Responsiv: ab 700 px Navigation-Rail links, darunter Bottom-Navigation (5 Ziele + „Mehr“). Installierbar als PWA.
 
@@ -95,7 +99,7 @@ Tests und statische Analyse:
 cd frontend && flutter test && flutter analyze
 ```
 
-Die Unit-Tests decken Sprachauswahl und Formate je Sprache, Ratio/Bloom-Berechnung, Phasen-Skalierung, Timer-Fortschritt, Bestandsabzug, Röstfrische-Warnung, Statistiken, CSV-Export, API-Mapping und Waagen-Protokolle ab.
+Die Unit-Tests decken Sprachauswahl und Formate je Sprache, Paletten-Auswahl und Kontraste (WCAG) beider Farbschemata, Ratio/Bloom-Berechnung, Phasen-Skalierung, Timer-Fortschritt, Bestandsabzug, Röstfrische-Warnung, Statistiken, CSV-Export, API-Mapping und Waagen-Protokolle ab.
 
 ### Übersetzungen
 
@@ -106,6 +110,18 @@ cd frontend && tool/l10n.sh
 ```
 
 Das Skript prüft doppelte Schlüssel, fehlende Übersetzungen und abweichende Platzhalter. In Widgets werden Texte über `context.l10n.<schlüssel>` gelesen, in Code ohne `BuildContext` über das globale `l10n`. Eine weitere Sprache braucht je Baustein eine Datei `<bereich>_<sprache>.arb`, einen Eintrag in `supportedAppLocales` (`lib/l10n/l10n.dart`) und die Auswahl in den Einstellungen.
+
+### Farben und dunkler Modus
+
+Alle Farben kommen aus `KColors` (`frontend/lib/core/theme.dart`). Diese Werte lesen die aktive `KPalette` (`KPalette.light` / `KPalette.dark`), die `AppTheme.build` beim Aufbau der App setzt. Bitte keine festen Farbwerte in Widgets eintragen, sondern ein Token nehmen oder ein neues in beiden Paletten ergänzen. Der Test `test/theme_test.dart` prüft die Kontraste beider Paletten. Illustrationen gibt es als `name.svg` und `name_dark.svg`, `themedAsset()` wählt die passende.
+
+### CI (GitHub Actions)
+
+`.github/workflows/ci.yml` läuft bei jedem Push und Pull Request:
+
+1. **Analyse & Tests:** `flutter analyze` und `flutter test`. Außerdem wird geprüft, ob die erzeugten Übersetzungen zum Stand der ARB-Bausteine passen.
+2. **Docker-Build & Smoke-Test:** `docker compose build` und `up --wait` bis beide Healthchecks grün sind. Danach HTTP-Prüfungen: Healthchecks, SPA-Deep-Link, lokal ausgeliefertes CanvasKit, PocketBase-Dashboard, Migrationen (Preset-Rezepte, Röstereien), Schreiben/Lesen/Löschen über die API und Realtime (SSE) durch Nginx. Bei Fehlern werden die Container-Logs ausgegeben.
+3. **Multi-Arch-Build:** beide Images für `linux/amd64` und `linux/arm64` (z. B. Raspberry Pi). Der Flutter-Build läuft dabei nativ auf dem Runner (`--platform=$BUILDPLATFORM`), weil das Ergebnis architekturunabhängig ist.
 
 Produktions-Build wie im Dockerfile:
 

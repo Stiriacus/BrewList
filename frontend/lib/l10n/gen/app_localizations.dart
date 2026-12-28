@@ -2732,7 +2732,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLanguageSubtitle.
   ///
   /// In de, this message translates to:
-  /// **'Sprache der Oberfläche'**
+  /// **'Sprache und Darstellung der Oberfläche'**
   String get settingsLanguageSubtitle;
 
   /// No description provided for @settingsLanguageLabel.
@@ -2908,6 +2908,36 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Erneut prüfen'**
   String get settingsCheckAgain;
+
+  /// No description provided for @settingsAppearanceLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Darstellung'**
+  String get settingsAppearanceLabel;
+
+  /// No description provided for @settingsAppearanceSystem.
+  ///
+  /// In de, this message translates to:
+  /// **'System'**
+  String get settingsAppearanceSystem;
+
+  /// No description provided for @settingsAppearanceLight.
+  ///
+  /// In de, this message translates to:
+  /// **'Hell'**
+  String get settingsAppearanceLight;
+
+  /// No description provided for @settingsAppearanceDark.
+  ///
+  /// In de, this message translates to:
+  /// **'Dunkel'**
+  String get settingsAppearanceDark;
+
+  /// No description provided for @settingsAppearanceSystemHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Folgt der Einstellung des Geräts (aktuell: {mode}).'**
+  String settingsAppearanceSystemHint(String mode);
 
   /// No description provided for @sharedStarsHalf.
   ///

@@ -45,7 +45,7 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           PageHeader(
             title: l.recipesTitle,
-            trailingIcon: const Icon(Icons.calculate, color: KColors.copper, size: 22),
+            trailingIcon: Icon(Icons.calculate, color: KColors.copper, size: 22),
             actions: [
               FilledButton.icon(
                 onPressed: () => showAdaptiveModal<void>(context, builder: (_) => const RecipeEditor()),
@@ -213,7 +213,7 @@ class _LabeledSlider extends StatelessWidget {
           Row(children: [
             Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
             const Spacer(),
-            Text(value, style: const TextStyle(fontWeight: FontWeight.w700, color: KColors.copper, fontSize: 16, fontFeatures: tabular)),
+            Text(value, style: TextStyle(fontWeight: FontWeight.w700, color: KColors.copper, fontSize: 16, fontFeatures: tabular)),
           ]),
           slider,
         ]),
@@ -232,19 +232,19 @@ class _ResultCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
         decoration: BoxDecoration(color: KColors.sand, borderRadius: KRadius.surfaceBr),
         child: Column(children: [
-          Text(label, style: const TextStyle(fontSize: 13, color: KColors.muted)),
+          Text(label, style: TextStyle(fontSize: 13, color: KColors.muted)),
           const SizedBox(height: 4),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text.rich(
               TextSpan(children: [
                 TextSpan(text: value, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800)),
-                TextSpan(text: unit.isEmpty ? '' : ' $unit', style: const TextStyle(fontSize: 16, color: KColors.muted)),
+                TextSpan(text: unit.isEmpty ? '' : ' $unit', style: TextStyle(fontSize: 16, color: KColors.muted)),
               ]),
               style: const TextStyle(fontFeatures: tabular),
             ),
           ),
-          Text(hint ?? ' ', style: const TextStyle(fontSize: 11.5, color: KColors.muted)),
+          Text(hint ?? ' ', style: TextStyle(fontSize: 11.5, color: KColors.muted)),
         ]),
       );
 }

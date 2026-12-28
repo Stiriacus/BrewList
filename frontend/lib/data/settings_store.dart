@@ -20,6 +20,7 @@ class AppSettings {
     this.externalApiUrl = '',
     this.tileUrl = defaultTileUrl,
     this.language = 'system',
+    this.themeMode = 'system',
   });
 
   static const defaultTileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -39,6 +40,9 @@ class AppSettings {
   /// `system` (Browsersprache), `de` oder `en`.
   final String language;
 
+  /// Darstellung: `system`, `light` oder `dark`.
+  final String themeMode;
+
   AppSettings copyWith({
     String? serverUrl,
     String? defaultGrinder,
@@ -49,6 +53,7 @@ class AppSettings {
     String? externalApiUrl,
     String? tileUrl,
     String? language,
+    String? themeMode,
   }) =>
       AppSettings(
         serverUrl: serverUrl ?? this.serverUrl,
@@ -60,6 +65,7 @@ class AppSettings {
         externalApiUrl: externalApiUrl ?? this.externalApiUrl,
         tileUrl: tileUrl ?? this.tileUrl,
         language: language ?? this.language,
+        themeMode: themeMode ?? this.themeMode,
       );
 }
 
@@ -81,6 +87,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
       externalApiUrl: p.getString('${_p}externalApi') ?? '',
       tileUrl: p.getString('${_p}tileUrl') ?? AppSettings.defaultTileUrl,
       language: p.getString('${_p}language') ?? 'system',
+      themeMode: p.getString('${_p}themeMode') ?? 'system',
     );
   }
 
@@ -95,6 +102,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
     await _prefs.setString('${_p}externalApi', s.externalApiUrl.trim());
     await _prefs.setString('${_p}tileUrl', s.tileUrl.trim().isEmpty ? AppSettings.defaultTileUrl : s.tileUrl.trim());
     await _prefs.setString('${_p}language', s.language);
+    await _prefs.setString('${_p}themeMode', s.themeMode);
   }
 }
 

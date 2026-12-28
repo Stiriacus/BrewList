@@ -33,7 +33,7 @@
   "settingsTiles": "Map tiles",
   "settingsTilesHelper": "Default: OpenStreetMap",
   "settingsLanguageTitle": "Sprache / Language",
-  "settingsLanguageSubtitle": "Interface language",
+  "settingsLanguageSubtitle": "Interface language and appearance",
   "settingsLanguageLabel": "Language",
   "settingsLanguageSystem": "System ({language})",
   "settingsExportTitle": "Data export",
@@ -62,5 +62,10 @@
   "settingsAvailable": "Available",
   "settingsUnavailable": "Not available",
   "settingsAppVersion": "App version",
-  "settingsCheckAgain": "Check again"
+  "settingsCheckAgain": "Check again",
+  "settingsAppearanceLabel": "Appearance",
+  "settingsAppearanceSystem": "System",
+  "settingsAppearanceLight": "Light",
+  "settingsAppearanceDark": "Dark",
+  "settingsAppearanceSystemHint": "Follows your device setting (currently: {mode})."
 }

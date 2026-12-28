@@ -116,7 +116,7 @@ class _RoasterFormState extends ConsumerState<RoasterForm> {
           TextFormField(controller: _website, keyboardType: TextInputType.url, decoration: InputDecoration(labelText: l.roastersWebsite)),
           const SizedBox(height: 20),
           FormSection(l.roastersSectionLocation),
-          Text(l.roastersMapHint, style: const TextStyle(color: KColors.muted, fontSize: 13)),
+          Text(l.roastersMapHint, style: TextStyle(color: KColors.muted, fontSize: 13)),
           const SizedBox(height: 8),
           SizedBox(
             height: 260,

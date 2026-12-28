@@ -28,7 +28,7 @@ class CoffeeCard extends ConsumerWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 150),
       decoration: BoxDecoration(
-        color: selected ? const Color(0xFFFFFBF7) : KColors.surface,
+        color: selected ? KColors.selectedSurface : KColors.surface,
         borderRadius: KRadius.surfaceBr,
         border: Border.all(color: selected ? KColors.copper : KColors.border, width: selected ? 2 : 1),
         boxShadow: selected ? KShadow.pressed : KShadow.card,
@@ -171,7 +171,7 @@ class ShelfCard extends ConsumerWidget {
                   Text(Freshness.label(coffee), style: t.bodySmall),
                 ]),
               CoffeeStatus.stock => Row(children: [
-                  const Icon(Icons.inventory_2_outlined, size: 18, color: KColors.muted),
+                  Icon(Icons.inventory_2_outlined, size: 18, color: KColors.muted),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(

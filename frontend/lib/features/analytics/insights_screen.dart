@@ -43,7 +43,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           PageHeader(
             title: context.l10n.insightsTitle,
-            trailingIcon: const Icon(Icons.insights, color: KColors.copper, size: 22),
+            trailingIcon: Icon(Icons.insights, color: KColors.copper, size: 22),
             actions: [
               if (wide) _periodSelector(),
             ],
@@ -158,7 +158,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     final l = context.l10n;
     final withRatings = all.where((b) => b.rating > 0).map((b) => b.coffeeId).toSet().where(coffees.containsKey).toList();
     if (withRatings.isEmpty) {
-      return Text(l.insightsSweetSpotEmpty, style: const TextStyle(color: KColors.muted));
+      return Text(l.insightsSweetSpotEmpty, style: TextStyle(color: KColors.muted));
     }
     final id = withRatings.contains(_sweetCoffeeId) ? _sweetCoffeeId! : withRatings.first;
     final s = Analytics.sweetSpot(all, id);
@@ -174,7 +174,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
       const SizedBox(height: 12),
       if (s != null) ...[
         Text(l.insightsSweetSpotBasedOn(s.basedOn, Fmt.num_(s.rating)),
-            style: const TextStyle(fontSize: 12.5, color: KColors.muted)),
+            style: TextStyle(fontSize: 12.5, color: KColors.muted)),
         const SizedBox(height: 10),
         // Bewusst kein GridView: der Karten-Row nutzt IntrinsicHeight, und
         // ein GridView meldet keine intrinsische Höhe (→ Überlauf).
@@ -198,7 +198,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
           ),
         ],
         if (s.grinder != null)
-          Padding(padding: const EdgeInsets.only(top: 6), child: Text(l.insightsSweetSpotGrinder(s.grinder!), style: const TextStyle(fontSize: 12.5, color: KColors.muted))),
+          Padding(padding: const EdgeInsets.only(top: 6), child: Text(l.insightsSweetSpotGrinder(s.grinder!), style: TextStyle(fontSize: 12.5, color: KColors.muted))),
       ],
     ]);
   }
@@ -221,7 +221,7 @@ class _Kpi extends StatelessWidget {
               child: Icon(icon, size: 18, color: KColors.copper),
             ),
             const SizedBox(width: 8),
-            Expanded(child: Text(label, style: const TextStyle(color: KColors.muted, fontSize: 13), overflow: TextOverflow.ellipsis)),
+            Expanded(child: Text(label, style: TextStyle(color: KColors.muted, fontSize: 13), overflow: TextOverflow.ellipsis)),
           ]),
           const SizedBox(height: 10),
           FittedBox(
@@ -233,7 +233,7 @@ class _Kpi extends StatelessWidget {
           // Immer Platz für zwei Zeilen, damit alle KPI-Kacheln gleich hoch sind.
           SizedBox(
             height: 34,
-            child: Text(sub, style: const TextStyle(fontSize: 12.5, color: KColors.muted, height: 1.3), maxLines: 2, overflow: TextOverflow.ellipsis),
+            child: Text(sub, style: TextStyle(fontSize: 12.5, color: KColors.muted, height: 1.3), maxLines: 2, overflow: TextOverflow.ellipsis),
           ),
         ]),
       );
@@ -303,7 +303,7 @@ class _LineChart extends StatelessWidget {
         gridData: FlGridData(
           drawVerticalLine: false,
           horizontalInterval: interval,
-          getDrawingHorizontalLine: (_) => const FlLine(color: KColors.border, strokeWidth: 1),
+          getDrawingHorizontalLine: (_) => FlLine(color: KColors.border, strokeWidth: 1),
         ),
         borderData: FlBorderData(show: false),
         titlesData: FlTitlesData(
@@ -315,7 +315,7 @@ class _LineChart extends StatelessWidget {
               reservedSize: 40,
               interval: interval,
               getTitlesWidget: (v, m) => Text(Fmt.num_(v, decimals: metric == _Metric.rating ? 1 : 0),
-                  style: const TextStyle(fontSize: 11, color: KColors.muted, fontFeatures: tabular)),
+                  style: TextStyle(fontSize: 11, color: KColors.muted, fontFeatures: tabular)),
             ),
           ),
           bottomTitles: AxisTitles(
@@ -328,7 +328,7 @@ class _LineChart extends StatelessWidget {
                 if (i < 0 || i >= points.length || (points.length - 1 - i) % step != 0) return const SizedBox.shrink();
                 return Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: Text(points[i].label, style: const TextStyle(fontSize: 11, color: KColors.muted)),
+                  child: Text(points[i].label, style: TextStyle(fontSize: 11, color: KColors.muted)),
                 );
               },
             ),
@@ -341,7 +341,7 @@ class _LineChart extends StatelessWidget {
               for (final s in spots)
                 LineTooltipItem(
                   '${points[s.x.round()].label}\n${_tooltipValue(context, s.y)}',
-                  const TextStyle(color: Colors.white, fontSize: 12),
+                  TextStyle(color: KColors.onText, fontSize: 12),
                 ),
             ],
           ),
@@ -385,7 +385,7 @@ class _Donut extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (shares.isEmpty) return Text(context.l10n.insightsNoData, style: const TextStyle(color: KColors.muted));
+    if (shares.isEmpty) return Text(context.l10n.insightsNoData, style: TextStyle(color: KColors.muted));
     // Kleine Anteile zu „Sonstige“ zusammenfassen.
     final top = shares.take(5).toList();
     final rest = shares.skip(5).toList();
@@ -436,7 +436,7 @@ class _TagCloud extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (weights.isEmpty) {
-      return Text(context.l10n.insightsAromasEmpty, style: const TextStyle(color: KColors.muted));
+      return Text(context.l10n.insightsAromasEmpty, style: TextStyle(color: KColors.muted));
     }
     final entries = weights.entries.take(30).toList();
     final max = entries.first.value;
@@ -471,7 +471,7 @@ class _Ranking extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (items.isEmpty) return Text(context.l10n.insightsRankingEmpty, style: const TextStyle(color: KColors.muted));
+    if (items.isEmpty) return Text(context.l10n.insightsRankingEmpty, style: TextStyle(color: KColors.muted));
     return Column(children: [
       for (final (i, r) in items.indexed)
         InkWell(
@@ -484,13 +484,13 @@ class _Ranking extends StatelessWidget {
                 height: 28,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: i == 0 ? KColors.copper : KColors.surfaceAlt, shape: BoxShape.circle),
-                child: Text('${i + 1}', style: TextStyle(fontWeight: FontWeight.w700, color: i == 0 ? Colors.white : KColors.text)),
+                child: Text('${i + 1}', style: TextStyle(fontWeight: FontWeight.w700, color: i == 0 ? KColors.onCopper : KColors.text)),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(r.coffee.name, style: const TextStyle(fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis),
-                  Text(context.l10n.insightsRatedBrews(r.brews), style: const TextStyle(fontSize: 12, color: KColors.muted)),
+                  Text(context.l10n.insightsRatedBrews(r.brews), style: TextStyle(fontSize: 12, color: KColors.muted)),
                 ]),
               ),
               RatingStars(r.avgRating, showValue: true),

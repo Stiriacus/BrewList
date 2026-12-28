@@ -134,7 +134,7 @@ class BrewDetailPanel extends ConsumerWidget {
         else
           Panel(
             color: KColors.background,
-            child: Text(l.brewsNoSensory, style: const TextStyle(color: KColors.muted)),
+            child: Text(l.brewsNoSensory, style: TextStyle(color: KColors.muted)),
           ),
         const SizedBox(height: 16),
         SectionTitle(l.brewsParameters),
@@ -153,7 +153,7 @@ class BrewDetailPanel extends ConsumerWidget {
         const SizedBox(height: 16),
         SectionTitle(l.brewsNotes),
         Panel(
-          color: Colors.white,
+          color: KColors.field,
           child: Text(
             brew.notes.isEmpty ? l.brewsNoNotes : brew.notes,
             style: TextStyle(color: brew.notes.isEmpty ? KColors.muted : KColors.text, height: 1.4),
@@ -200,6 +200,6 @@ class _Legend extends StatelessWidget {
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
         Container(width: 12, height: 12, decoration: BoxDecoration(color: color, borderRadius: KRadius.controlBr)),
         const SizedBox(width: 6),
-        Text(label, style: const TextStyle(fontSize: 12, color: KColors.muted)),
+        Text(label, style: TextStyle(fontSize: 12, color: KColors.muted)),
       ]);
 }

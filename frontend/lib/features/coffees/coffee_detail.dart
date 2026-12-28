@@ -221,7 +221,7 @@ class _Facts extends StatelessWidget {
           child: Row(children: [
             Icon(icon, size: 17, color: KColors.text),
             const SizedBox(width: 6),
-            Text('$label:', style: const TextStyle(fontSize: 13, color: KColors.muted)),
+            Text('$label:', style: TextStyle(fontSize: 13, color: KColors.muted)),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
@@ -252,7 +252,7 @@ class _SensoryBars extends StatelessWidget {
         padding: const EdgeInsets.only(top: 4),
         child: Text(
           l.coffeesSensoryEmpty,
-          style: const TextStyle(fontSize: 12.5, color: KColors.muted),
+          style: TextStyle(fontSize: 12.5, color: KColors.muted),
         ),
       );
     }
@@ -269,7 +269,7 @@ class _SensoryBars extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 5),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              Text('$label:', style: const TextStyle(fontSize: 12.5, color: KColors.muted)),
+              Text('$label:', style: TextStyle(fontSize: 12.5, color: KColors.muted)),
               const Spacer(),
               Text(_level(l, v), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
             ]),

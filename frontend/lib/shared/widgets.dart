@@ -15,33 +15,37 @@ bool isWide(BuildContext context) => MediaQuery.sizeOf(context).width >= 700;
 
 /// Schwarzes Brühmethoden-Icon (SVG).
 class MethodIcon extends StatelessWidget {
-  const MethodIcon(this.method, {super.key, this.size = 24, this.color = KColors.text});
+  const MethodIcon(this.method, {super.key, this.size = 24, this.color});
   final BrewMethod method;
   final double size;
-  final Color color;
+
+  /// Standard: Textfarbe der aktiven Palette.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => SvgPicture.asset(
         method.icon,
         width: size,
         height: size,
-        colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+        colorFilter: ColorFilter.mode(color ?? KColors.text, BlendMode.srcIn),
         semanticsLabel: method.label,
       );
 }
 
 class SvgIcon extends StatelessWidget {
-  const SvgIcon(this.asset, {super.key, this.size = 24, this.color = KColors.text});
+  const SvgIcon(this.asset, {super.key, this.size = 24, this.color});
   final String asset;
   final double size;
-  final Color color;
+
+  /// Standard: Textfarbe der aktiven Palette.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => SvgPicture.asset(
         asset,
         width: size,
         height: size,
-        colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+        colorFilter: ColorFilter.mode(color ?? KColors.text, BlendMode.srcIn),
       );
 }
 
@@ -143,7 +147,7 @@ class RatingInput extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           value <= 0 ? '–' : Fmt.num_(value),
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: KColors.copper, fontFeatures: tabular),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: KColors.copper, fontFeatures: tabular),
         ),
       ],
     );
@@ -152,10 +156,12 @@ class RatingInput extends StatelessWidget {
 
 /// Kupferner Füllstandsbalken.
 class FillBar extends StatelessWidget {
-  const FillBar({super.key, required this.value, this.height = 8, this.color = KColors.copper});
+  const FillBar({super.key, required this.value, this.height = 8, this.color});
   final double value;
   final double height;
-  final Color color;
+
+  /// Standard: Kupfer.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => ClipRRect(
@@ -164,7 +170,7 @@ class FillBar extends StatelessWidget {
           value: value.clamp(0, 1),
           minHeight: height,
           backgroundColor: KColors.border,
-          color: color,
+          color: color ?? KColors.copper,
         ),
       );
 }
@@ -192,7 +198,7 @@ class FreshnessBadge extends StatelessWidget {
             border: Border.all(color: KColors.border),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.notifications_active_outlined, size: 15, color: KColors.text),
+            Icon(Icons.notifications_active_outlined, size: 15, color: KColors.text),
             if (!compact) ...[
               const SizedBox(width: 4),
               Text(context.l10n.sharedFreshnessBadge('${Freshness.warnAfterDays}'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
@@ -219,7 +225,7 @@ class Tag extends StatelessWidget {
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (icon != null) ...[icon!, const SizedBox(width: 4)],
-          Text(label, style: const TextStyle(fontSize: 12, color: KColors.text, fontWeight: FontWeight.w500)),
+          Text(label, style: TextStyle(fontSize: 12, color: KColors.text, fontWeight: FontWeight.w500)),
         ]),
       );
 }
@@ -316,14 +322,14 @@ class EmptyState extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            SvgPicture.asset('assets/images/empty_state.svg', width: 150),
+            SvgPicture.asset(themedAsset('assets/images/empty_state.svg'), width: 150),
             const SizedBox(height: 16),
             Text(title, style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
             if (message != null) ...[
               const SizedBox(height: 6),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 380),
-                child: Text(message!, textAlign: TextAlign.center, style: const TextStyle(color: KColors.muted)),
+                child: Text(message!, textAlign: TextAlign.center, style: TextStyle(color: KColors.muted)),
               ),
             ],
             if (action != null) ...[const SizedBox(height: 16), action!],
@@ -377,6 +383,10 @@ class CoffeeImage extends ConsumerWidget {
   }
 }
 
+/// Illustrationen gibt es in einer hellen und einer dunklen Fassung
+/// (`name.svg` / `name_dark.svg`).
+String themedAsset(String asset) => KColors.isDark ? asset.replaceFirst(RegExp(r'\.svg$'), '_dark.svg') : asset;
+
 class NetworkOrPlaceholder extends StatelessWidget {
   const NetworkOrPlaceholder({super.key, required this.url, required this.placeholder, this.fit = BoxFit.cover});
   final String url;
@@ -385,7 +395,7 @@ class NetworkOrPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ph = SvgPicture.asset(placeholder, fit: BoxFit.cover);
+    final ph = SvgPicture.asset(themedAsset(placeholder), fit: BoxFit.cover);
     if (url.isEmpty) return ph;
     return Image.network(
       url,
@@ -417,7 +427,7 @@ class ValueTile extends StatelessWidget {
             if (icon != null) ...[icon!, const SizedBox(width: 6)],
             Expanded(
               child: Text(label,
-                  style: const TextStyle(fontSize: 12.5, color: KColors.muted), overflow: TextOverflow.ellipsis),
+                  style: TextStyle(fontSize: 12.5, color: KColors.muted), overflow: TextOverflow.ellipsis),
             ),
           ]),
           const SizedBox(height: 6),

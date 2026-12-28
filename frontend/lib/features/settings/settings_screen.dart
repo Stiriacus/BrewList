@@ -32,33 +32,48 @@ class SettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       body: PageBody(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          PageHeader(
-            title: context.l10n.settingsTitle,
-            trailingIcon: const Icon(Icons.settings, color: KColors.copper, size: 22),
-          ),
-          Expanded(
-            child: width >= 1150
-                ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Expanded(child: SingleChildScrollView(child: shopping)),
-                    const SizedBox(width: 16),
-                    const Expanded(child: SingleChildScrollView(child: equipment)),
-                    const SizedBox(width: 16),
-                    Expanded(child: SingleChildScrollView(child: Column(children: const [language, SizedBox(height: 16), data, SizedBox(height: 16), system]))),
-                  ])
-                : ListView(padding: const EdgeInsets.only(bottom: 24), children: const [
-                    shopping,
-                    SizedBox(height: 16),
-                    equipment,
-                    SizedBox(height: 16),
-                    language,
-                    SizedBox(height: 16),
-                    data,
-                    SizedBox(height: 16),
-                    system,
-                  ]),
-          ),
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PageHeader(
+              title: context.l10n.settingsTitle,
+              trailingIcon: Icon(Icons.settings, color: KColors.copper, size: 22),
+            ),
+            Expanded(
+              child: width >= 1150
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Expanded(child: SingleChildScrollView(child: shopping)),
+                        const SizedBox(width: 16),
+                        const Expanded(child: SingleChildScrollView(child: equipment)),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: SingleChildScrollView(
+                            child: Column(
+                              children: const [language, SizedBox(height: 16), data, SizedBox(height: 16), system],
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  : ListView(
+                      padding: const EdgeInsets.only(bottom: 24),
+                      children: const [
+                        shopping,
+                        SizedBox(height: 16),
+                        equipment,
+                        SizedBox(height: 16),
+                        language,
+                        SizedBox(height: 16),
+                        data,
+                        SizedBox(height: 16),
+                        system,
+                      ],
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -73,8 +88,11 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Panel(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(color: KColors.copperTint, borderRadius: KRadius.controlBr),
@@ -82,16 +100,21 @@ class _SectionCard extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: Theme.of(context).textTheme.titleLarge),
-                Text(subtitle, style: const TextStyle(fontSize: 13, color: KColors.muted)),
-              ]),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: Theme.of(context).textTheme.titleLarge),
+                  Text(subtitle, style: TextStyle(fontSize: 13, color: KColors.muted)),
+                ],
+              ),
             ),
-          ]),
-          const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Divider()),
-          child,
-        ]),
-      );
+          ],
+        ),
+        const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Divider()),
+        child,
+      ],
+    ),
+  );
 }
 
 // ------------------------------------------------------------ Einkaufsliste
@@ -110,13 +133,23 @@ class _ShoppingCard extends ConsumerWidget {
         title: Text(l.settingsShoppingAddTitle),
         content: SizedBox(
           width: 380,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(controller: name, autofocus: true, decoration: InputDecoration(labelText: l.settingsShoppingCoffeeLabel)),
-            const SizedBox(height: 10),
-            TextField(controller: roaster, decoration: InputDecoration(labelText: l.settingsShoppingRoasterLabel)),
-            const SizedBox(height: 10),
-            NumberField(controller: size, label: l.settingsShoppingBagSizeLabel, suffix: 'g'),
-          ]),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: name,
+                autofocus: true,
+                decoration: InputDecoration(labelText: l.settingsShoppingCoffeeLabel),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: roaster,
+                decoration: InputDecoration(labelText: l.settingsShoppingRoasterLabel),
+              ),
+              const SizedBox(height: 10),
+              NumberField(controller: size, label: l.settingsShoppingBagSizeLabel, suffix: 'g'),
+            ],
+          ),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.commonCancel)),
@@ -125,11 +158,15 @@ class _ShoppingCard extends ConsumerWidget {
       ),
     );
     if (ok == true && name.text.trim().isNotEmpty) {
-      await ref.read(repositoryProvider).saveShoppingItem(ShoppingItem(
-            coffeeName: name.text.trim(),
-            roasterName: roaster.text.trim(),
-            targetSizeG: Fmt.parse(size.text) ?? 250,
-          ));
+      await ref
+          .read(repositoryProvider)
+          .saveShoppingItem(
+            ShoppingItem(
+              coffeeName: name.text.trim(),
+              roasterName: roaster.text.trim(),
+              targetSizeG: Fmt.parse(size.text) ?? 250,
+            ),
+          );
     }
     name.dispose();
     roaster.dispose();
@@ -146,11 +183,15 @@ class _ShoppingCard extends ConsumerWidget {
         title: Text(l.settingsToStockTitle(i.coffeeName)),
         content: SizedBox(
           width: 360,
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(l.settingsToStockMessage(Fmt.num_(i.targetSizeG, decimals: 0))),
-            const SizedBox(height: 12),
-            NumberField(controller: price, label: l.settingsToStockPriceLabel, suffix: '€'),
-          ]),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l.settingsToStockMessage(Fmt.num_(i.targetSizeG, decimals: 0))),
+              const SizedBox(height: 12),
+              NumberField(controller: price, label: l.settingsToStockPriceLabel, suffix: '€'),
+            ],
+          ),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.commonCancel)),
@@ -180,40 +221,63 @@ class _ShoppingCard extends ConsumerWidget {
       subtitle: l.settingsShoppingSubtitle,
       child: AsyncBody(
         value: async,
-        builder: (items) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (items.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(l.settingsShoppingEmpty, style: const TextStyle(color: KColors.muted)),
-            ),
-          for (final (idx, i) in items.indexed)
-            Container(
-              color: idx.isOdd ? const Color(0xFFF8F3EC) : null,
-              child: Row(children: [
-                Checkbox(value: i.isChecked, onChanged: (_) => repo.toggleShoppingItem(i)),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(i.coffeeName,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          decoration: i.isChecked ? TextDecoration.lineThrough : null,
-                          color: i.isChecked ? KColors.muted : KColors.text,
-                        )),
-                    Text([if (i.roasterName.isNotEmpty) i.roasterName, '${Fmt.num_(i.targetSizeG, decimals: 0)} g'].join(' · '),
-                        style: const TextStyle(fontSize: 12.5, color: KColors.muted)),
-                  ]),
+        builder: (items) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (items.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(l.settingsShoppingEmpty, style: TextStyle(color: KColors.muted)),
+              ),
+            for (final (idx, i) in items.indexed)
+              Container(
+                color: idx.isOdd ? KColors.zebra : null,
+                child: Row(
+                  children: [
+                    Checkbox(value: i.isChecked, onChanged: (_) => repo.toggleShoppingItem(i)),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            i.coffeeName,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              decoration: i.isChecked ? TextDecoration.lineThrough : null,
+                              color: i.isChecked ? KColors.muted : KColors.text,
+                            ),
+                          ),
+                          Text(
+                            [
+                              if (i.roasterName.isNotEmpty) i.roasterName,
+                              '${Fmt.num_(i.targetSizeG, decimals: 0)} g',
+                            ].join(' · '),
+                            style: TextStyle(fontSize: 12.5, color: KColors.muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: l.settingsShoppingToStockTooltip,
+                      onPressed: () => _toStock(context, ref, i),
+                      icon: Icon(Icons.move_to_inbox_outlined, color: KColors.copper),
+                    ),
+                    IconButton(
+                      tooltip: l.commonDelete,
+                      onPressed: () => repo.deleteShoppingItem(i),
+                      icon: const Icon(Icons.delete_outline),
+                    ),
+                  ],
                 ),
-                IconButton(
-                  tooltip: l.settingsShoppingToStockTooltip,
-                  onPressed: () => _toStock(context, ref, i),
-                  icon: const Icon(Icons.move_to_inbox_outlined, color: KColors.copper),
-                ),
-                IconButton(tooltip: l.commonDelete, onPressed: () => repo.deleteShoppingItem(i), icon: const Icon(Icons.delete_outline)),
-              ]),
+              ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () => _add(context, ref),
+              icon: const Icon(Icons.add),
+              label: Text(l.settingsShoppingAddButton),
             ),
-          const SizedBox(height: 10),
-          OutlinedButton.icon(onPressed: () => _add(context, ref), icon: const Icon(Icons.add), label: Text(l.settingsShoppingAddButton)),
-        ]),
+          ],
+        ),
       ),
     );
   }
@@ -251,16 +315,20 @@ class _EquipmentCardState extends ConsumerState<_EquipmentCard> {
     final m = ScaffoldMessenger.of(context);
     final l = context.l10n;
     final cur = ref.read(settingsProvider);
-    await ref.read(settingsProvider.notifier).update(cur.copyWith(
-          defaultGrinder: _grinder.text,
-          defaultMethod: _method,
-          defaultDoseG: Fmt.parse(_dose.text) ?? cur.defaultDoseG,
-          defaultTempC: Fmt.parse(_temp.text) ?? cur.defaultTempC,
-          defaultRatio: Fmt.parse(_ratio.text) ?? cur.defaultRatio,
-          serverUrl: _server.text,
-          externalApiUrl: _api.text,
-          tileUrl: _tiles.text,
-        ));
+    await ref
+        .read(settingsProvider.notifier)
+        .update(
+          cur.copyWith(
+            defaultGrinder: _grinder.text,
+            defaultMethod: _method,
+            defaultDoseG: Fmt.parse(_dose.text) ?? cur.defaultDoseG,
+            defaultTempC: Fmt.parse(_temp.text) ?? cur.defaultTempC,
+            defaultRatio: Fmt.parse(_ratio.text) ?? cur.defaultRatio,
+            serverUrl: _server.text,
+            externalApiUrl: _api.text,
+            tileUrl: _tiles.text,
+          ),
+        );
     showMessage(m, l.settingsSaved);
   }
 
@@ -271,56 +339,73 @@ class _EquipmentCardState extends ConsumerState<_EquipmentCard> {
       icon: Icons.tune,
       title: l.settingsEquipmentTitle,
       subtitle: l.settingsEquipmentSubtitle,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        TextField(controller: _grinder, decoration: InputDecoration(labelText: l.settingsDefaultGrinder, hintText: l.settingsDefaultGrinderHint)),
-        const SizedBox(height: 12),
-        DropdownButtonFormField<BrewMethod>(
-          borderRadius: KRadius.surfaceBr,
-          initialValue: _method,
-          decoration: InputDecoration(labelText: l.settingsDefaultMethod),
-          items: [
-            for (final m in BrewMethod.values)
-              DropdownMenuItem(value: m, child: Row(children: [MethodIcon(m, size: 20), const SizedBox(width: 8), Text(m.label)])),
-          ],
-          onChanged: (v) => setState(() => _method = v!),
-        ),
-        const SizedBox(height: 12),
-        Row(children: [
-          Expanded(child: NumberField(controller: _dose, label: l.settingsDose, suffix: 'g')),
-          const SizedBox(width: 10),
-          Expanded(child: NumberField(controller: _ratio, label: l.settingsRatio)),
-          const SizedBox(width: 10),
-          Expanded(child: NumberField(controller: _temp, label: l.settingsTemp, suffix: '°C')),
-        ]),
-        const SizedBox(height: 20),
-        FormSection(l.settingsDataSources),
-        TextField(
-          controller: _server,
-          decoration: InputDecoration(
-            labelText: l.settingsServerUrl,
-            hintText: l.settingsServerUrlHint(Uri.base.origin),
-            helperText: l.settingsServerUrlHelper,
-            helperMaxLines: 2,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _grinder,
+            decoration: InputDecoration(labelText: l.settingsDefaultGrinder, hintText: l.settingsDefaultGrinderHint),
           ),
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: _api,
-          decoration: InputDecoration(
-            labelText: l.settingsExternalApi,
-            hintText: l.settingsExternalApiHint('{q}'),
-            helperText: l.settingsExternalApiHelper('{q}'),
-            helperMaxLines: 2,
+          const SizedBox(height: 12),
+          DropdownButtonFormField<BrewMethod>(
+            borderRadius: KRadius.surfaceBr,
+            initialValue: _method,
+            decoration: InputDecoration(labelText: l.settingsDefaultMethod),
+            items: [
+              for (final m in BrewMethod.values)
+                DropdownMenuItem(
+                  value: m,
+                  child: Row(children: [MethodIcon(m, size: 20), const SizedBox(width: 8), Text(m.label)]),
+                ),
+            ],
+            onChanged: (v) => setState(() => _method = v!),
           ),
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: _tiles,
-          decoration: InputDecoration(labelText: l.settingsTiles, helperText: l.settingsTilesHelper),
-        ),
-        const SizedBox(height: 16),
-        FilledButton.icon(onPressed: _save, icon: const Icon(Icons.save_outlined), label: Text(l.commonSave)),
-      ]),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: NumberField(controller: _dose, label: l.settingsDose, suffix: 'g'),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: NumberField(controller: _ratio, label: l.settingsRatio),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: NumberField(controller: _temp, label: l.settingsTemp, suffix: '°C'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          FormSection(l.settingsDataSources),
+          TextField(
+            controller: _server,
+            decoration: InputDecoration(
+              labelText: l.settingsServerUrl,
+              hintText: l.settingsServerUrlHint(Uri.base.origin),
+              helperText: l.settingsServerUrlHelper,
+              helperMaxLines: 2,
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _api,
+            decoration: InputDecoration(
+              labelText: l.settingsExternalApi,
+              hintText: l.settingsExternalApiHint('{q}'),
+              helperText: l.settingsExternalApiHelper('{q}'),
+              helperMaxLines: 2,
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _tiles,
+            decoration: InputDecoration(labelText: l.settingsTiles, helperText: l.settingsTilesHelper),
+          ),
+          const SizedBox(height: 16),
+          FilledButton.icon(onPressed: _save, icon: const Icon(Icons.save_outlined), label: Text(l.commonSave)),
+        ],
+      ),
     );
   }
 }
@@ -333,28 +418,69 @@ class _LanguageCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final language = ref.watch(settingsProvider.select((s) => s.language));
-    final system = resolveAppLocale('system', WidgetsBinding.instance.platformDispatcher.locale);
+    final (language, themeMode) = ref.watch(settingsProvider.select((s) => (s.language, s.themeMode)));
+    final dispatcher = WidgetsBinding.instance.platformDispatcher;
+    final system = resolveAppLocale('system', dispatcher.locale);
+    final systemDark = dispatcher.platformBrightness == Brightness.dark;
     // Sprachnamen immer in der jeweiligen Sprache selbst.
     String name(String code) => code == 'de' ? 'Deutsch' : 'English';
+    void save(AppSettings Function(AppSettings) change) {
+      ref.read(settingsProvider.notifier).update(change(ref.read(settingsProvider)));
+    }
+
+    final mode = const ['system', 'light', 'dark'].contains(themeMode) ? themeMode : 'system';
     return _SectionCard(
       icon: Icons.translate,
       title: l.settingsLanguageTitle,
       subtitle: l.settingsLanguageSubtitle,
-      child: DropdownButtonFormField<String>(
-        borderRadius: KRadius.surfaceBr,
-        initialValue: const ['system', 'de', 'en'].contains(language) ? language : 'system',
-        decoration: InputDecoration(labelText: l.settingsLanguageLabel),
-        items: [
-          DropdownMenuItem(value: 'system', child: Text(l.settingsLanguageSystem(name(system.languageCode)))),
-          DropdownMenuItem(value: 'de', child: Text(name('de'))),
-          DropdownMenuItem(value: 'en', child: Text(name('en'))),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DropdownButtonFormField<String>(
+            borderRadius: KRadius.surfaceBr,
+            initialValue: const ['system', 'de', 'en'].contains(language) ? language : 'system',
+            decoration: InputDecoration(labelText: l.settingsLanguageLabel),
+            items: [
+              DropdownMenuItem(value: 'system', child: Text(l.settingsLanguageSystem(name(system.languageCode)))),
+              DropdownMenuItem(value: 'de', child: Text(name('de'))),
+              DropdownMenuItem(value: 'en', child: Text(name('en'))),
+            ],
+            onChanged: (v) {
+              if (v == null || v == language) return;
+              save((s) => s.copyWith(language: v));
+            },
+          ),
+          const SizedBox(height: 16),
+          Text(l.settingsAppearanceLabel, style: TextStyle(fontSize: 13, color: KColors.muted)),
+          const SizedBox(height: 6),
+          SegmentedButton<String>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                value: 'system',
+                                label: Text(l.settingsAppearanceSystem),
+              ),
+              ButtonSegment(
+                value: 'light',
+                                label: Text(l.settingsAppearanceLight),
+              ),
+              ButtonSegment(
+                value: 'dark',
+                                label: Text(l.settingsAppearanceDark),
+              ),
+            ],
+            selected: {mode},
+            onSelectionChanged: (v) => save((s) => s.copyWith(themeMode: v.first)),
+          ),
+          if (mode == 'system')
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                l.settingsAppearanceSystemHint(systemDark ? l.settingsAppearanceDark : l.settingsAppearanceLight),
+                style: TextStyle(fontSize: 12, color: KColors.muted),
+              ),
+            ),
         ],
-        onChanged: (v) {
-          if (v == null || v == language) return;
-          final n = ref.read(settingsProvider.notifier);
-          n.update(ref.read(settingsProvider).copyWith(language: v));
-        },
       ),
     );
   }
@@ -389,11 +515,17 @@ class _DataCard extends ConsumerWidget {
             mime: 'application/json',
           );
         case 'brews':
-          await downloadText('brewlist-${l.settingsExportFileBrews}-$stamp.csv',
-              ExportBuilder.brewsCsv(brews, {for (final c in coffees) c.id: c}, {for (final r in recipes) r.id: r}),
-              mime: 'text/csv');
+          await downloadText(
+            'brewlist-${l.settingsExportFileBrews}-$stamp.csv',
+            ExportBuilder.brewsCsv(brews, {for (final c in coffees) c.id: c}, {for (final r in recipes) r.id: r}),
+            mime: 'text/csv',
+          );
         case 'coffees':
-          await downloadText('brewlist-${l.settingsExportFileCoffees}-$stamp.csv', ExportBuilder.coffeesCsv(coffees), mime: 'text/csv');
+          await downloadText(
+            'brewlist-${l.settingsExportFileCoffees}-$stamp.csv',
+            ExportBuilder.coffeesCsv(coffees),
+            mime: 'text/csv',
+          );
       }
     } catch (e) {
       showMessage(m, l.settingsExportFailed('$e'));
@@ -415,7 +547,12 @@ class _DataCard extends ConsumerWidget {
   Future<void> _demo(BuildContext context, WidgetRef ref) async {
     final m = ScaffoldMessenger.of(context);
     final l = context.l10n;
-    final ok = await confirm(context, title: l.settingsDemoConfirmTitle, message: l.settingsDemoConfirmMessage, ok: l.settingsDemoConfirmOk);
+    final ok = await confirm(
+      context,
+      title: l.settingsDemoConfirmTitle,
+      message: l.settingsDemoConfirmMessage,
+      ok: l.settingsDemoConfirmOk,
+    );
     if (!ok) return;
     showMessage(m, l.settingsDemoLoading);
     try {
@@ -429,43 +566,46 @@ class _DataCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => _SectionCard(
-        icon: Icons.download_outlined,
-        title: context.l10n.settingsExportTitle,
-        subtitle: context.l10n.settingsExportSubtitle,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          FilledButton.icon(
-            onPressed: () => _export(context, ref, 'json'),
-            icon: const Icon(Icons.data_object),
-            label: Text(context.l10n.settingsExportJson),
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: () => _export(context, ref, 'brews'),
-            icon: const Icon(Icons.table_view_outlined),
-            label: Text(context.l10n.settingsExportBrews),
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: () => _export(context, ref, 'coffees'),
-            icon: const Icon(Icons.table_view_outlined),
-            label: Text(context.l10n.settingsExportCoffees),
-          ),
-          const SizedBox(height: 6),
-          Text(context.l10n.settingsExportCsvHint, style: const TextStyle(fontSize: 12, color: KColors.muted)),
-          const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Divider()),
-          OutlinedButton.icon(
-            onPressed: () => _presets(context, ref),
-            icon: const Icon(Icons.restore),
-            label: Text(context.l10n.settingsRestorePresets),
-          ),
-          const SizedBox(height: 8),
-          TextButton.icon(
-            onPressed: () => _demo(context, ref),
-            icon: const Icon(Icons.science_outlined),
-            label: Text(context.l10n.settingsLoadDemo),
-          ),
-        ]),
-      );
+    icon: Icons.download_outlined,
+    title: context.l10n.settingsExportTitle,
+    subtitle: context.l10n.settingsExportSubtitle,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilledButton.icon(
+          onPressed: () => _export(context, ref, 'json'),
+          icon: const Icon(Icons.data_object),
+          label: Text(context.l10n.settingsExportJson),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: () => _export(context, ref, 'brews'),
+          icon: const Icon(Icons.table_view_outlined),
+          label: Text(context.l10n.settingsExportBrews),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: () => _export(context, ref, 'coffees'),
+          icon: const Icon(Icons.table_view_outlined),
+          label: Text(context.l10n.settingsExportCoffees),
+        ),
+        const SizedBox(height: 6),
+        Text(context.l10n.settingsExportCsvHint, style: TextStyle(fontSize: 12, color: KColors.muted)),
+        const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Divider()),
+        OutlinedButton.icon(
+          onPressed: () => _presets(context, ref),
+          icon: const Icon(Icons.restore),
+          label: Text(context.l10n.settingsRestorePresets),
+        ),
+        const SizedBox(height: 8),
+        TextButton.icon(
+          onPressed: () => _demo(context, ref),
+          icon: const Icon(Icons.science_outlined),
+          label: Text(context.l10n.settingsLoadDemo),
+        ),
+      ],
+    ),
+  );
 }
 
 // ------------------------------------------------------------ System
@@ -479,40 +619,60 @@ class _SystemCard extends ConsumerWidget {
     final bt = ref.watch(scaleServiceProvider).isSupported;
     final l = context.l10n;
     Widget row(String label, Widget value) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(children: [Expanded(child: Text(label)), value]),
-        );
-    Widget status(bool ok, String text) => Row(mainAxisSize: MainAxisSize.min, children: [
-          Container(width: 8, height: 8, decoration: BoxDecoration(color: ok ? KColors.positive : KColors.negative, shape: BoxShape.circle)),
-          const SizedBox(width: 6),
-          Text(text, style: const TextStyle(fontWeight: FontWeight.w600)),
-        ]);
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Expanded(child: Text(label)),
+          value,
+        ],
+      ),
+    );
+    Widget status(bool ok, String text) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: ok ? KColors.positive : KColors.negative, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 6),
+        Text(text, style: const TextStyle(fontWeight: FontWeight.w600)),
+      ],
+    );
 
     return _SectionCard(
       icon: Icons.monitor_heart_outlined,
       title: l.settingsSystemTitle,
       subtitle: ref.watch(serverUrlProvider),
-      child: Column(children: [
-        row(
-          'PocketBase',
-          health.when(
-            data: (ok) => status(ok, ok ? l.settingsConnected : l.settingsUnreachable),
-            loading: () => const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-            error: (_, _) => status(false, l.settingsStatusError),
+      child: Column(
+        children: [
+          row(
+            'PocketBase',
+            health.when(
+              data: (ok) => status(ok, ok ? l.settingsConnected : l.settingsUnreachable),
+              loading: () => const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+              error: (_, _) => status(false, l.settingsStatusError),
+            ),
           ),
-        ),
-        row(l.settingsBluetooth, status(bt, bt ? l.settingsAvailable : l.settingsUnavailable)),
-        row(l.settingsAppVersion, const Text(appVersion, style: TextStyle(fontWeight: FontWeight.w600, fontFeatures: tabular))),
-        const SizedBox(height: 6),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            onPressed: () => ref.invalidate(serverHealthProvider),
-            icon: const Icon(Icons.refresh),
-            label: Text(l.settingsCheckAgain),
+          row(l.settingsBluetooth, status(bt, bt ? l.settingsAvailable : l.settingsUnavailable)),
+          row(
+            l.settingsAppVersion,
+            const Text(
+              appVersion,
+              style: TextStyle(fontWeight: FontWeight.w600, fontFeatures: tabular),
+            ),
           ),
-        ),
-      ]),
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => ref.invalidate(serverHealthProvider),
+              icon: const Icon(Icons.refresh),
+              label: Text(l.settingsCheckAgain),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
