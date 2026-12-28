@@ -1,0 +1,124 @@
+# BrewList CI: Flutter-Analyse und Tests, danach Docker-Images bauen,
+# den kompletten Stack starten und per HTTP prüfen.
+name: CI
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  flutter:
+    name: Analyse & Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.4"
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Übersetzungen aktuell?
+        run: |
+          python3 tool/l10n_merge.py
+          flutter gen-l10n
+          git diff --exit-code -- lib/l10n || {
+            echo "::error::lib/l10n ist nicht aktuell – bitte 'tool/l10n.sh' ausführen und committen."
+            exit 1
+          }
+
+      - run: flutter analyze
+
+      - run: flutter test
+
+  docker:
+    name: Docker-Build & Smoke-Test
+    needs: flutter
+    runs-on: ubuntu-latest
+    env:
+      BREWLIST_PORT: "8080"
+      PB_ADMIN_EMAIL: ci@example.invalid
+      PB_ADMIN_PASSWORD: ci-password-1234
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Images bauen
+        run: docker compose build
+
+      - name: Stack starten (wartet auf Healthchecks)
+        run: docker compose up -d --wait --wait-timeout 240
+
+      - name: Smoke-Test
+        run: |
+          set -euo pipefail
+          base="http://localhost:${BREWLIST_PORT}"
+          check() { echo "→ $1"; curl -fsS -o /dev/null -w "   %{http_code}\n" "$base$1"; }
+
+          check /healthz
+          check /api/health
+          check /coffees/abc123          # SPA-Fallback für Deep Links
+          check /manifest.json
+          check /canvaskit/canvaskit.wasm # CanvasKit lokal ausgeliefert (kein CDN)
+          check /_/                       # PocketBase-Dashboard über Nginx
+
+          echo "→ index.html enthält die App"
+          curl -fsS "$base/" | grep -q "flutter_bootstrap.js"
+
+          echo "→ Migrationen: Preset-Rezepte und Beispiel-Röstereien angelegt"
+          recipes=$(curl -fsS "$base/api/collections/recipes/records?perPage=1" | jq .totalItems)
+          roasters=$(curl -fsS "$base/api/collections/roasters/records?perPage=1" | jq .totalItems)
+          echo "   Rezepte: $recipes, Röstereien: $roasters"
+          test "$recipes" -ge 6
+          test "$roasters" -ge 8
+
+          echo "→ Schreiben und Lesen über die API"
+          id=$(curl -fsS -X POST "$base/api/collections/coffees/records" \
+                 -H 'content-type: application/json' \
+                 -d '{"name":"CI Testkaffee","bag_size_g":250,"remaining_g":250,"status":"active"}' | jq -r .id)
+          curl -fsS "$base/api/collections/coffees/records/$id" | jq -e '.name == "CI Testkaffee"' >/dev/null
+          curl -fsS -X DELETE "$base/api/collections/coffees/records/$id" -o /dev/null
+
+          echo "→ Realtime (SSE) über Nginx"
+          curl -sN --max-time 3 "$base/api/realtime" | grep -q "PB_CONNECT" || { echo "kein PB_CONNECT"; exit 1; }
+
+          echo "Alles in Ordnung."
+
+      - name: Logs bei Fehler
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Aufräumen
+        if: always()
+        run: docker compose down -v
+
+  multiarch:
+    name: Multi-Arch-Build (amd64 + arm64)
+    needs: flutter
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Backend
+        run: docker buildx build --platform linux/amd64,linux/arm64 backend
+
+      - name: Frontend
+        run: docker buildx build --platform linux/amd64,linux/arm64 frontend

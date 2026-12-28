@@ -1,7 +1,10 @@
 # BrewList Frontend – Multi-Stage: Flutter-Web-Build → Nginx.
 
 # ---------- Stage 1: Build ----------
-FROM debian:bookworm-slim AS build
+# Läuft immer auf der Architektur des Build-Rechners: Das Ergebnis ist reines
+# HTML/JS/WASM und für amd64 und arm64 identisch – so muss Flutter bei
+# Multi-Arch-Builds nicht emuliert werden.
+FROM --platform=$BUILDPLATFORM debian:bookworm-slim AS build
 
 ARG FLUTTER_VERSION=3.50.4
 ARG APP_VERSION=1.0.0
