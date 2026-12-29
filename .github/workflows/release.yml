@@ -1,0 +1,94 @@
+# Release: Tag vX.Y.Z pushen → CI, Multi-Arch-Images nach GHCR, GitHub-Release mit Paketen.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  images:
+    name: Image ${{ matrix.component }}
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        component: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Vorabversionen (z. B. v1.1.0-rc.1) bekommen kein "latest".
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/brewlist-${{ matrix.component }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.component }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          build-args: ${{ matrix.component == 'frontend' && format('APP_VERSION={0}', steps.meta.outputs.version) || '' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+  release:
+    name: GitHub-Release
+    needs: images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: read
+    env:
+      TAG: ${{ github.ref_name }}
+      OWNER: ${{ github.repository_owner }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Paket für den Betrieb ohne Docker: fertige Web-App + Migrationen.
+      - name: Pakete bauen
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          dir="brewlist-${version}"
+          mkdir -p dist "$dir"
+          id=$(docker create "ghcr.io/${OWNER,,}/brewlist-frontend:${version}")
+          docker cp "$id:/usr/share/nginx/html" "$dir/pb_public"
+          docker rm "$id"
+          cp -r backend/pb_migrations "$dir/pb_migrations"
+          tar czf "dist/${dir}-web.tar.gz" "$dir"
+          cp deploy/docker-compose.yml dist/docker-compose.yml
+          cp .env.example dist/env.example
+          (cd dist && sha256sum -- * > SHA256SUMS)
+
+      - name: Release anlegen
+        run: |
+          flags=(--generate-notes --verify-tag)
+          if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$TAG" dist/* --title "BrewList ${TAG#v}" "${flags[@]}"
