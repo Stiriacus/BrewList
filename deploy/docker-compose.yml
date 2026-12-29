@@ -1,0 +1,40 @@
+# BrewList – run from prebuilt images (no build, no checkout needed).
+# BrewList – Betrieb mit fertigen Images (kein Build, kein Checkout nötig).
+#
+# Start:   docker compose up -d
+# Update:  docker compose pull && docker compose up -d
+# Open:    http://<host>:8080   (PocketBase dashboard: /_/)
+
+name: brewlist
+
+services:
+  backend:
+    image: ghcr.io/stiriacus/brewlist-backend:${BREWLIST_VERSION:-latest}
+    container_name: brewlist-backend
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
+      PB_ADMIN_EMAIL: ${PB_ADMIN_EMAIL:-}
+      PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD:-}
+    volumes:
+      - pb_data:/pb/pb_data
+    networks:
+      - brewlist
+
+  frontend:
+    image: ghcr.io/stiriacus/brewlist-frontend:${BREWLIST_VERSION:-latest}
+    container_name: brewlist-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${BREWLIST_PORT:-8080}:80"
+    networks:
+      - brewlist
+
+volumes:
+  pb_data:
+
+networks:
+  brewlist:
