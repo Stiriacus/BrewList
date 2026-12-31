@@ -7,7 +7,7 @@
 FROM --platform=$BUILDPLATFORM debian:bookworm-slim AS build
 
 ARG FLUTTER_VERSION=3.50.4
-ARG APP_VERSION=1.0.0
+ARG APP_VERSION=1.1.0
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl git xz-utils unzip \

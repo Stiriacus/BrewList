@@ -1,0 +1,82 @@
+# Releases veröffentlichen. Jede Datei release-notes/vX.Y.Z.md beschreibt eines:
+#
+#   ---
+#   commit: <voller Commit-SHA oder "current" für den gepushten Stand>
+#   title: BrewList X.Y.Z – kurze Zusammenfassung
+#   ---
+#   Release-Notizen in Markdown …
+#
+# Nach einem Push auf main werden fehlende Releases samt Tag angelegt und für
+# alle Releases ohne Dateien die Pakete und Images gebaut (release.yml).
+name: Publish releases
+
+on:
+  push:
+    branches: [main]
+    paths: ["release-notes/**", ".github/workflows/publish-releases.yml", ".github/workflows/release.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-releases
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  plan:
+    name: Fehlende Releases anlegen
+    needs: ci
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tags: ${{ steps.plan.outputs.tags }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          set -euo pipefail
+          files=$(ls release-notes/v*.md | sort -V)
+          newest=$(grep -vE '/v[^/]*-' <<<"$files" | tail -1 || true) # ohne Vorabversionen
+          build=()
+          for f in $files; do
+            tag=$(basename "$f" .md)
+            commit=$(awk '/^commit:/ {print $2; exit}' "$f")
+            title=$(awk '/^title:/ {sub(/^title: */, ""); print; exit}' "$f")
+            if [ "$commit" = current ]; then commit=$GITHUB_SHA; fi
+            awk '/^---$/ && n<2 {n++; next} n>=2' "$f" > notes.md
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "$tag ist schon da"
+            else
+              flags=(--latest="$([ "$f" = "$newest" ] && echo true || echo false)")
+              if [[ $tag == *-* ]]; then flags+=(--prerelease); fi
+              gh release create "$tag" --target "$commit" --title "$title" --notes-file notes.md "${flags[@]}"
+              echo "$tag angelegt für $commit"
+            fi
+            count=$(gh release view "$tag" --json assets --jq '.assets | length')
+            if [ "$count" -eq 0 ]; then build+=("$tag"); fi
+          done
+          echo "tags=$(jq -cn '$ARGS.positional' --args "${build[@]}")" | tee -a "$GITHUB_OUTPUT"
+
+  build:
+    name: ${{ matrix.tag }}
+    needs: plan
+    if: needs.plan.outputs.tags != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: ${{ fromJson(needs.plan.outputs.tags) }}
+    permissions:
+      contents: write
+      packages: write
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ matrix.tag }}

@@ -380,7 +380,7 @@ function handle(app, msg) {
     case "initialize":
       return ok({
         protocolVersion: VERSIONS.includes(params.protocolVersion) ? params.protocolVersion : VERSIONS[0],
-        capabilities: { tools: {} }, serverInfo: { name: "brewlist", title: "BrewList", version: "1.0.0" }, instructions: INSTRUCTIONS,
+        capabilities: { tools: {} }, serverInfo: { name: "brewlist", title: "BrewList", version: require(`${__hooks}/lib/version.js`) }, instructions: INSTRUCTIONS,
       });
     case "ping": return ok({});
     case "tools/list": return ok({ tools: TOOLS.map(definition) });

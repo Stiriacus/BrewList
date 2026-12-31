@@ -1,7 +1,7 @@
 /// App-weite Konstanten.
 library;
 
-const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.0.0');
+const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.1.0');
 
 /// Flavor-Notizen, die im Formular als Schnellauswahl angeboten werden.
 const commonTastingNotes = [

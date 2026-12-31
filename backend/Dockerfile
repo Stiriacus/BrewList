@@ -14,6 +14,8 @@ RUN apk add --no-cache ca-certificates unzip wget tzdata \
 WORKDIR /pb
 COPY pb_migrations /pb/pb_migrations
 COPY pb_hooks /pb/pb_hooks
+ARG APP_VERSION=1.1.0
+RUN echo "module.exports = \"${APP_VERSION}\";" > /pb/pb_hooks/lib/version.js
 COPY entrypoint.sh /pb/entrypoint.sh
 RUN chmod +x /pb/entrypoint.sh
 

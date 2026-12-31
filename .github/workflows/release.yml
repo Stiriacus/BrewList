@@ -1,20 +1,33 @@
-# Release: Tag vX.Y.Z pushen → CI, Multi-Arch-Images nach GHCR, GitHub-Release mit Paketen.
+# Baut für ein Release die Docker-Images (GHCR) und die Pakete ohne Docker und
+# hängt sie an. Läuft über publish-releases.yml, bei einem von Hand
+# veröffentlichten Release oder manuell für ein vorhandenes Tag.
 name: Release
 
 on:
-  push:
-    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+  release:
+    types: [published]
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Vorhandenes Release-Tag, z. B. v1.1.0
+        required: true
 
 permissions:
   contents: read
 
-jobs:
-  ci:
-    uses: ./.github/workflows/ci.yml
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
 
+jobs:
   images:
     name: Image ${{ matrix.component }}
-    needs: ci
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -24,6 +37,8 @@ jobs:
         component: [backend, frontend]
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
 
@@ -31,65 +46,70 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          password: ${{ github.token }}
 
-      # Vorabversionen (z. B. v1.1.0-rc.1) bekommen kein "latest".
+      # „latest“ nur für die höchste Version: Ältere lassen sich so jederzeit nachbauen.
+      - id: version
+        run: |
+          set -euo pipefail
+          [[ $TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "::error::Ungültiges Tag: $TAG"; exit 1; }
+          newest=$(gh release list --exclude-pre-releases --exclude-drafts --limit 200 --json tagName --jq '.[].tagName' | sort -V | tail -1)
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          echo "latest=$([ "$TAG" = "$newest" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
       - id: meta
         uses: docker/metadata-action@v5
         with:
           images: ghcr.io/${{ github.repository_owner }}/brewlist-${{ matrix.component }}
+          flavor: latest=${{ steps.version.outputs.latest }}
           tags: |
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{version}},value=${{ env.TAG }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ env.TAG }}
 
       - uses: docker/build-push-action@v6
         with:
           context: ${{ matrix.component }}
           platforms: linux/amd64,linux/arm64
           push: true
-          build-args: ${{ matrix.component == 'frontend' && format('APP_VERSION={0}', steps.meta.outputs.version) || '' }}
+          build-args: APP_VERSION=${{ steps.version.outputs.version }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
-  release:
-    name: GitHub-Release
+  packages:
+    name: Pakete
     needs: images
     runs-on: ubuntu-latest
     permissions:
       contents: write
       packages: read
-    env:
-      TAG: ${{ github.ref_name }}
-      OWNER: ${{ github.repository_owner }}
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
+      # Werkzeuge vom aktuellen Stand, Inhalt vom Stand der Version.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+          path: src
 
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          password: ${{ github.token }}
 
-      # Paket für den Betrieb ohne Docker: fertige Web-App, Migrationen und Hooks.
-      - name: Pakete bauen
+      - name: Pakete bauen und prüfen
         run: |
           set -euo pipefail
-          version="${TAG#v}"
-          dir="brewlist-${version}"
-          mkdir -p dist "$dir"
-          id=$(docker create "ghcr.io/${OWNER,,}/brewlist-frontend:${version}")
-          docker cp "$id:/usr/share/nginx/html" "$dir/pb_public"
+          version=${TAG#v}
+          owner=${GITHUB_REPOSITORY_OWNER,,}
+          id=$(docker create "ghcr.io/$owner/brewlist-frontend:$version")
+          docker cp "$id:/usr/share/nginx/html" web
           docker rm "$id"
-          cp -r backend/pb_migrations "$dir/pb_migrations"
-          cp -r backend/pb_hooks "$dir/pb_hooks"
-          tar czf "dist/${dir}-web.tar.gz" "$dir"
-          cp deploy/docker-compose.yml dist/docker-compose.yml
-          cp .env.example dist/env.example
-          (cd dist && sha256sum -- * > SHA256SUMS)
+          tool/package.sh "$version" web dist src
+          tool/test-package.sh dist/brewlist-linux-x64.tar.gz "$version"
+          cp src/deploy/docker-compose.yml dist/docker-compose.yml
+          cp src/.env.example dist/env.example
+          (cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
 
-      - name: Release anlegen
-        run: |
-          flags=(--generate-notes --verify-tag)
-          if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
-          gh release create "$TAG" dist/* --title "BrewList ${TAG#v}" "${flags[@]}"
+      - run: gh release upload "$TAG" dist/* --clobber

@@ -83,11 +83,13 @@ The first build downloads Flutter and takes a few minutes.
 
 ### Without Docker
 
-Every release contains `brewlist-<version>-web.tar.gz` with the built web app, the migrations and the server logic (`pb_hooks`). Extract it, put the [PocketBase](https://github.com/pocketbase/pocketbase/releases) executable (0.40.x) into the folder and start it there:
+Every [release](https://github.com/Stiriacus/BrewList/releases/latest) has ready-made packages for Linux (`x64`, `arm64`, `armv7`), Windows and macOS with PocketBase included. Unpack and start, for example on Linux:
 
 ```bash
-./pocketbase serve --http=0.0.0.0:8080
+curl -fL https://github.com/Stiriacus/BrewList/releases/latest/download/brewlist-linux-x64.tar.gz | tar xz && cd brewlist-*/ && ./start.sh
 ```
+
+On Windows run `start.bat`. Port, password and API key go into a file named `.env` in the same folder (template: `env.example`). Your data is in `pb_data`: to update, back up that folder and move it to the new version together with `.env`. The packages are not signed, so Windows and macOS warn on first start (see `README.txt` in the package).
 
 ### `.env`
 
@@ -178,11 +180,9 @@ All colors come from `KColors` (`frontend/lib/core/theme.dart`), which reads the
 
 ### Publishing a release
 
-A `vX.Y.Z` tag starts `.github/workflows/release.yml`: CI, multi-arch images to GHCR (`brewlist-backend`, `brewlist-frontend`) and a GitHub release with the Compose file, `env.example`, web package and checksums. Tags with a suffix such as `v1.1.0-rc.1` become pre-releases and leave `latest` alone.
+Every file `release-notes/vX.Y.Z.md` describes one release: the commit (`current` = the pushed state) and title at the top, the notes below. Once it is on `main`, `publish-releases.yml` runs the CI, creates missing releases with their tags and uses `release.yml` to build multi-arch images (GHCR) and packages for all platforms. `latest` always points to the highest version, except pre-releases such as `v1.2.0-rc.1`. Failed builds can be repeated under *Actions → Release → Run workflow* with the tag.
 
-```bash
-git tag v1.0.0 && git push origin v1.0.0
-```
+Also raise the version in `frontend/pubspec.yaml`, `frontend/lib/core/constants.dart`, `backend/pb_hooks/lib/version.js` and both Dockerfiles first (default for your own builds).
 
 New GHCR packages start out private. After the first release, set both packages to public once under *Package settings → Change visibility*, otherwise `docker compose pull` fails without a login.
 
@@ -200,7 +200,9 @@ frontend/
   lib/shared/            Reusable widgets, form fields, navigation
   lib/l10n/              Translations (ARB files per area, generated code)
   assets/                Icons, logo, placeholders, font, import/recipe data
-deploy/                  Compose file for prebuilt images
+deploy/                  Compose file for prebuilt images, start scripts without Docker
+release-notes/           One file per release
+tool/                    Build and test packages
 docs/API.md              REST API and MCP
 docs/images/             Screenshots (en, de)
 docker-compose.yml       Compose file for building from source
