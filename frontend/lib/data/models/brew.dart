@@ -1,3 +1,4 @@
+import '../../core/brew_math.dart';
 import 'enums.dart';
 import 'json_utils.dart';
 
@@ -5,6 +6,7 @@ class Brew {
   const Brew({
     this.id = '',
     required this.coffeeId,
+    this.bagId,
     this.recipeId,
     required this.brewedAt,
     this.method = BrewMethod.v60,
@@ -22,10 +24,20 @@ class Brew {
     this.aroma = 0,
     this.notes = '',
     this.stockDeductedG,
+    this.equipmentIds = const [],
+    this.tdsPct,
+    this.beverageG,
+    this.waterRecipe = '',
+    this.waterHardnessDh,
+    this.pressureBar,
+    this.preinfusionSec,
   });
 
   final String id;
   final String coffeeId;
+
+  /// Verwendete Packung; leer lassen, dann wählt der Server die nächste.
+  final String? bagId;
   final String? recipeId;
   final DateTime brewedAt;
   final BrewMethod method;
@@ -44,10 +56,29 @@ class Brew {
   final String notes;
 
   /// Menge, die diese Brühung tatsächlich vom Bestand abgezogen hat (≤ Dosis).
+  /// Wird vom Server verwaltet und nie gesendet.
   final double? stockDeductedG;
 
-  /// Was beim Löschen/Bearbeiten zurückgebucht wird (ältere Daten: die Dosis).
-  double get refundableG => stockDeductedG ?? doseG;
+  /// Verwendete Geräte.
+  final List<String> equipmentIds;
+
+  /// Gemessene Stärke in Prozent (Refraktometer).
+  final double? tdsPct;
+
+  /// Gewogene Getränkemenge; ohne Angabe wird sie geschätzt.
+  final double? beverageG;
+
+  /// Wasser oder Wasserrezept, z. B. „Third Wave Water“.
+  final String waterRecipe;
+  final double? waterHardnessDh;
+
+  /// Nur Espresso.
+  final double? pressureBar;
+  final int? preinfusionSec;
+
+  /// Extraktion in Prozent, `null` ohne TDS-Messung.
+  double? get extractionPct =>
+      BrewMath.extraction(tdsPct: tdsPct, doseG: doseG, waterG: waterG, beverageG: beverageG, espresso: method.isEspresso);
 
   /// Wird nie gespeichert vertraut, sondern immer aus Wasser/Dosis berechnet.
   double get ratio => doseG <= 0 ? 0 : waterG / doseG;
@@ -58,9 +89,13 @@ class Brew {
   String get grindLabel =>
       [grinder, grindSetting].where((e) => e.isNotEmpty).join(': ');
 
+  /// PocketBase speichert leere Zahlenfelder als 0.
+  static double? _positive(Object? v) => (asDouble(v) ?? 0) > 0 ? asDouble(v) : null;
+
   factory Brew.fromJson(Map<String, dynamic> j) => Brew(
         id: asString(j['id']),
         coffeeId: asString(j['coffee_id']),
+        bagId: asNullableString(j['bag_id']),
         recipeId: asNullableString(j['recipe_id']),
         brewedAt: asDate(j['brewed_at']) ?? asDate(j['created']) ?? DateTime.now(),
         method: BrewMethod.fromApi(asNullableString(j['method'])),
@@ -78,10 +113,18 @@ class Brew {
         aroma: asInt(j['aroma']) ?? 0,
         notes: asString(j['notes']),
         stockDeductedG: asDouble(j['stock_deducted_g']),
+        equipmentIds: asStringList(j['equipment_ids']),
+        tdsPct: _positive(j['tds_pct']),
+        beverageG: _positive(j['beverage_g']),
+        waterHardnessDh: _positive(j['water_hardness_dh']),
+        pressureBar: _positive(j['pressure_bar']),
+        waterRecipe: asString(j['water_recipe']),
+        preinfusionSec: _positive(j['preinfusion_sec'])?.round(),
       );
 
   Map<String, dynamic> toJson() => {
         'coffee_id': coffeeId,
+        'bag_id': bagId ?? '',
         'recipe_id': recipeId ?? '',
         'brewed_at': dateToApi(brewedAt),
         'method': method.api,
@@ -99,7 +142,13 @@ class Brew {
         'bitterness': bitterness,
         'aroma': aroma,
         'notes': notes,
-        'stock_deducted_g': ?stockDeductedG,
+        'equipment_ids': equipmentIds,
+        'tds_pct': tdsPct,
+        'beverage_g': beverageG,
+        'water_hardness_dh': waterHardnessDh,
+        'pressure_bar': pressureBar,
+        'water_recipe': waterRecipe,
+        'preinfusion_sec': preinfusionSec,
       };
 }
 
@@ -115,6 +164,11 @@ class BrewDraft {
     this.grinder,
     this.grindSetting,
     this.brewTimeSec,
+    this.equipmentIds,
+    this.waterRecipe,
+    this.waterHardnessDh,
+    this.pressureBar,
+    this.preinfusionSec,
   });
 
   final String? coffeeId;
@@ -126,6 +180,11 @@ class BrewDraft {
   final String? grinder;
   final String? grindSetting;
   final int? brewTimeSec;
+  final List<String>? equipmentIds;
+  final String? waterRecipe;
+  final double? waterHardnessDh;
+  final double? pressureBar;
+  final int? preinfusionSec;
 
   factory BrewDraft.fromBrew(Brew b) => BrewDraft(
         coffeeId: b.coffeeId,
@@ -137,5 +196,10 @@ class BrewDraft {
         grinder: b.grinder,
         grindSetting: b.grindSetting,
         brewTimeSec: b.brewTimeSec,
+        equipmentIds: b.equipmentIds,
+        waterRecipe: b.waterRecipe,
+        waterHardnessDh: b.waterHardnessDh,
+        pressureBar: b.pressureBar,
+        preinfusionSec: b.preinfusionSec,
       );
 }

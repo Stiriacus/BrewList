@@ -122,5 +122,45 @@
   "brewsSectionRating": "Bewertung & Sensorik",
   "brewsNotesHint": "Geschmackseindrücke, Anpassungen für das nächste Mal…",
   "brewsSaveBrew": "Brühung speichern",
-  "brewsNotRated": "nicht bewertet"
+  "brewsNotRated": "nicht bewertet",
+  "brewsBag": "Packung",
+  "brewsBagAuto": "Automatisch (offene, älteste zuerst)",
+  "brewsBagRoasted": "geröstet {date}",
+  "@brewsBagRoasted": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsSearchHint": "Notizen, Kaffee, Rezept oder Mühle suchen…",
+  "brewsClearSearch": "Suche löschen",
+  "brewsPeriodAll": "Alle Zeiten",
+  "brewsPeriodDays": "Letzte {days} Tage",
+  "@brewsPeriodDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsPeriodYear": "Dieses Jahr",
+  "brewsPeriodCustom": "Zeitraum wählen …",
+  "brewsSectionMeasurements": "Messwerte (optional)",
+  "brewsBeverage": "Getränkemenge",
+  "brewsBeverageEstimated": "Getränkemenge geschätzt",
+  "brewsExtraction": "Extraktion",
+  "brewsExtractionValue": "Extraktion: {value} %",
+  "@brewsExtractionValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsWaterRecipe": "Wasser / Wasserrezept",
+  "brewsWaterRecipeHint": "z. B. Volvic, Third Wave Water",
+  "brewsWaterHardness": "Wasserhärte",
+  "brewsPressure": "Druck",
+  "brewsPreinfusion": "Preinfusion"
 }

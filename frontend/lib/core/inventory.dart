@@ -1,121 +1,62 @@
+import 'dart:math' as math;
+
 import '../data/models/coffee.dart';
 import '../data/models/enums.dart';
 import '../l10n/l10n.dart';
 
-/// Ergebnis einer Bestandsänderung für eine Kaffeesorte.
-class StockChange {
-  const StockChange({required this.coffeeId, required this.remainingG, required this.status, required this.depleted});
+/// Abschnitt im Leben einer Packung.
+enum FreshStage { unknown, frozen, resting, peak, fading, old }
 
-  final String coffeeId;
-  final double remainingG;
-  final CoffeeStatus status;
-
-  /// `true`, wenn der Bestand durch diese Änderung auf ≤ 0 g gefallen ist.
-  final bool depleted;
-}
-
-/// Ergebnis einer Brühungs-Änderung: neue Bestände und die tatsächlich
-/// abgezogene Menge (kann bei zu wenig Restbestand kleiner als die Dosis sein).
-class InventoryResult {
-  const InventoryResult(this.changes, this.deductedG);
-
-  final List<StockChange> changes;
-
-  /// Menge, die der neuen Sorte wirklich abgezogen wurde – wird an der
-  /// Brühung gespeichert, damit Bearbeiten/Löschen exakt diese Menge zurückbucht.
-  final double deductedG;
-}
-
-/// Reine Bestandslogik: Brühungen ziehen ihre Dosis von `remaining_g` ab.
-abstract final class Inventory {
-  /// Berechnet die neuen Bestände, wenn eine Brühung angelegt, geändert oder
-  /// gelöscht wird. `old*` ist der vorherige Zustand (null beim Anlegen),
-  /// `new*` der neue Zustand (null beim Löschen).
-  ///
-  /// [oldDeductedG] ist die Menge, die die Brühung beim letzten Speichern
-  /// wirklich abgezogen hat; nur diese wird zurückgebucht. So entsteht kein
-  /// Kaffee aus dem Nichts, wenn eine Brühung mehr Dosis hatte als Bestand da war.
-  /// Wechselt die Brühung die Sorte, bekommt die alte Sorte ihre Menge zurück
-  /// und die neue wird belastet.
-  static InventoryResult apply({
-    required Map<String, Coffee> coffees,
-    String? oldCoffeeId,
-    double oldDeductedG = 0,
-    String? newCoffeeId,
-    double newDoseG = 0,
-  }) {
-    final oldId = (oldCoffeeId?.isEmpty ?? true) ? null : oldCoffeeId;
-    final newId = (newCoffeeId?.isEmpty ?? true) ? null : newCoffeeId;
-    final changes = <StockChange>[];
-    var deducted = 0.0;
-
-    for (final id in {oldId, newId}.whereType<String>()) {
-      final c = coffees[id];
-      if (c == null) continue;
-      final refund = id == oldId ? oldDeductedG : 0.0;
-      final want = id == newId ? newDoseG : 0.0;
-      if (refund == 0 && want == 0) continue;
-      final available = c.remainingG + refund;
-      final take = want <= 0 ? 0.0 : (want < available ? want : (available < 0 ? 0.0 : available));
-      if (id == newId) deducted = _round1(take);
-      final remaining = _round1(available - take);
-
-      var status = c.status;
-      // Eine Brühung aus dem Vorrat öffnet die Packung automatisch.
-      if (want > 0 && status == CoffeeStatus.stock) status = CoffeeStatus.active;
-      // Gibt eine Korrektur Bestand zurück, wird eine leere Packung wieder aktiv.
-      if (status == CoffeeStatus.empty && remaining > c.remainingG && remaining > 0) status = CoffeeStatus.active;
-      final depleted = want > 0 && remaining <= 0 && c.remainingG + refund - want <= 0;
-      if (remaining == c.remainingG && status == c.status) continue;
-      changes.add(StockChange(
-        coffeeId: id,
-        remainingG: remaining,
-        status: status,
-        depleted: depleted,
-      ));
-    }
-    return InventoryResult(changes, deducted);
-  }
-
-  /// Bequemlichkeits-Variante, die nur die Bestandsänderungen liefert.
-  static List<StockChange> applyBrewChange({
-    required Map<String, Coffee> coffees,
-    String? oldCoffeeId,
-    double oldDoseG = 0,
-    String? newCoffeeId,
-    double newDoseG = 0,
-  }) =>
-      apply(
-        coffees: coffees,
-        oldCoffeeId: oldCoffeeId,
-        oldDeductedG: oldDoseG,
-        newCoffeeId: newCoffeeId,
-        newDoseG: newDoseG,
-      ).changes;
-
-  static double _round1(double v) => (v * 10).roundToDouble() / 10;
-}
-
-/// Röstfrische: Warnung, wenn das Röstdatum älter als [warnAfterDays] ist.
+/// Röstfrische mit Trinkfenster. Eingefrorene Zeit zählt nicht als Alterung.
 abstract final class Freshness {
+  /// Warnung, wenn der Kaffee wirksam älter ist.
   static const warnAfterDays = 90;
 
-  static int? daysSinceRoast(Coffee c, {DateTime? now}) {
-    if (c.roastDate == null) return null;
-    final n = now ?? DateTime.now();
-    final a = DateTime(c.roastDate!.year, c.roastDate!.month, c.roastDate!.day);
-    final b = DateTime(n.year, n.month, n.day);
-    return b.difference(a).inDays;
+  static int _days(DateTime from, DateTime to) =>
+      DateTime.utc(to.year, to.month, to.day).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+
+  /// Kalendertage seit der Röstung.
+  static int? daysSinceRoast(Coffee c, {DateTime? now}) =>
+      c.roastDate == null ? null : _days(c.roastDate!, now ?? DateTime.now());
+
+  /// Wirksames Alter in Tagen: Kalendertage ohne die Zeit im Gefrierfach.
+  static int? age(Coffee c, {DateTime? now}) {
+    final b = c.bag;
+    final total = daysSinceRoast(c, now: now);
+    if (b == null || total == null) return total;
+    var frozen = b.frozenDays;
+    if (b.frozenAt != null) frozen += math.max(0, _days(b.frozenAt!, now ?? DateTime.now()));
+    return total < 0 ? total : math.max(0, total - frozen.round());
   }
 
-  /// Nur aktive und vorrätige Packungen werden gewarnt, leere nicht.
-  static bool needsWarning(Coffee c, {DateTime? now}) {
-    if (c.status == CoffeeStatus.empty) return false;
-    final d = daysSinceRoast(c, now: now);
-    return d != null && d > warnAfterDays;
+  /// Trinkfenster in Tagen nach der Röstung: eigenes der Sorte oder nach
+  /// Röstgrad. Helle Röstungen brauchen länger und halten länger.
+  static (int from, int to) window(Coffee c) {
+    final (from, to) = switch (c.roastLevel) {
+      RoastLevel.light => (10, 42),
+      RoastLevel.dark => (4, 28),
+      _ => (7, 35),
+    };
+    final f = c.peakFromDays ?? from;
+    return (f, math.max(f, c.peakToDays ?? to));
   }
 
-  /// Grobe Einordnung des Röstalters für die Anzeige.
+  static FreshStage stageOf(Coffee c, {DateTime? now}) {
+    if (c.bag?.isFrozen ?? false) return FreshStage.frozen;
+    final d = age(c, now: now);
+    if (d == null) return FreshStage.unknown;
+    final (from, to) = window(c);
+    if (d < from) return FreshStage.resting;
+    if (d <= to) return FreshStage.peak;
+    return d > warnAfterDays ? FreshStage.old : FreshStage.fading;
+  }
+
+  /// Nur aktive und vorrätige Packungen werden gewarnt, leere und
+  /// eingefrorene nicht.
+  static bool needsWarning(Coffee c, {DateTime? now}) =>
+      c.status != CoffeeStatus.empty && !(c.bag?.isFrozen ?? false) && (age(c, now: now) ?? 0) > warnAfterDays;
+
+  /// Röstalter für die Anzeige.
   static String label(Coffee c, {DateTime? now}) {
     final d = daysSinceRoast(c, now: now);
     if (d == null) return l10n.coreFreshnessUnknown;
@@ -124,13 +65,18 @@ abstract final class Freshness {
     return l10n.coreFreshnessDaysAgo(d);
   }
 
+  /// Kurze Einordnung, z. B. „Ruht noch 3 Tage“.
   static String stage(Coffee c, {DateTime? now}) {
-    final d = daysSinceRoast(c, now: now);
-    if (d == null) return '';
-    if (d < 5) return l10n.coreStageDegassing;
-    if (d <= 35) return l10n.coreStageOptimal;
-    if (d <= warnAfterDays) return l10n.coreStageGood;
-    return l10n.coreStageOver('$warnAfterDays');
+    final d = age(c, now: now) ?? 0;
+    final (from, to) = window(c);
+    return switch (stageOf(c, now: now)) {
+      FreshStage.unknown => '',
+      FreshStage.frozen => l10n.coreStageFrozen,
+      FreshStage.resting => l10n.coreStageResting(from - d),
+      FreshStage.peak => l10n.coreStagePeak(to - d),
+      FreshStage.fading => l10n.coreStageFading,
+      FreshStage.old => l10n.coreStageOver('$warnAfterDays'),
+    };
   }
 }
 

@@ -232,6 +232,69 @@ class AppLocalizationsEn extends AppLocalizations {
   String get brewsNotRated => 'not rated';
 
   @override
+  String get brewsBag => 'Bag';
+
+  @override
+  String get brewsBagAuto => 'Automatic (open, oldest first)';
+
+  @override
+  String brewsBagRoasted(String date) {
+    return 'roasted $date';
+  }
+
+  @override
+  String get brewsSearchHint => 'Search notes, coffee, recipe or grinder…';
+
+  @override
+  String get brewsClearSearch => 'Clear search';
+
+  @override
+  String get brewsPeriodAll => 'Any time';
+
+  @override
+  String brewsPeriodDays(String days) {
+    return 'Last $days days';
+  }
+
+  @override
+  String get brewsPeriodYear => 'This year';
+
+  @override
+  String get brewsPeriodCustom => 'Choose dates …';
+
+  @override
+  String get brewsSectionMeasurements => 'Measurements (optional)';
+
+  @override
+  String get brewsBeverage => 'Beverage weight';
+
+  @override
+  String get brewsBeverageEstimated => 'beverage weight estimated';
+
+  @override
+  String get brewsExtraction => 'Extraction';
+
+  @override
+  String brewsExtractionValue(String value) {
+    return 'Extraction: $value %';
+  }
+
+  @override
+  String get brewsWaterRecipe => 'Water / water recipe';
+
+  @override
+  String get brewsWaterRecipeHint => 'e.g. Volvic, Third Wave Water';
+
+  @override
+  String get brewsWaterHardness => 'Water hardness';
+
+  @override
+  String get brewsPressure => 'Pressure';
+
+  @override
+  String get brewsPreinfusion => 'Preinfusion';
+
+  @override
   String coffeesOpened(String name) {
     return 'Opened “$name”';
   }
@@ -615,6 +678,172 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get coffeesBags => 'Bags';
+
+  @override
+  String get coffeesBagAdd => 'Add bag';
+
+  @override
+  String get coffeesBagEdit => 'Edit bag';
+
+  @override
+  String coffeesBagAdded(String name) {
+    return 'Bag added to “$name”';
+  }
+
+  @override
+  String get coffeesBagDeleteTitle => 'Delete bag?';
+
+  @override
+  String get coffeesBagDeleteMessage =>
+      'Brews from this bag stay in the log. Tip: mark used-up bags as empty instead, so the purchase price keeps counting in the statistics.';
+
+  @override
+  String get coffeesBagDeleted => 'Bag deleted';
+
+  @override
+  String get coffeesBagsNone => 'No bags in stock.';
+
+  @override
+  String coffeesBagsShowEmpty(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count empty bags',
+      one: 'Show 1 empty bag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coffeesBagsHideEmpty => 'Hide empty bags';
+
+  @override
+  String get coffeesFreeze => 'Freeze';
+
+  @override
+  String get coffeesThaw => 'Thaw';
+
+  @override
+  String coffeesFrozen(String name) {
+    return '“$name” frozen, its age is on hold';
+  }
+
+  @override
+  String coffeesThawed(String name) {
+    return '“$name” thawed';
+  }
+
+  @override
+  String get coffeesPeakTitle => 'Peak window';
+
+  @override
+  String coffeesPeakWindow(String from, String to) {
+    return 'Day $from–$to';
+  }
+
+  @override
+  String get coffeesPeakFrom => 'From';
+
+  @override
+  String get coffeesPeakTo => 'To';
+
+  @override
+  String get coffeesDaysUnit => 'days after roasting';
+
+  @override
+  String get coffeesPeakHelper =>
+      'Leave empty for the default of the roast level.';
+
+  @override
+  String get coffeesPeakInvalid => '1 to 730 days';
+
+  @override
+  String get coffeesPeakOrder => 'Must be after the start';
+
+  @override
+  String get coffeesAdjustTitle => 'Adjust stock';
+
+  @override
+  String coffeesAdjustCurrent(String name, String amount) {
+    return '$name: $amount left';
+  }
+
+  @override
+  String get coffeesAdjustAmount => 'Amount removed';
+
+  @override
+  String get coffeesAdjustNewRemaining => 'Actual amount left';
+
+  @override
+  String get coffeesAdjustNote => 'Note (optional)';
+
+  @override
+  String coffeesAdjustDone(String amount) {
+    return 'Stock adjusted, $amount left';
+  }
+
+  @override
+  String get coffeesAdjustUndo => 'Undo';
+
+  @override
+  String get coffeesAdjustUndone => 'Adjustment undone';
+
+  @override
+  String get coffeesAdjustments => 'Stock adjustments';
+
+  @override
+  String coffeesAdjustShowAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show all $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coffeesReasonDialIn => 'Dialing in';
+
+  @override
+  String get coffeesReasonSpilled => 'Spilled';
+
+  @override
+  String get coffeesReasonGifted => 'Given away';
+
+  @override
+  String get coffeesReasonCorrection => 'Correction';
+
+  @override
+  String get coffeesReasonOther => 'Other';
+
+  @override
+  String coffeesSortBy(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String get coffeesSortStandard => 'Status and favorites';
+
+  @override
+  String get coffeesSortName => 'Name';
+
+  @override
+  String get coffeesSortRoastNewest => 'Freshest roast first';
+
+  @override
+  String get coffeesSortRoastOldest => 'Oldest roast first';
+
+  @override
+  String get coffeesSortRating => 'Best rating first';
+
+  @override
+  String get coffeesSortRemaining => 'Most left first';
+
+  @override
+  String get coffeesSortLastBrewed => 'Recently brewed';
+
+  @override
   String get appTitle => 'BrewList';
 
   @override
@@ -722,18 +951,38 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get coreStageDegassing => 'Degassing';
-
-  @override
-  String get coreStageOptimal => 'Optimal';
-
-  @override
-  String get coreStageGood => 'Good';
-
-  @override
   String coreStageOver(String days) {
     return 'Over $days days';
   }
+
+  @override
+  String get coreStageFrozen => 'Frozen';
+
+  @override
+  String coreStageResting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ready in $count days',
+      one: 'Ready in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String coreStagePeak(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'At its peak, $count days left',
+      one: 'At its peak, 1 day left',
+      zero: 'Peak window ends today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coreStageFading => 'Past its peak';
 
   @override
   String get dataMethodVollautomat => 'Bean-to-cup';
@@ -922,6 +1171,185 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dataLocationDenied => 'denied';
 
   @override
+  String get dataCsvExtraction => 'Extraction (%)';
+
+  @override
+  String get dataCsvBeverage => 'Beverage (g)';
+
+  @override
+  String get dataCsvWaterRecipe => 'Water';
+
+  @override
+  String get dataCsvHardness => 'Water hardness (°dH)';
+
+  @override
+  String get dataCsvPressure => 'Pressure (bar)';
+
+  @override
+  String get dataCsvPreinfusion => 'Preinfusion (s)';
+
+  @override
+  String get equipmentTitle => 'Equipment & maintenance';
+
+  @override
+  String get equipmentManage => 'Manage equipment & maintenance';
+
+  @override
+  String get equipmentAdd => 'Add equipment';
+
+  @override
+  String get equipmentEmpty => 'No equipment yet';
+
+  @override
+  String get equipmentEmptyMessage =>
+      'Add your grinder, brewer or kettle to select them for brews and get maintenance reminders.';
+
+  @override
+  String get equipmentType => 'Type';
+
+  @override
+  String get equipmentName => 'Name';
+
+  @override
+  String get equipmentNameRequired => 'Please enter a name';
+
+  @override
+  String get equipmentNotes => 'Notes';
+
+  @override
+  String get equipmentTypeGrinder => 'Grinder';
+
+  @override
+  String get equipmentTypeBrewer => 'Brewer';
+
+  @override
+  String get equipmentTypeMachine => 'Espresso machine';
+
+  @override
+  String get equipmentTypeKettle => 'Kettle';
+
+  @override
+  String get equipmentTypeScale => 'Scale';
+
+  @override
+  String get equipmentTypeFilter => 'Filter';
+
+  @override
+  String get equipmentTypeOther => 'Other';
+
+  @override
+  String get equipmentTaskClean => 'Clean';
+
+  @override
+  String get equipmentTaskBackflush => 'Backflush';
+
+  @override
+  String get equipmentTaskDescale => 'Descale';
+
+  @override
+  String get equipmentSuggestTasks => 'Create maintenance reminders';
+
+  @override
+  String equipmentEveryDays(String task, String days) {
+    return '$task every $days days';
+  }
+
+  @override
+  String equipmentUses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count brews',
+      one: '1 brew',
+      zero: 'not used yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipmentDeleteTitle(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String get equipmentDeleteMessage =>
+      'Its maintenance reminders are deleted too. Brews are kept.';
+
+  @override
+  String get equipmentDeleted => 'Equipment deleted';
+
+  @override
+  String get equipmentTaskAdd => 'Add reminder';
+
+  @override
+  String get equipmentTaskTitle => 'Task';
+
+  @override
+  String get equipmentTaskMenu => 'More actions';
+
+  @override
+  String get equipmentIntervalDays => 'Every … days';
+
+  @override
+  String get equipmentIntervalBrews => 'Every … brews';
+
+  @override
+  String get equipmentIntervalHelper =>
+      'One is enough. With both set, whichever comes first counts.';
+
+  @override
+  String get equipmentIntervalInvalid => 'Please enter a whole number';
+
+  @override
+  String get equipmentIntervalRequired => 'Enter days or brews';
+
+  @override
+  String get equipmentMarkDone => 'Done';
+
+  @override
+  String equipmentTaskDone(String task) {
+    return '“$task” done, the interval starts over';
+  }
+
+  @override
+  String equipmentLastDone(String date) {
+    return 'last done $date';
+  }
+
+  @override
+  String get equipmentDue => 'Due now';
+
+  @override
+  String equipmentDueInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'in $count days',
+      one: 'in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipmentDueInBrews(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'after $count brews',
+      one: 'after 1 brew',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipmentHint(String items) {
+    return 'Maintenance due: $items';
+  }
+
+  @override
+  String get equipmentUsed => 'Equipment used';
+
+  @override
   String get insightsPeriodWeek => '7 days';
 
   @override
@@ -1087,6 +1515,30 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get loginPassword => 'Password';
+
+  @override
+  String get loginSubmit => 'Log in';
+
+  @override
+  String get loginLogout => 'Log out';
+
+  @override
+  String get loginWrongPassword => 'Wrong password.';
+
+  @override
+  String get loginTooManyAttempts => 'Too many attempts. Please wait a minute.';
+
+  @override
+  String get loginFailed => 'The server cannot be reached.';
+
+  @override
+  String get loginShowPassword => 'Show password';
+
+  @override
+  String get loginHidePassword => 'Hide password';
 
   @override
   String get recipesTitle => 'Calculator & recipes';
@@ -1279,6 +1731,103 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recipesAddPhase => 'Add step';
 
   @override
+  String get shareAction => 'Share';
+
+  @override
+  String shareTitle(String name) {
+    return 'Share “$name”';
+  }
+
+  @override
+  String get shareQr => 'QR code containing the recipe';
+
+  @override
+  String get shareQrTooLong =>
+      'The recipe is too long for a QR code. The link still works.';
+
+  @override
+  String get shareCopyLink => 'Copy link';
+
+  @override
+  String get shareLinkCopied => 'Link copied';
+
+  @override
+  String get shareLinkHint =>
+      'The recipe is part of the link. In another BrewList, paste it under “Import recipes”.';
+
+  @override
+  String get shareSchema => 'Recipe apps (schema.org)';
+
+  @override
+  String get shareSchemaHint =>
+      'JSON for Mealie, Nextcloud Cookbook, Tandoor and others';
+
+  @override
+  String get shareTandoor => 'Tandoor export';
+
+  @override
+  String get shareTandoorHint => 'ZIP for Tandoor’s file import';
+
+  @override
+  String get shareBrewList => 'BrewList file';
+
+  @override
+  String get shareBrewListHint => 'To keep or to use in another BrewList';
+
+  @override
+  String get importTitle => 'Import recipes';
+
+  @override
+  String get importHint =>
+      'From BrewList, Tandoor, Mealie, Nextcloud Cookbook or the source code of a recipe page.';
+
+  @override
+  String get importPaste => 'Paste a BrewList link, JSON or HTML';
+
+  @override
+  String get importChooseFile => 'Choose file (JSON, HTML, ZIP)';
+
+  @override
+  String get importPreview => 'Preview';
+
+  @override
+  String importSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count recipes',
+      one: 'Add recipe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count recipes added',
+      one: 'Recipe added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importNothingFound => 'No readable recipe was found in there.';
+
+  @override
+  String get importWarnDose => 'No coffee dose found, assumed 15 g';
+
+  @override
+  String get importWarnWater => 'No water amount found';
+
+  @override
+  String get importWarnTimes => 'Steps without a time were set to 30 s';
+
+  @override
+  String get importWarnMethod => 'Method not recognised';
+
+  @override
   String get roastersAdd => 'Add roaster';
 
   @override
@@ -1451,10 +2000,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsEquipmentTitle => 'Equipment & sources';
 
   @override
-  String get settingsEquipmentSubtitle => 'Defaults for new brews';
+  String get settingsEquipmentSubtitle =>
+      'Defaults for new brews, shared across all devices';
 
   @override
-  String get settingsSaved => 'Settings saved (on this device only)';
+  String get settingsSaved => 'Settings saved';
 
   @override
   String get settingsDefaultGrinder => 'Default grinder';
@@ -1487,7 +2037,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsServerUrlHelper =>
-      'Leave empty if the app and backend run behind the same Nginx.';
+      'Applies to this device only. Leave empty when the app is served through Nginx.';
 
   @override
   String get settingsExternalApi => 'External coffee API (optional)';
@@ -1570,9 +2120,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDemoDone => 'Demo data created';
 
   @override
-  String get settingsExportJson => 'Full backup (.json)';
-
-  @override
   String get settingsExportBrews => 'Brews (.csv)';
 
   @override
@@ -1631,6 +2178,89 @@ class AppLocalizationsEn extends AppLocalizations {
   String settingsAppearanceSystemHint(String mode) {
     return 'Follows your device setting (currently: $mode).';
   }
+
+  @override
+  String get settingsBackupCreate => 'Download backup (with photos)';
+
+  @override
+  String get settingsBackupCreating => 'Creating backup …';
+
+  @override
+  String settingsBackupCreated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Backup with $count photos created',
+      one: 'Backup with 1 photo created',
+      zero: 'Backup created',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsRestore => 'Restore backup';
+
+  @override
+  String get settingsRestoreTitle => 'Restore backup?';
+
+  @override
+  String settingsRestoreContent(
+    String date,
+    String coffees,
+    String brews,
+    String recipes,
+    String photos,
+  ) {
+    return 'Backup from $date: $coffees coffees, $brews brews, $recipes recipes, $photos photos.';
+  }
+
+  @override
+  String get settingsRestoreMerge => 'Merge';
+
+  @override
+  String get settingsRestoreMergeHint =>
+      'Matching entries are overwritten, newer ones are kept.';
+
+  @override
+  String get settingsRestoreReplace => 'Replace everything';
+
+  @override
+  String get settingsRestoreReplaceHint =>
+      'Deletes everything that is not in the backup.';
+
+  @override
+  String get settingsRestoreConfirm => 'Restore';
+
+  @override
+  String get settingsRestoreRunning => 'Restoring backup …';
+
+  @override
+  String settingsRestoreDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries restored',
+      one: '1 entry restored',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsRestoreImagesFailed(String count, String failed) {
+    return '$count entries restored, $failed photos could not be uploaded.';
+  }
+
+  @override
+  String settingsRestoreFailed(String error) {
+    return 'Restore failed, nothing was changed: $error';
+  }
+
+  @override
+  String get settingsRestoreInvalid => 'This is not a BrewList backup.';
+
+  @override
+  String get settingsSavedLocally =>
+      'Saved on this device only, the server cannot be reached.';
 
   @override
   String sharedStarsHalf(String value) {
@@ -1831,4 +2461,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timerFinish => 'Finish & log';
+
+  @override
+  String timerNext(String seconds, String title) {
+    return '$seconds s left → $title';
+  }
+
+  @override
+  String get timerSoundOn => 'Turn sounds on';
+
+  @override
+  String get timerSoundOff => 'Turn sounds off';
 }

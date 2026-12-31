@@ -7,12 +7,15 @@ import '../../core/theme.dart';
 import '../../data/models/coffee.dart';
 import '../../data/models/enums.dart';
 import '../../data/repository.dart';
+import '../../data/settings_store.dart';
 import '../../l10n/l10n.dart';
 import '../../shared/responsive_scaffold.dart';
 import '../../shared/widgets.dart';
 import 'coffee_actions.dart';
 import 'coffee_cards.dart';
 import 'coffee_detail.dart';
+import 'coffee_providers.dart';
+import 'coffee_sort.dart';
 
 enum CoffeeFilter {
   all,
@@ -37,8 +40,8 @@ enum CoffeeFilter {
 
   bool test(Coffee c) => switch (this) {
         all => true,
-        active => c.status == CoffeeStatus.active,
-        stock => c.status == CoffeeStatus.stock,
+        active => c.bags.any((b) => b.status == CoffeeStatus.active),
+        stock => c.bags.any((b) => b.status == CoffeeStatus.stock),
         empty => c.status == CoffeeStatus.empty,
         favorites => c.isFavorite,
         light => c.roastLevel == RoastLevel.light,
@@ -62,6 +65,7 @@ class _CoffeesScreenState extends ConsumerState<CoffeesScreen> {
   late bool _shelf = widget.initialView == 'shelf';
   String? _roasterId;
   String? _selectedId;
+  CoffeeSort _sort = CoffeeSort.standard;
 
   @override
   void initState() {
@@ -91,18 +95,14 @@ class _CoffeesScreenState extends ConsumerState<CoffeesScreen> {
           .toLowerCase();
       return q.split(RegExp(r'\s+')).every(hay.contains);
     }).toList()
-      ..sort((a, b) {
-        // Aktiv vor Vorrat vor Leer, Favoriten zuerst.
-        final s = a.status.index.compareTo(b.status.index);
-        if (s != 0) return s;
-        if (a.isFavorite != b.isFavorite) return a.isFavorite ? -1 : 1;
-        return a.name.toLowerCase().compareTo(b.name.toLowerCase());
-      });
+      ..sort((a, b) => _sort.compare(a, b, ref.read(coffeeStatsProvider)));
   }
 
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(coffeesProvider);
+    _sort = CoffeeSort.fromName(ref.watch(settingsProvider.select((s) => s.coffeeSort)));
+    final stats = ref.watch(coffeeStatsProvider);
     final wide = isWide(context);
     final actions = CoffeeActions(context, ref);
     final roaster = _roasterId == null ? null : ref.watch(roasterMapProvider)[_roasterId];
@@ -122,6 +122,16 @@ class _CoffeesScreenState extends ConsumerState<CoffeesScreen> {
             title: _shelf ? l.coffeesMyStock : l.coffeesListTitle,
             trailingIcon: Icon(Icons.coffee, color: KColors.copper, size: 22),
             actions: [
+              PopupMenuButton<CoffeeSort>(
+                tooltip: l.coffeesSortBy(_sort.label),
+                icon: Badge(isLabelVisible: _sort != CoffeeSort.standard, smallSize: 8, backgroundColor: KColors.copper, child: const Icon(Icons.sort)),
+                initialValue: _sort,
+                onSelected: (v) => ref.read(settingsProvider.notifier).update(ref.read(settingsProvider).copyWith(coffeeSort: v.name)),
+                itemBuilder: (_) => [
+                  for (final o in CoffeeSort.values)
+                    CheckedPopupMenuItem(value: o, checked: o == _sort, child: Text(o.label)),
+                ],
+              ),
               SegmentedButton<bool>(
                 showSelectedIcon: false,
                 segments: [
@@ -175,7 +185,7 @@ class _CoffeesScreenState extends ConsumerState<CoffeesScreen> {
                     action: FilledButton.icon(onPressed: actions.add, icon: const Icon(Icons.add), label: Text(l.coffeesAdd)),
                   );
                 }
-                return _shelf ? _ShelfBoard(coffees: _apply(all), onOpen: _open) : _catalog(all, wide);
+                return _shelf ? _ShelfBoard(coffees: _apply(all), compare: (a, b) => _sort.compare(a, b, stats), onOpen: _open) : _catalog(all, wide);
               },
             ),
           ),
@@ -297,8 +307,9 @@ class _SearchField extends StatelessWidget {
 
 /// 3-Spalten-Board (Tablet/Desktop) bzw. Tabs (Handy).
 class _ShelfBoard extends StatelessWidget {
-  const _ShelfBoard({required this.coffees, required this.onOpen});
+  const _ShelfBoard({required this.coffees, required this.compare, required this.onOpen});
   final List<Coffee> coffees;
+  final Comparator<Coffee> compare;
   final ValueChanged<Coffee> onOpen;
 
   // (Status, Spaltentitel, Kurzname für Tabs, Icon)
@@ -308,7 +319,15 @@ class _ShelfBoard extends StatelessWidget {
         (CoffeeStatus.empty, l.coffeesShelfEmpty, l.coffeesShelfEmptyShort, Icons.archive_outlined),
       ];
 
-  List<Coffee> _of(CoffeeStatus s) => coffees.where((c) => c.status == s).toList();
+  /// Eine Karte je Packung; leere Packungen nur, wenn die Sorte sonst nichts
+  /// mehr hat (je Sorte höchstens eine).
+  List<Coffee> _of(CoffeeStatus s) => [
+        for (final c in coffees)
+          if (s == CoffeeStatus.empty) ...[if (c.status == CoffeeStatus.empty) c]
+          else
+            for (final b in c.bags)
+              if (b.status == s) c.focus(b),
+      ]..sort(compare);
 
   Widget _list(AppLocalizations l, CoffeeStatus s) {
     final items = _of(s);

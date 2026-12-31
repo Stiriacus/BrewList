@@ -1,3 +1,4 @@
+import 'package:brewlist/data/models/bag.dart';
 import 'package:brewlist/data/models/brew.dart';
 import 'package:brewlist/data/models/coffee.dart';
 import 'package:brewlist/data/models/enums.dart';
@@ -11,19 +12,15 @@ void main() {
       id: 'eth',
       name: 'Äthiopien',
       originCountry: 'Äthiopien',
-      priceEur: 15,
-      bagSizeG: 250,
       tastingNotes: const ['Jasmin', 'Pfirsich'],
-      purchaseDate: now.subtract(const Duration(days: 3)),
+      bags: [Bag(priceEur: 15, sizeG: 250, purchaseDate: now.subtract(const Duration(days: 3)))],
     ),
     'bra': Coffee(
       id: 'bra',
       name: 'Brasilien',
       originCountry: 'Brasilien',
-      priceEur: 10,
-      bagSizeG: 500,
       tastingNotes: const ['Nuss', 'Schokolade'],
-      purchaseDate: now.subtract(const Duration(days: 60)),
+      bags: [Bag(priceEur: 10, sizeG: 500, purchaseDate: now.subtract(const Duration(days: 60)))],
     ),
   };
 
@@ -87,6 +84,23 @@ void main() {
     expect(a.avgCostPerCup, closeTo(3.06 / 4, 1e-9));
     expect(a.spend, 15);
     expect(Analytics(brews: brews, coffees: coffees, period: Period.year, now: now).spend, 25);
+  });
+
+  test('Kosten rechnen mit der verwendeten Packung, Ausgaben mit allen', () {
+    final c = {
+      'x': Coffee(id: 'x', name: 'X', bags: [
+        Bag(id: 'alt', priceEur: 10, sizeG: 100, status: CoffeeStatus.empty, purchaseDate: now),
+        Bag(id: 'neu', priceEur: 20, sizeG: 100, purchaseDate: now),
+      ]),
+    };
+    final a = Analytics(
+      brews: [Brew(coffeeId: 'x', bagId: 'alt', brewedAt: now, doseG: 10), Brew(coffeeId: 'x', brewedAt: now, doseG: 10)],
+      coffees: c,
+      period: Period.week,
+      now: now,
+    );
+    expect(a.consumptionCost, closeTo(1 + 2, 1e-9));
+    expect(a.spend, 30);
   });
 
   test('Lieblings-Methode und Verteilungen', () {

@@ -124,6 +124,46 @@
   "brewsNotesHint": "Geschmackseindrücke, Anpassungen für das nächste Mal…",
   "brewsSaveBrew": "Brühung speichern",
   "brewsNotRated": "nicht bewertet",
+  "brewsBag": "Packung",
+  "brewsBagAuto": "Automatisch (offene, älteste zuerst)",
+  "brewsBagRoasted": "geröstet {date}",
+  "@brewsBagRoasted": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsSearchHint": "Notizen, Kaffee, Rezept oder Mühle suchen…",
+  "brewsClearSearch": "Suche löschen",
+  "brewsPeriodAll": "Alle Zeiten",
+  "brewsPeriodDays": "Letzte {days} Tage",
+  "@brewsPeriodDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsPeriodYear": "Dieses Jahr",
+  "brewsPeriodCustom": "Zeitraum wählen …",
+  "brewsSectionMeasurements": "Messwerte (optional)",
+  "brewsBeverage": "Getränkemenge",
+  "brewsBeverageEstimated": "Getränkemenge geschätzt",
+  "brewsExtraction": "Extraktion",
+  "brewsExtractionValue": "Extraktion: {value} %",
+  "@brewsExtractionValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsWaterRecipe": "Wasser / Wasserrezept",
+  "brewsWaterRecipeHint": "z. B. Volvic, Third Wave Water",
+  "brewsWaterHardness": "Wasserhärte",
+  "brewsPressure": "Druck",
+  "brewsPreinfusion": "Preinfusion",
   "coffeesOpened": "„{name}“ geöffnet",
   "@coffeesOpened": {
     "placeholders": {
@@ -360,6 +400,120 @@
       }
     }
   },
+  "coffeesBags": "Packungen",
+  "coffeesBagAdd": "Packung hinzufügen",
+  "coffeesBagEdit": "Packung bearbeiten",
+  "coffeesBagAdded": "Packung für „{name}“ hinzugefügt",
+  "@coffeesBagAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesBagDeleteTitle": "Packung löschen?",
+  "coffeesBagDeleteMessage": "Die Brühungen aus dieser Packung bleiben im Brüh-Log. Tipp: Aufgebrauchte Packungen als leer markieren, dann zählt der Kaufpreis weiter in der Statistik.",
+  "coffeesBagDeleted": "Packung gelöscht",
+  "coffeesBagsNone": "Keine Packung vorhanden.",
+  "coffeesBagsShowEmpty": "{count, plural, =1{1 leere Packung anzeigen} other{{count} leere Packungen anzeigen}}",
+  "@coffeesBagsShowEmpty": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coffeesBagsHideEmpty": "Leere Packungen ausblenden",
+  "coffeesFreeze": "Einfrieren",
+  "coffeesThaw": "Auftauen",
+  "coffeesFrozen": "„{name}“ eingefroren, das Alter bleibt stehen",
+  "@coffeesFrozen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesThawed": "„{name}“ aufgetaut",
+  "@coffeesThawed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesPeakTitle": "Trinkfenster",
+  "coffeesPeakWindow": "Tag {from}–{to}",
+  "@coffeesPeakWindow": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesPeakFrom": "Ab",
+  "coffeesPeakTo": "Bis",
+  "coffeesDaysUnit": "Tage nach Röstung",
+  "coffeesPeakHelper": "Leer lassen für den Standard nach Röstgrad.",
+  "coffeesPeakInvalid": "1 bis 730 Tage",
+  "coffeesPeakOrder": "Muss nach dem Anfang liegen",
+  "coffeesAdjustTitle": "Bestand ändern",
+  "coffeesAdjustCurrent": "{name}: noch {amount}",
+  "@coffeesAdjustCurrent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesAdjustAmount": "Entnommen",
+  "coffeesAdjustNewRemaining": "Tatsächlicher Rest",
+  "coffeesAdjustNote": "Notiz (optional)",
+  "coffeesAdjustDone": "Bestand geändert, noch {amount}",
+  "@coffeesAdjustDone": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesAdjustUndo": "Rückgängig machen",
+  "coffeesAdjustUndone": "Änderung rückgängig gemacht",
+  "coffeesAdjustments": "Bestandsänderungen",
+  "coffeesAdjustShowAll": "{count, plural, other{Alle {count} anzeigen}}",
+  "@coffeesAdjustShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coffeesReasonDialIn": "Mühle eingestellt",
+  "coffeesReasonSpilled": "Verschüttet",
+  "coffeesReasonGifted": "Verschenkt",
+  "coffeesReasonCorrection": "Korrektur",
+  "coffeesReasonOther": "Sonstiges",
+  "coffeesSortBy": "Sortierung: {sort}",
+  "@coffeesSortBy": {
+    "placeholders": {
+      "sort": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesSortStandard": "Status und Favoriten",
+  "coffeesSortName": "Name",
+  "coffeesSortRoastNewest": "Frischeste Röstung zuerst",
+  "coffeesSortRoastOldest": "Älteste Röstung zuerst",
+  "coffeesSortRating": "Beste Bewertung zuerst",
+  "coffeesSortRemaining": "Größter Rest zuerst",
+  "coffeesSortLastBrewed": "Zuletzt gebrüht",
   "appTitle": "BrewList",
   "commonSave": "Speichern",
   "commonSaving": "Speichert…",
@@ -417,9 +571,6 @@
       }
     }
   },
-  "coreStageDegassing": "Ausgasen",
-  "coreStageOptimal": "Optimal",
-  "coreStageGood": "Gut",
   "coreStageOver": "Über {days} Tage",
   "@coreStageOver": {
     "placeholders": {
@@ -428,6 +579,24 @@
       }
     }
   },
+  "coreStageFrozen": "Eingefroren",
+  "coreStageResting": "{count, plural, =1{Ruht noch 1 Tag} other{Ruht noch {count} Tage}}",
+  "@coreStageResting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coreStagePeak": "{count, plural, =0{Trinkfenster endet heute} =1{Trinkfenster: noch 1 Tag} other{Trinkfenster: noch {count} Tage}}",
+  "@coreStagePeak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coreStageFading": "Trinkfenster vorbei",
   "dataMethodVollautomat": "Vollautomat",
   "dataMethodOther": "Andere",
   "dataProcessWashed": "Gewaschen",
@@ -502,6 +671,112 @@
   "dataLocationNoAccess": "Kein Standortzugriff",
   "dataLocationNotSupported": "Geolocation nicht verfügbar",
   "dataLocationDenied": "abgelehnt",
+  "dataCsvExtraction": "Extraktion (%)",
+  "dataCsvBeverage": "Getränk (g)",
+  "dataCsvWaterRecipe": "Wasser",
+  "dataCsvHardness": "Wasserhärte (°dH)",
+  "dataCsvPressure": "Druck (bar)",
+  "dataCsvPreinfusion": "Preinfusion (s)",
+  "equipmentTitle": "Geräte & Wartung",
+  "equipmentManage": "Geräte & Wartung verwalten",
+  "equipmentAdd": "Gerät hinzufügen",
+  "equipmentEmpty": "Noch keine Geräte",
+  "equipmentEmptyMessage": "Lege Mühle, Brüher oder Kessel an, um sie bei Brühungen auszuwählen und an die Wartung erinnert zu werden.",
+  "equipmentType": "Art",
+  "equipmentName": "Name",
+  "equipmentNameRequired": "Bitte einen Namen eingeben",
+  "equipmentNotes": "Notizen",
+  "equipmentTypeGrinder": "Mühle",
+  "equipmentTypeBrewer": "Brüher",
+  "equipmentTypeMachine": "Espressomaschine",
+  "equipmentTypeKettle": "Wasserkocher",
+  "equipmentTypeScale": "Waage",
+  "equipmentTypeFilter": "Filter",
+  "equipmentTypeOther": "Sonstiges",
+  "equipmentTaskClean": "Reinigen",
+  "equipmentTaskBackflush": "Rückspülen",
+  "equipmentTaskDescale": "Entkalken",
+  "equipmentSuggestTasks": "Wartungserinnerungen anlegen",
+  "equipmentEveryDays": "{task} alle {days} Tage",
+  "@equipmentEveryDays": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "equipmentUses": "{count, plural, =0{noch nicht benutzt} =1{1 Brühung} other{{count} Brühungen}}",
+  "@equipmentUses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "equipmentDeleteTitle": "„{name}“ löschen?",
+  "@equipmentDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "equipmentDeleteMessage": "Auch die Wartungserinnerungen werden gelöscht. Brühungen bleiben erhalten.",
+  "equipmentDeleted": "Gerät gelöscht",
+  "equipmentTaskAdd": "Erinnerung hinzufügen",
+  "equipmentTaskTitle": "Aufgabe",
+  "equipmentTaskMenu": "Weitere Aktionen",
+  "equipmentIntervalDays": "Alle … Tage",
+  "equipmentIntervalBrews": "Alle … Brühungen",
+  "equipmentIntervalHelper": "Eines von beiden reicht. Sind beide gesetzt, zählt, was zuerst erreicht ist.",
+  "equipmentIntervalInvalid": "Bitte eine ganze Zahl eingeben",
+  "equipmentIntervalRequired": "Tage oder Brühungen angeben",
+  "equipmentMarkDone": "Erledigt",
+  "equipmentTaskDone": "„{task}“ erledigt, das Intervall beginnt neu",
+  "@equipmentTaskDone": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      }
+    }
+  },
+  "equipmentLastDone": "zuletzt {date}",
+  "@equipmentLastDone": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "equipmentDue": "Jetzt fällig",
+  "equipmentDueInDays": "{count, plural, =1{in 1 Tag} other{in {count} Tagen}}",
+  "@equipmentDueInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "equipmentDueInBrews": "{count, plural, =1{nach 1 Brühung} other{nach {count} Brühungen}}",
+  "@equipmentDueInBrews": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "equipmentHint": "Wartung fällig: {items}",
+  "@equipmentHint": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "equipmentUsed": "Verwendete Geräte",
   "insightsPeriodWeek": "7 Tage",
   "insightsPeriodMonth": "30 Tage",
   "insightsPeriodYear": "1 Jahr",
@@ -638,6 +913,14 @@
       }
     }
   },
+  "loginPassword": "Passwort",
+  "loginSubmit": "Anmelden",
+  "loginLogout": "Abmelden",
+  "loginWrongPassword": "Das Passwort stimmt nicht.",
+  "loginTooManyAttempts": "Zu viele Versuche. Bitte warte eine Minute.",
+  "loginFailed": "Der Server ist nicht erreichbar.",
+  "loginShowPassword": "Passwort anzeigen",
+  "loginHidePassword": "Passwort verbergen",
   "recipesTitle": "Rechner & Rezepte",
   "recipesNewCustom": "Eigenes Rezept",
   "recipesNewShort": "Neu",
@@ -737,6 +1020,52 @@
   "recipesDuration": "Dauer",
   "recipesPourHint": "Gieß-Hinweis",
   "recipesAddPhase": "Phase hinzufügen",
+  "shareAction": "Teilen",
+  "shareTitle": "„{name}“ teilen",
+  "@shareTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareQr": "QR-Code mit dem Rezept",
+  "shareQrTooLong": "Für einen QR-Code ist das Rezept zu lang. Der Link funktioniert trotzdem.",
+  "shareCopyLink": "Link kopieren",
+  "shareLinkCopied": "Link kopiert",
+  "shareLinkHint": "Das Rezept steckt im Link. In einer anderen BrewList lässt er sich unter „Rezepte importieren“ einfügen.",
+  "shareSchema": "Rezept-Apps (schema.org)",
+  "shareSchemaHint": "JSON für Mealie, Nextcloud Cookbook, Tandoor und andere",
+  "shareTandoor": "Tandoor-Export",
+  "shareTandoorHint": "ZIP für den Datei-Import von Tandoor",
+  "shareBrewList": "BrewList-Datei",
+  "shareBrewListHint": "Zum Aufheben oder für eine andere BrewList",
+  "importTitle": "Rezepte importieren",
+  "importHint": "Aus BrewList, Tandoor, Mealie, Nextcloud Cookbook oder dem Quelltext einer Rezeptseite.",
+  "importPaste": "BrewList-Link, JSON oder HTML einfügen",
+  "importChooseFile": "Datei wählen (JSON, HTML, ZIP)",
+  "importPreview": "Vorschau",
+  "importSave": "{count, plural, =1{Rezept übernehmen} other{{count} Rezepte übernehmen}}",
+  "@importSave": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDone": "{count, plural, =1{Rezept übernommen} other{{count} Rezepte übernommen}}",
+  "@importDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importNothingFound": "Darin wurde kein lesbares Rezept gefunden.",
+  "importWarnDose": "Keine Kaffeemenge gefunden, 15 g angenommen",
+  "importWarnWater": "Keine Wassermenge gefunden",
+  "importWarnTimes": "Schritte ohne Zeitangabe haben 30 s bekommen",
+  "importWarnMethod": "Methode nicht erkannt",
   "roastersAdd": "Rösterei hinzufügen",
   "roastersTitle": "Röstereien & Herkunft",
   "roastersRoaster": "Rösterei",
@@ -832,8 +1161,8 @@
   "settingsShoppingToStockTooltip": "Als neuen Bestand übernehmen",
   "settingsShoppingAddButton": "Eintrag hinzufügen",
   "settingsEquipmentTitle": "Equipment & Quellen",
-  "settingsEquipmentSubtitle": "Standardwerte für neue Brühungen",
-  "settingsSaved": "Einstellungen gespeichert (nur auf diesem Gerät)",
+  "settingsEquipmentSubtitle": "Standardwerte für neue Brühungen, gelten auf allen Geräten",
+  "settingsSaved": "Einstellungen gespeichert",
   "settingsDefaultGrinder": "Standard-Mühle",
   "settingsDefaultGrinderHint": "z. B. Comandante C40",
   "settingsDefaultMethod": "Standard-Methode",
@@ -850,7 +1179,7 @@
       }
     }
   },
-  "settingsServerUrlHelper": "Leer lassen, wenn App und Backend über denselben Nginx laufen.",
+  "settingsServerUrlHelper": "Gilt nur für dieses Gerät. Leer lassen, wenn die App über Nginx ausgeliefert wird.",
   "settingsExternalApi": "Externe Kaffee-API (optional)",
   "settingsExternalApiHint": "https://…/coffees?search={q}",
   "@settingsExternalApiHint": {
@@ -915,7 +1244,6 @@
   "settingsDemoConfirmOk": "Laden",
   "settingsDemoLoading": "Demo-Daten werden angelegt…",
   "settingsDemoDone": "Demo-Daten angelegt",
-  "settingsExportJson": "Komplett-Backup (.json)",
   "settingsExportBrews": "Brühungen (.csv)",
   "settingsExportCoffees": "Kaffees (.csv)",
   "settingsExportCsvHint": "CSV: UTF-8 mit BOM, Semikolon und Dezimalkomma – öffnet direkt in Excel.",
@@ -942,6 +1270,73 @@
       }
     }
   },
+  "settingsBackupCreate": "Backup herunterladen (mit Fotos)",
+  "settingsBackupCreating": "Backup wird erstellt …",
+  "settingsBackupCreated": "{count, plural, =0{Backup erstellt} =1{Backup mit 1 Foto erstellt} other{Backup mit {count} Fotos erstellt}}",
+  "@settingsBackupCreated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsRestore": "Backup einspielen",
+  "settingsRestoreTitle": "Backup einspielen?",
+  "settingsRestoreContent": "Backup vom {date}: {coffees} Sorten, {brews} Brühungen, {recipes} Rezepte, {photos} Fotos.",
+  "@settingsRestoreContent": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "coffees": {
+        "type": "String"
+      },
+      "brews": {
+        "type": "String"
+      },
+      "recipes": {
+        "type": "String"
+      },
+      "photos": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRestoreMerge": "Zusammenführen",
+  "settingsRestoreMergeHint": "Gleiche Einträge werden überschrieben, neuere bleiben erhalten.",
+  "settingsRestoreReplace": "Alles ersetzen",
+  "settingsRestoreReplaceHint": "Löscht alles, was nicht im Backup steht.",
+  "settingsRestoreConfirm": "Einspielen",
+  "settingsRestoreRunning": "Backup wird eingespielt …",
+  "settingsRestoreDone": "{count, plural, =1{1 Eintrag eingespielt} other{{count} Einträge eingespielt}}",
+  "@settingsRestoreDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsRestoreImagesFailed": "{count} Einträge eingespielt, {failed} Fotos konnten nicht hochgeladen werden.",
+  "@settingsRestoreImagesFailed": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRestoreFailed": "Einspielen fehlgeschlagen, es wurde nichts geändert: {error}",
+  "@settingsRestoreFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRestoreInvalid": "Das ist kein BrewList-Backup.",
+  "settingsSavedLocally": "Nur auf diesem Gerät gespeichert, der Server ist nicht erreichbar.",
   "sharedStarsHalf": "{value} Sterne",
   "@sharedStarsHalf": {
     "placeholders": {
@@ -1093,5 +1488,18 @@
   "timerResume": "Weiter",
   "timerStart": "Start",
   "timerReset": "Zurücksetzen",
-  "timerFinish": "Abschließen & Loggen"
+  "timerFinish": "Abschließen & Loggen",
+  "timerNext": "noch {seconds} s → {title}",
+  "@timerNext": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "timerSoundOn": "Signaltöne einschalten",
+  "timerSoundOff": "Signaltöne ausschalten"
 }

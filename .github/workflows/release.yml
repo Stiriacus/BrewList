@@ -71,7 +71,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Paket für den Betrieb ohne Docker: fertige Web-App + Migrationen.
+      # Paket für den Betrieb ohne Docker: fertige Web-App, Migrationen und Hooks.
       - name: Pakete bauen
         run: |
           set -euo pipefail
@@ -82,6 +82,7 @@ jobs:
           docker cp "$id:/usr/share/nginx/html" "$dir/pb_public"
           docker rm "$id"
           cp -r backend/pb_migrations "$dir/pb_migrations"
+          cp -r backend/pb_hooks "$dir/pb_hooks"
           tar czf "dist/${dir}-web.tar.gz" "$dir"
           cp deploy/docker-compose.yml dist/docker-compose.yml
           cp .env.example dist/env.example

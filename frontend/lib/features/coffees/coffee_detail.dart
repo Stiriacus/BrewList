@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/format.dart';
 import '../../core/inventory.dart';
 import '../../core/theme.dart';
+import '../../data/models/bag.dart';
 import '../../data/models/coffee.dart';
 import '../../data/models/enums.dart';
 import '../../data/repository.dart';
@@ -98,7 +99,7 @@ class CoffeeDetailPanel extends ConsumerWidget {
               );
             }),
             const SizedBox(height: 14),
-            if (coffee.status != CoffeeStatus.stock) ...[
+            if (coffee.bag != null && coffee.status != CoffeeStatus.stock) ...[
               Row(children: [
                 Text(l.coffeesRemaining, style: const TextStyle(fontWeight: FontWeight.w600)),
                 const Spacer(),
@@ -115,6 +116,7 @@ class CoffeeDetailPanel extends ConsumerWidget {
               FillBar(value: coffee.fillLevel, color: stockColor(coffee)),
               const SizedBox(height: 4),
             ],
+            if (coffee.status != CoffeeStatus.empty) _FreshnessBar(coffee: coffee),
             Text(
               [
                 Freshness.label(coffee),
@@ -128,11 +130,13 @@ class CoffeeDetailPanel extends ConsumerWidget {
               Wrap(spacing: 6, runSpacing: 6, children: [for (final n in coffee.tastingNotes) Tag(n, filled: true)]),
             ],
             const SizedBox(height: 16),
+            _BagList(coffee: coffee),
+            const SizedBox(height: 16),
             if (coffee.status == CoffeeStatus.stock)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: FilledButton.icon(
-                  onPressed: () => actions.open(coffee),
+                  onPressed: () => actions.open(coffee, coffee.bag!),
                   icon: const Icon(Icons.lock_open),
                   label: Text(l.coffeesOpenBag),
                 ),
@@ -192,6 +196,213 @@ class CoffeeDetailPanel extends ConsumerWidget {
               ),
             ],
           ]),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Alle Packungen der Sorte, leere eingeklappt.
+class _BagList extends ConsumerStatefulWidget {
+  const _BagList({required this.coffee});
+  final Coffee coffee;
+
+  @override
+  ConsumerState<_BagList> createState() => _BagListState();
+}
+
+class _BagListState extends ConsumerState<_BagList> {
+  bool _showEmpty = false;
+  bool _allAdjustments = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final coffee = widget.coffee;
+    final l = context.l10n;
+    final open = coffee.bags.where((b) => b.status != CoffeeStatus.empty).toList();
+    final empty = coffee.bags.where((b) => b.status == CoffeeStatus.empty).toList();
+    final adjustments = (ref.watch(stockAdjustmentsProvider).value ?? const []).where((a) => coffee.bagById(a.bagId) != null).toList();
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        Expanded(child: Text(l.coffeesBags, style: Theme.of(context).textTheme.titleMedium)),
+        TextButton.icon(
+          onPressed: () => CoffeeActions(context, ref).addBag(coffee),
+          icon: const Icon(Icons.add, size: 18),
+          label: Text(l.coffeesBagAdd),
+        ),
+      ]),
+      if (open.isEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Text(l.coffeesBagsNone, style: TextStyle(fontSize: 13, color: KColors.muted)),
+        ),
+      for (final b in [...open, if (_showEmpty) ...empty]) _BagRow(coffee: coffee, bag: b),
+      if (empty.isNotEmpty)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            onPressed: () => setState(() => _showEmpty = !_showEmpty),
+            child: Text(_showEmpty ? l.coffeesBagsHideEmpty : l.coffeesBagsShowEmpty(empty.length)),
+          ),
+        ),
+      if (adjustments.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        Text(l.coffeesAdjustments, style: Theme.of(context).textTheme.titleSmall),
+        for (final a in _allAdjustments ? adjustments : adjustments.take(3))
+          Row(children: [
+            Expanded(
+              child: Text(
+                ['${a.amountG > 0 ? '−' : '+'}${Fmt.grams(a.amountG.abs())}', a.reason.label, if (a.adjustedAt != null) Fmt.date(a.adjustedAt), if (a.note.isNotEmpty) a.note].join(' · '),
+                style: const TextStyle(fontSize: 13, fontFeatures: tabular),
+              ),
+            ),
+            IconButton(
+              tooltip: l.coffeesAdjustUndo,
+              icon: const Icon(Icons.undo, size: 18),
+              onPressed: () => CoffeeActions(context, ref).undoAdjustment(a),
+            ),
+          ]),
+        if (adjustments.length > 3 && !_allAdjustments)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(onPressed: () => setState(() => _allAdjustments = true), child: Text(l.coffeesAdjustShowAll(adjustments.length))),
+          ),
+      ],
+    ]);
+  }
+}
+
+class _BagRow extends ConsumerWidget {
+  const _BagRow({required this.coffee, required this.bag});
+  final Coffee coffee;
+  final Bag bag;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final a = CoffeeActions(context, ref);
+    final date = bag.roastDate != null ? Freshness.label(coffee.focus(bag)) : (bag.purchaseDate != null ? l.coffeesBoughtOn(Fmt.date(bag.purchaseDate)) : null);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(children: [
+        Icon(
+          bag.isFrozen ? Icons.ac_unit : switch (bag.status) {
+            CoffeeStatus.active => Icons.coffee_maker_outlined,
+            CoffeeStatus.stock => Icons.inventory_2_outlined,
+            CoffeeStatus.empty => Icons.archive_outlined,
+          },
+          size: 20,
+          color: bag.status == CoffeeStatus.empty ? KColors.muted : KColors.text,
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(
+              '${bag.status.label} · ${Fmt.num_(bag.remainingG)} / ${Fmt.num_(bag.sizeG, decimals: 0)} g',
+              style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, fontFeatures: tabular),
+            ),
+            Text(
+              [?date, if (bag.status != CoffeeStatus.empty && Freshness.stage(coffee.focus(bag)).isNotEmpty) Freshness.stage(coffee.focus(bag)), if (bag.priceEur != null) Fmt.eur(bag.priceEur)].join(' · '),
+              style: TextStyle(fontSize: 12.5, color: KColors.muted),
+            ),
+          ]),
+        ),
+        PopupMenuButton<String>(
+          tooltip: l.coffeesMoreActions,
+          onSelected: (v) {
+            switch (v) {
+              case 'open':
+                a.open(coffee, bag);
+              case 'empty':
+                a.markEmpty(coffee, bag);
+              case 'active':
+                a.reactivate(coffee, bag);
+              case 'adjust':
+                a.adjustStock(coffee, bag);
+              case 'freeze':
+                a.setFrozen(coffee, bag, !bag.isFrozen);
+              case 'edit':
+                a.editBag(coffee, bag);
+              case 'delete':
+                a.deleteBag(coffee, bag);
+            }
+          },
+          itemBuilder: (_) => [
+            if (bag.status == CoffeeStatus.stock)
+              PopupMenuItem(value: 'open', child: ListTile(leading: const Icon(Icons.lock_open), title: Text(l.coffeesOpenBag))),
+            if (bag.status != CoffeeStatus.empty)
+              PopupMenuItem(value: 'adjust', child: ListTile(leading: const Icon(Icons.exposure), title: Text(l.coffeesAdjustTitle))),
+            if (bag.status != CoffeeStatus.empty)
+              PopupMenuItem(
+                value: 'freeze',
+                child: ListTile(
+                  leading: Icon(bag.isFrozen ? Icons.wb_sunny_outlined : Icons.ac_unit),
+                  title: Text(bag.isFrozen ? l.coffeesThaw : l.coffeesFreeze),
+                ),
+              ),
+            PopupMenuItem(value: 'edit', child: ListTile(leading: const Icon(Icons.edit_outlined), title: Text(l.commonEdit))),
+            if (bag.status != CoffeeStatus.empty)
+              PopupMenuItem(value: 'empty', child: ListTile(leading: const Icon(Icons.archive_outlined), title: Text(l.coffeesMarkEmpty)))
+            else
+              PopupMenuItem(value: 'active', child: ListTile(leading: const Icon(Icons.unarchive_outlined), title: Text(l.coffeesReactivate))),
+            PopupMenuItem(value: 'delete', child: ListTile(leading: const Icon(Icons.delete_outline), title: Text(l.commonDelete))),
+          ],
+        ),
+      ]),
+    );
+  }
+}
+
+/// Zeitstrahl der betrachteten Packung: Ruhezeit, Trinkfenster, heutiger Stand.
+class _FreshnessBar extends StatelessWidget {
+  const _FreshnessBar({required this.coffee});
+  final Coffee coffee;
+
+  @override
+  Widget build(BuildContext context) {
+    final age = Freshness.age(coffee);
+    if (age == null || age < 0) return const SizedBox.shrink();
+    final (from, to) = Freshness.window(coffee);
+    final span = to * 1.35;
+    final frozen = coffee.bag?.isFrozen ?? false;
+    final stage = Freshness.stageOf(coffee);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          if (frozen) ...[Icon(Icons.ac_unit, size: 16, color: KColors.muted), const SizedBox(width: 6)],
+          Expanded(child: Text(Freshness.stage(coffee), style: const TextStyle(fontWeight: FontWeight.w600))),
+          Text(context.l10n.coffeesPeakWindow('$from', '$to'), style: TextStyle(fontSize: 12.5, color: KColors.muted)),
+        ]),
+        const SizedBox(height: 6),
+        SizedBox(
+          height: 14,
+          child: LayoutBuilder(builder: (_, c) {
+            double x(num days) => (days / span).clamp(0.0, 1.0) * c.maxWidth;
+            Widget bar(double left, double right, Color color) => Positioned(
+                  left: left,
+                  width: right - left,
+                  top: 4,
+                  height: 6,
+                  child: DecoratedBox(decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3))),
+                );
+            return Stack(children: [
+              bar(0, c.maxWidth, KColors.sand),
+              bar(x(from), x(to), KColors.positive.withValues(alpha: 0.55)),
+              Positioned(
+                left: (x(age) - 7).clamp(0, c.maxWidth - 14),
+                child: Container(
+                  width: 14,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    color: stage == FreshStage.peak ? KColors.positive : KColors.copper,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: KColors.surface, width: 2),
+                  ),
+                ),
+              ),
+            ]);
+          }),
         ),
       ]),
     );
@@ -313,10 +524,6 @@ class _MoreMenu extends ConsumerWidget {
           switch (v) {
             case 'edit':
               await a.edit(coffee);
-            case 'empty':
-              await a.markEmpty(coffee);
-            case 'active':
-              await a.reactivate(coffee);
             case 'log':
               if (context.mounted) context.go('/log?coffee=${coffee.id}');
             case 'delete':
@@ -328,10 +535,6 @@ class _MoreMenu extends ConsumerWidget {
         itemBuilder: (_) => [
           PopupMenuItem(value: 'edit', child: ListTile(leading: const Icon(Icons.edit_outlined), title: Text(l.commonEdit))),
           PopupMenuItem(value: 'log', child: ListTile(leading: const Icon(Icons.history), title: Text(l.coffeesShowBrews))),
-          if (coffee.status != CoffeeStatus.empty)
-            PopupMenuItem(value: 'empty', child: ListTile(leading: const Icon(Icons.archive_outlined), title: Text(l.coffeesMarkEmpty)))
-          else
-            PopupMenuItem(value: 'active', child: ListTile(leading: const Icon(Icons.unarchive_outlined), title: Text(l.coffeesReactivate))),
           PopupMenuItem(value: 'delete', child: ListTile(leading: const Icon(Icons.delete_outline), title: Text(l.commonDelete))),
         ],
       ),

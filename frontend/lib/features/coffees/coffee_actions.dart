@@ -2,12 +2,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/models/bag.dart';
 import '../../data/models/coffee.dart';
 import '../../data/models/enums.dart';
+import '../../data/models/stock_adjustment.dart';
 import '../../data/repository.dart';
 import '../../l10n/l10n.dart';
 import '../../shared/widgets.dart';
+import 'bag_form.dart';
 import 'coffee_form.dart';
+import 'stock_adjust_dialog.dart';
 
 /// Gemeinsame Aktionen für Kaffeekarten und Detailansichten.
 /// Texte und Messenger werden vor jedem `await` geholt.
@@ -31,11 +35,30 @@ class CoffeeActions {
 
   Future<void> toggleFavorite(Coffee c) => _run(() => _repo.toggleFavorite(c), '');
 
-  Future<void> open(Coffee c) => _run(() => _repo.openBag(c), context.l10n.coffeesOpened(c.name));
+  Future<void> open(Coffee c, Bag b) => _run(() => _repo.setBagStatus(b, CoffeeStatus.active), context.l10n.coffeesOpened(c.name));
 
-  Future<void> markEmpty(Coffee c) => _run(() => _repo.setStatus(c, CoffeeStatus.empty), context.l10n.coffeesArchived(c.name));
+  Future<void> markEmpty(Coffee c, Bag b) => _run(() => _repo.setBagStatus(b, CoffeeStatus.empty), context.l10n.coffeesArchived(c.name));
 
-  Future<void> reactivate(Coffee c) => _run(() => _repo.setStatus(c, CoffeeStatus.active), context.l10n.coffeesReactivated(c.name));
+  Future<void> reactivate(Coffee c, Bag b) => _run(() => _repo.setBagStatus(b, CoffeeStatus.active), context.l10n.coffeesReactivated(c.name));
+
+  Future<void> setFrozen(Coffee c, Bag b, bool frozen) => _run(
+        () => _repo.setBagFrozen(b, frozen),
+        frozen ? context.l10n.coffeesFrozen(c.name) : context.l10n.coffeesThawed(c.name),
+      );
+
+  Future<void> adjustStock(Coffee c, Bag b) => showDialog<void>(context: context, builder: (_) => StockAdjustDialog(coffee: c, bag: b));
+
+  Future<void> undoAdjustment(StockAdjustment a) => _run(() => _repo.deleteAdjustment(a), context.l10n.coffeesAdjustUndone);
+
+  Future<void> addBag(Coffee c) => showDialog<void>(context: context, builder: (_) => BagFormDialog(coffee: c));
+
+  Future<void> editBag(Coffee c, Bag b) => showDialog<void>(context: context, builder: (_) => BagFormDialog(coffee: c, bag: b));
+
+  Future<void> deleteBag(Coffee c, Bag b) async {
+    final l = context.l10n;
+    if (!await confirm(context, title: l.coffeesBagDeleteTitle, message: l.coffeesBagDeleteMessage)) return;
+    await _run(() => _repo.deleteBag(b), l.coffeesBagDeleted);
+  }
 
   Future<void> addToShopping(Coffee c) {
     final router = GoRouter.of(context);

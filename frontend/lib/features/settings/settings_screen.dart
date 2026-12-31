@@ -1,10 +1,14 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
+import '../../data/auth.dart';
+import '../../data/backup_service.dart';
 import '../../data/export_service.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/shopping_item.dart';
@@ -12,10 +16,12 @@ import '../../data/pb_client.dart';
 import '../../data/repository.dart';
 import '../../data/scale/scale_service.dart';
 import '../../data/settings_store.dart';
+import '../../data/settings_sync.dart';
 import '../../l10n/l10n.dart';
 import '../../shared/form_fields.dart';
 import '../../shared/responsive_scaffold.dart';
 import '../../shared/widgets.dart';
+import '../equipment/equipment_screen.dart';
 import 'demo_data.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -315,26 +321,50 @@ class _EquipmentCardState extends ConsumerState<_EquipmentCard> {
     final m = ScaffoldMessenger.of(context);
     final l = context.l10n;
     final cur = ref.read(settingsProvider);
-    await ref
-        .read(settingsProvider.notifier)
-        .update(
-          cur.copyWith(
-            defaultGrinder: _grinder.text,
-            defaultMethod: _method,
-            defaultDoseG: Fmt.parse(_dose.text) ?? cur.defaultDoseG,
-            defaultTempC: Fmt.parse(_temp.text) ?? cur.defaultTempC,
-            defaultRatio: Fmt.parse(_ratio.text) ?? cur.defaultRatio,
-            serverUrl: _server.text,
-            externalApiUrl: _api.text,
-            tileUrl: _tiles.text,
-          ),
-        );
-    showMessage(m, l.settingsSaved);
+    final next = cur.copyWith(
+      defaultGrinder: _grinder.text,
+      defaultMethod: _method,
+      defaultDoseG: Fmt.parse(_dose.text) ?? cur.defaultDoseG,
+      defaultTempC: Fmt.parse(_temp.text) ?? cur.defaultTempC,
+      defaultRatio: Fmt.parse(_ratio.text) ?? cur.defaultRatio,
+      serverUrl: _server.text,
+      externalApiUrl: _api.text,
+      tileUrl: _tiles.text.trim().isEmpty ? AppSettings.defaultTileUrl : _tiles.text,
+    );
+    // Neue Server-Adresse: Dort gelten die Einstellungen des anderen Servers.
+    if (next.serverUrl.trim() != cur.serverUrl.trim()) {
+      await ref.read(settingsProvider.notifier).update(next);
+      showMessage(m, l.settingsSaved);
+      return;
+    }
+    try {
+      await ref.read(settingsSyncProvider).save(next);
+      showMessage(m, l.settingsSaved);
+    } catch (_) {
+      showMessage(m, l.settingsSavedLocally);
+    }
+  }
+
+  /// Änderungen eines anderen Geräts in unveränderte Felder übernehmen.
+  void _refill(AppSettings? old, AppSettings s) {
+    if (old == null || old.sameShared(s)) return;
+    void set(TextEditingController c, String before, String after) {
+      if (c.text == before) c.text = after;
+    }
+
+    set(_grinder, old.defaultGrinder, s.defaultGrinder);
+    set(_dose, Fmt.num_(old.defaultDoseG), Fmt.num_(s.defaultDoseG));
+    set(_temp, Fmt.num_(old.defaultTempC), Fmt.num_(s.defaultTempC));
+    set(_ratio, Fmt.num_(old.defaultRatio), Fmt.num_(s.defaultRatio));
+    set(_api, old.externalApiUrl, s.externalApiUrl);
+    set(_tiles, old.tileUrl, s.tileUrl);
+    if (_method == old.defaultMethod) setState(() => _method = s.defaultMethod);
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    ref.listen(settingsProvider, _refill);
     return _SectionCard(
       icon: Icons.tune,
       title: l.settingsEquipmentTitle,
@@ -342,12 +372,20 @@ class _EquipmentCardState extends ConsumerState<_EquipmentCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const MaintenanceHint(),
+          OutlinedButton.icon(
+            onPressed: () => context.go('/settings/equipment'),
+            icon: const Icon(Icons.build_outlined),
+            label: Text(l.equipmentManage),
+          ),
+          const SizedBox(height: 16),
           TextField(
             controller: _grinder,
             decoration: InputDecoration(labelText: l.settingsDefaultGrinder, hintText: l.settingsDefaultGrinderHint),
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<BrewMethod>(
+            key: ValueKey(_method),
             borderRadius: KRadius.surfaceBr,
             initialValue: _method,
             decoration: InputDecoration(labelText: l.settingsDefaultMethod),
@@ -501,19 +539,6 @@ class _DataCard extends ConsumerWidget {
       // Aufruf der Einstellungen evtl. noch nicht geladen.
       final (coffees, brews, recipes) = await (repo.fetchCoffees(), repo.fetchBrews(), repo.fetchRecipes()).wait;
       switch (kind) {
-        case 'json':
-          await downloadText(
-            'brewlist-backup-$stamp.json',
-            ExportBuilder.json(
-              coffees: coffees,
-              brews: brews,
-              recipes: recipes,
-              roasters: await repo.fetchRoasters(),
-              shopping: await repo.fetchShopping(),
-              appVersion: appVersion,
-            ),
-            mime: 'application/json',
-          );
         case 'brews':
           await downloadText(
             'brewlist-${l.settingsExportFileBrews}-$stamp.csv',
@@ -529,6 +554,44 @@ class _DataCard extends ConsumerWidget {
       }
     } catch (e) {
       showMessage(m, l.settingsExportFailed('$e'));
+    }
+  }
+
+  Future<void> _backup(BuildContext context, WidgetRef ref) async {
+    final m = ScaffoldMessenger.of(context);
+    final l = context.l10n;
+    final stamp = DateFormat('yyyy-MM-dd').format(DateTime.now());
+    showMessage(m, l.settingsBackupCreating);
+    try {
+      final backup = await ref.read(backupServiceProvider).create();
+      await downloadBytes('brewlist-backup-$stamp.zip', backup.toZip(), mime: 'application/zip');
+      showMessage(m, l.settingsBackupCreated(backup.images.length));
+    } catch (e) {
+      showMessage(m, l.settingsExportFailed('$e'));
+    }
+  }
+
+  Future<void> _restore(BuildContext context, WidgetRef ref) async {
+    final m = ScaffoldMessenger.of(context);
+    final l = context.l10n;
+    final file = (await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['zip', 'json'])).firstOrNull;
+    if (file == null) return;
+    final BackupContent backup;
+    try {
+      backup = BackupContent.parse(await file.readAsBytes());
+    } catch (_) {
+      showMessage(m, l.settingsRestoreInvalid);
+      return;
+    }
+    if (!context.mounted) return;
+    final replace = await showDialog<bool>(context: context, builder: (_) => _RestoreDialog(backup: backup));
+    if (replace == null) return;
+    showMessage(m, l.settingsRestoreRunning);
+    try {
+      final r = await ref.read(backupServiceProvider).restore(backup, replace: replace);
+      showMessage(m, r.failedImages == 0 ? l.settingsRestoreDone(r.imported) : l.settingsRestoreImagesFailed('${r.imported}', '${r.failedImages}'));
+    } catch (e) {
+      showMessage(m, l.settingsRestoreFailed('$e'));
     }
   }
 
@@ -573,10 +636,17 @@ class _DataCard extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FilledButton.icon(
-          onPressed: () => _export(context, ref, 'json'),
-          icon: const Icon(Icons.data_object),
-          label: Text(context.l10n.settingsExportJson),
+          onPressed: () => _backup(context, ref),
+          icon: const Icon(Icons.archive_outlined),
+          label: Text(context.l10n.settingsBackupCreate),
         ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: () => _restore(context, ref),
+          icon: const Icon(Icons.settings_backup_restore),
+          label: Text(context.l10n.settingsRestore),
+        ),
+        const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Divider()),
         const SizedBox(height: 8),
         OutlinedButton.icon(
           onPressed: () => _export(context, ref, 'brews'),
@@ -606,6 +676,61 @@ class _DataCard extends ConsumerWidget {
       ],
     ),
   );
+}
+
+/// Zeigt den Inhalt des Backups und fragt nach der Art des Einspielens.
+/// Ergebnis: `true` = ersetzen, `false` = zusammenführen, `null` = Abbruch.
+class _RestoreDialog extends StatefulWidget {
+  const _RestoreDialog({required this.backup});
+  final BackupContent backup;
+
+  @override
+  State<_RestoreDialog> createState() => _RestoreDialogState();
+}
+
+class _RestoreDialogState extends State<_RestoreDialog> {
+  bool _replace = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final b = widget.backup;
+    final date = DateTime.tryParse('${b.data['exported_at']}')?.toLocal();
+    return AlertDialog(
+      title: Text(l.settingsRestoreTitle),
+      content: SizedBox(
+        width: 420,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l.settingsRestoreContent(
+                date == null ? '–' : Fmt.dateTime(date),
+                '${b.count('coffees')}',
+                '${b.count('brews')}',
+                '${b.count('recipes')}',
+                '${b.images.length}',
+              )),
+              const SizedBox(height: 12),
+              RadioGroup<bool>(
+                groupValue: _replace,
+                onChanged: (v) => setState(() => _replace = v ?? false),
+                child: Column(children: [
+                  RadioListTile(value: false, title: Text(l.settingsRestoreMerge), subtitle: Text(l.settingsRestoreMergeHint), contentPadding: EdgeInsets.zero),
+                  RadioListTile(value: true, title: Text(l.settingsRestoreReplace), subtitle: Text(l.settingsRestoreReplaceHint), contentPadding: EdgeInsets.zero),
+                ]),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l.commonCancel)),
+        FilledButton(onPressed: () => Navigator.pop(context, _replace), child: Text(l.settingsRestoreConfirm)),
+      ],
+    );
+  }
 }
 
 // ------------------------------------------------------------ System
@@ -671,6 +796,15 @@ class _SystemCard extends ConsumerWidget {
               label: Text(l.settingsCheckAgain),
             ),
           ),
+          if (ref.watch(accessProvider).value == Access.loggedIn)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => ref.read(accessProvider.notifier).logout(),
+                icon: const Icon(Icons.logout),
+                label: Text(l.loginLogout),
+              ),
+            ),
         ],
       ),
     );

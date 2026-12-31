@@ -87,5 +87,18 @@
   "timerResume": "Weiter",
   "timerStart": "Start",
   "timerReset": "Zurücksetzen",
-  "timerFinish": "Abschließen & Loggen"
+  "timerFinish": "Abschließen & Loggen",
+  "timerNext": "noch {seconds} s → {title}",
+  "@timerNext": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "timerSoundOn": "Signaltöne einschalten",
+  "timerSoundOff": "Signaltöne ausschalten"
 }

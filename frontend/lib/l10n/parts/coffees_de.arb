@@ -234,5 +234,119 @@
         "type": "String"
       }
     }
-  }
+  },
+  "coffeesBags": "Packungen",
+  "coffeesBagAdd": "Packung hinzufügen",
+  "coffeesBagEdit": "Packung bearbeiten",
+  "coffeesBagAdded": "Packung für „{name}“ hinzugefügt",
+  "@coffeesBagAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesBagDeleteTitle": "Packung löschen?",
+  "coffeesBagDeleteMessage": "Die Brühungen aus dieser Packung bleiben im Brüh-Log. Tipp: Aufgebrauchte Packungen als leer markieren, dann zählt der Kaufpreis weiter in der Statistik.",
+  "coffeesBagDeleted": "Packung gelöscht",
+  "coffeesBagsNone": "Keine Packung vorhanden.",
+  "coffeesBagsShowEmpty": "{count, plural, =1{1 leere Packung anzeigen} other{{count} leere Packungen anzeigen}}",
+  "@coffeesBagsShowEmpty": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coffeesBagsHideEmpty": "Leere Packungen ausblenden",
+  "coffeesFreeze": "Einfrieren",
+  "coffeesThaw": "Auftauen",
+  "coffeesFrozen": "„{name}“ eingefroren, das Alter bleibt stehen",
+  "@coffeesFrozen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesThawed": "„{name}“ aufgetaut",
+  "@coffeesThawed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesPeakTitle": "Trinkfenster",
+  "coffeesPeakWindow": "Tag {from}–{to}",
+  "@coffeesPeakWindow": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesPeakFrom": "Ab",
+  "coffeesPeakTo": "Bis",
+  "coffeesDaysUnit": "Tage nach Röstung",
+  "coffeesPeakHelper": "Leer lassen für den Standard nach Röstgrad.",
+  "coffeesPeakInvalid": "1 bis 730 Tage",
+  "coffeesPeakOrder": "Muss nach dem Anfang liegen",
+  "coffeesAdjustTitle": "Bestand ändern",
+  "coffeesAdjustCurrent": "{name}: noch {amount}",
+  "@coffeesAdjustCurrent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesAdjustAmount": "Entnommen",
+  "coffeesAdjustNewRemaining": "Tatsächlicher Rest",
+  "coffeesAdjustNote": "Notiz (optional)",
+  "coffeesAdjustDone": "Bestand geändert, noch {amount}",
+  "@coffeesAdjustDone": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesAdjustUndo": "Rückgängig machen",
+  "coffeesAdjustUndone": "Änderung rückgängig gemacht",
+  "coffeesAdjustments": "Bestandsänderungen",
+  "coffeesAdjustShowAll": "{count, plural, other{Alle {count} anzeigen}}",
+  "@coffeesAdjustShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coffeesReasonDialIn": "Mühle eingestellt",
+  "coffeesReasonSpilled": "Verschüttet",
+  "coffeesReasonGifted": "Verschenkt",
+  "coffeesReasonCorrection": "Korrektur",
+  "coffeesReasonOther": "Sonstiges",
+  "coffeesSortBy": "Sortierung: {sort}",
+  "@coffeesSortBy": {
+    "placeholders": {
+      "sort": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesSortStandard": "Status und Favoriten",
+  "coffeesSortName": "Name",
+  "coffeesSortRoastNewest": "Frischeste Röstung zuerst",
+  "coffeesSortRoastOldest": "Älteste Röstung zuerst",
+  "coffeesSortRating": "Beste Bewertung zuerst",
+  "coffeesSortRemaining": "Größter Rest zuerst",
+  "coffeesSortLastBrewed": "Zuletzt gebrüht"
 }

@@ -36,8 +36,8 @@
   "settingsShoppingToStockTooltip": "Als neuen Bestand übernehmen",
   "settingsShoppingAddButton": "Eintrag hinzufügen",
   "settingsEquipmentTitle": "Equipment & Quellen",
-  "settingsEquipmentSubtitle": "Standardwerte für neue Brühungen",
-  "settingsSaved": "Einstellungen gespeichert (nur auf diesem Gerät)",
+  "settingsEquipmentSubtitle": "Standardwerte für neue Brühungen, gelten auf allen Geräten",
+  "settingsSaved": "Einstellungen gespeichert",
   "settingsDefaultGrinder": "Standard-Mühle",
   "settingsDefaultGrinderHint": "z. B. Comandante C40",
   "settingsDefaultMethod": "Standard-Methode",
@@ -54,7 +54,7 @@
       }
     }
   },
-  "settingsServerUrlHelper": "Leer lassen, wenn App und Backend über denselben Nginx laufen.",
+  "settingsServerUrlHelper": "Gilt nur für dieses Gerät. Leer lassen, wenn die App über Nginx ausgeliefert wird.",
   "settingsExternalApi": "Externe Kaffee-API (optional)",
   "settingsExternalApiHint": "https://…/coffees?search={q}",
   "@settingsExternalApiHint": {
@@ -119,7 +119,6 @@
   "settingsDemoConfirmOk": "Laden",
   "settingsDemoLoading": "Demo-Daten werden angelegt…",
   "settingsDemoDone": "Demo-Daten angelegt",
-  "settingsExportJson": "Komplett-Backup (.json)",
   "settingsExportBrews": "Brühungen (.csv)",
   "settingsExportCoffees": "Kaffees (.csv)",
   "settingsExportCsvHint": "CSV: UTF-8 mit BOM, Semikolon und Dezimalkomma – öffnet direkt in Excel.",
@@ -145,5 +144,72 @@
         "type": "String"
       }
     }
-  }
+  },
+  "settingsBackupCreate": "Backup herunterladen (mit Fotos)",
+  "settingsBackupCreating": "Backup wird erstellt …",
+  "settingsBackupCreated": "{count, plural, =0{Backup erstellt} =1{Backup mit 1 Foto erstellt} other{Backup mit {count} Fotos erstellt}}",
+  "@settingsBackupCreated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsRestore": "Backup einspielen",
+  "settingsRestoreTitle": "Backup einspielen?",
+  "settingsRestoreContent": "Backup vom {date}: {coffees} Sorten, {brews} Brühungen, {recipes} Rezepte, {photos} Fotos.",
+  "@settingsRestoreContent": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "coffees": {
+        "type": "String"
+      },
+      "brews": {
+        "type": "String"
+      },
+      "recipes": {
+        "type": "String"
+      },
+      "photos": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRestoreMerge": "Zusammenführen",
+  "settingsRestoreMergeHint": "Gleiche Einträge werden überschrieben, neuere bleiben erhalten.",
+  "settingsRestoreReplace": "Alles ersetzen",
+  "settingsRestoreReplaceHint": "Löscht alles, was nicht im Backup steht.",
+  "settingsRestoreConfirm": "Einspielen",
+  "settingsRestoreRunning": "Backup wird eingespielt …",
+  "settingsRestoreDone": "{count, plural, =1{1 Eintrag eingespielt} other{{count} Einträge eingespielt}}",
+  "@settingsRestoreDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsRestoreImagesFailed": "{count} Einträge eingespielt, {failed} Fotos konnten nicht hochgeladen werden.",
+  "@settingsRestoreImagesFailed": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRestoreFailed": "Einspielen fehlgeschlagen, es wurde nichts geändert: {error}",
+  "@settingsRestoreFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRestoreInvalid": "Das ist kein BrewList-Backup.",
+  "settingsSavedLocally": "Nur auf diesem Gerät gespeichert, der Server ist nicht erreichbar."
 }

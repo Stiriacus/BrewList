@@ -7,11 +7,13 @@ import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../data/models/brew.dart';
 import '../../data/models/enums.dart';
+import '../../data/models/equipment.dart';
 import '../../data/repository.dart';
 import '../../l10n/l10n.dart';
 import '../../shared/responsive_scaffold.dart';
 import '../../shared/widgets.dart';
 import 'brew_detail_screen.dart';
+import 'brew_filter.dart';
 
 class BrewLogScreen extends ConsumerStatefulWidget {
   const BrewLogScreen({super.key, this.coffeeId});
@@ -26,6 +28,40 @@ class _BrewLogScreenState extends ConsumerState<BrewLogScreen> {
   BrewMethod? _method;
   double _minRating = 0;
   String? _selectedId;
+  final _search = TextEditingController();
+  DateTimeRange? _period;
+  String? _periodLabel;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickPeriod(_Period p) async {
+    final now = DateTime.now();
+    final range = switch (p) {
+      _Period.all => null,
+      _Period.week => DateTimeRange(start: now.subtract(const Duration(days: 6)), end: now),
+      _Period.month => DateTimeRange(start: now.subtract(const Duration(days: 29)), end: now),
+      _Period.year => DateTimeRange(start: DateTime(now.year), end: now),
+      _Period.custom => await showDateRangePicker(
+          context: context,
+          firstDate: DateTime(2000),
+          lastDate: now,
+          initialDateRange: _period,
+        ),
+    };
+    if (!mounted || (p == _Period.custom && range == null)) return;
+    setState(() {
+      _period = range;
+      _periodLabel = switch (p) {
+        _Period.all => null,
+        _Period.custom => '${Fmt.date(range!.start)} – ${Fmt.date(range.end)}',
+        _ => p.label,
+      };
+    });
+  }
 
   @override
   void didUpdateWidget(BrewLogScreen old) {
@@ -37,6 +73,8 @@ class _BrewLogScreenState extends ConsumerState<BrewLogScreen> {
   Widget build(BuildContext context) {
     final async = ref.watch(brewsProvider);
     final coffees = ref.watch(coffeeMapProvider);
+    final recipes = ref.watch(recipeMapProvider);
+    final equipment = {for (final e in ref.watch(equipmentProvider).value ?? const <Equipment>[]) e.id: e.name};
     final width = MediaQuery.sizeOf(context).width;
     final split = width >= 960;
     final l = context.l10n;
@@ -63,18 +101,37 @@ class _BrewLogScreenState extends ConsumerState<BrewLogScreen> {
                 ),
             ],
           ),
-          _filters(coffees),
+          TextField(
+            controller: _search,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              hintText: l.brewsSearchHint,
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: _search.text.isEmpty
+                  ? null
+                  : IconButton(tooltip: l.brewsClearSearch, icon: const Icon(Icons.close), onPressed: () => setState(_search.clear)),
+            ),
+          ),
+          const SizedBox(height: 10),
+          _filters(),
           const SizedBox(height: 12),
           Expanded(
             child: AsyncBody(
               value: async,
               builder: (all) {
-                final list = all.where((b) {
-                  if (_coffeeId != null && b.coffeeId != _coffeeId) return false;
-                  if (_method != null && b.method != _method) return false;
-                  if (_minRating > 0 && b.rating < _minRating) return false;
-                  return true;
-                }).toList();
+                final list = BrewFilter(
+                  query: _search.text,
+                  coffeeId: _coffeeId,
+                  method: _method,
+                  minRating: _minRating,
+                  from: _period?.start,
+                  to: _period?.end,
+                ).apply(all, text: (b) => [
+                  ?coffees[b.coffeeId]?.name,
+                  ?coffees[b.coffeeId]?.roasterName,
+                  ?recipes[b.recipeId]?.name,
+                  for (final id in b.equipmentIds) ?equipment[id],
+                ]);
                 if (all.isEmpty) {
                   return EmptyState(
                     title: l.brewsEmptyTitle,
@@ -118,7 +175,7 @@ class _BrewLogScreenState extends ConsumerState<BrewLogScreen> {
     );
   }
 
-  Widget _filters(Map<String, dynamic> coffees) {
+  Widget _filters() {
     final coffeeList = ref.watch(coffeesProvider).value ?? const [];
     final l = context.l10n;
     return Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -143,8 +200,31 @@ class _BrewLogScreenState extends ConsumerState<BrewLogScreen> {
         items: [(0.0, l.brewsFilterAnyRating), for (final r in const [3.0, 3.5, 4.0, 4.5]) (r, l.brewsFilterMinRating(Fmt.num_(r)))],
         onSelected: (v) => setState(() => _minRating = v),
       ),
+      _FilterMenu<_Period>(
+        icon: Icons.date_range_outlined,
+        label: _periodLabel ?? l.brewsPeriodAll,
+        active: _period != null,
+        items: [for (final p in _Period.values) (p, p.label)],
+        onSelected: _pickPeriod,
+      ),
     ]);
   }
+}
+
+enum _Period {
+  all,
+  week,
+  month,
+  year,
+  custom;
+
+  String get label => switch (this) {
+        all => l10n.brewsPeriodAll,
+        week => l10n.brewsPeriodDays('7'),
+        month => l10n.brewsPeriodDays('30'),
+        year => l10n.brewsPeriodYear,
+        custom => l10n.brewsPeriodCustom,
+      };
 }
 
 class _FilterMenu<T> extends StatelessWidget {

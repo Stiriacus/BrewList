@@ -503,6 +503,120 @@ abstract class AppLocalizations {
   /// **'nicht bewertet'**
   String get brewsNotRated;
 
+  /// No description provided for @brewsBag.
+  ///
+  /// In de, this message translates to:
+  /// **'Packung'**
+  String get brewsBag;
+
+  /// No description provided for @brewsBagAuto.
+  ///
+  /// In de, this message translates to:
+  /// **'Automatisch (offene, älteste zuerst)'**
+  String get brewsBagAuto;
+
+  /// No description provided for @brewsBagRoasted.
+  ///
+  /// In de, this message translates to:
+  /// **'geröstet {date}'**
+  String brewsBagRoasted(String date);
+
+  /// No description provided for @brewsSearchHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Notizen, Kaffee, Rezept oder Mühle suchen…'**
+  String get brewsSearchHint;
+
+  /// No description provided for @brewsClearSearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Suche löschen'**
+  String get brewsClearSearch;
+
+  /// No description provided for @brewsPeriodAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Zeiten'**
+  String get brewsPeriodAll;
+
+  /// No description provided for @brewsPeriodDays.
+  ///
+  /// In de, this message translates to:
+  /// **'Letzte {days} Tage'**
+  String brewsPeriodDays(String days);
+
+  /// No description provided for @brewsPeriodYear.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Jahr'**
+  String get brewsPeriodYear;
+
+  /// No description provided for @brewsPeriodCustom.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeitraum wählen …'**
+  String get brewsPeriodCustom;
+
+  /// No description provided for @brewsSectionMeasurements.
+  ///
+  /// In de, this message translates to:
+  /// **'Messwerte (optional)'**
+  String get brewsSectionMeasurements;
+
+  /// No description provided for @brewsBeverage.
+  ///
+  /// In de, this message translates to:
+  /// **'Getränkemenge'**
+  String get brewsBeverage;
+
+  /// No description provided for @brewsBeverageEstimated.
+  ///
+  /// In de, this message translates to:
+  /// **'Getränkemenge geschätzt'**
+  String get brewsBeverageEstimated;
+
+  /// No description provided for @brewsExtraction.
+  ///
+  /// In de, this message translates to:
+  /// **'Extraktion'**
+  String get brewsExtraction;
+
+  /// No description provided for @brewsExtractionValue.
+  ///
+  /// In de, this message translates to:
+  /// **'Extraktion: {value} %'**
+  String brewsExtractionValue(String value);
+
+  /// No description provided for @brewsWaterRecipe.
+  ///
+  /// In de, this message translates to:
+  /// **'Wasser / Wasserrezept'**
+  String get brewsWaterRecipe;
+
+  /// No description provided for @brewsWaterRecipeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. Volvic, Third Wave Water'**
+  String get brewsWaterRecipeHint;
+
+  /// No description provided for @brewsWaterHardness.
+  ///
+  /// In de, this message translates to:
+  /// **'Wasserhärte'**
+  String get brewsWaterHardness;
+
+  /// No description provided for @brewsPressure.
+  ///
+  /// In de, this message translates to:
+  /// **'Druck'**
+  String get brewsPressure;
+
+  /// No description provided for @brewsPreinfusion.
+  ///
+  /// In de, this message translates to:
+  /// **'Preinfusion'**
+  String get brewsPreinfusion;
+
   /// No description provided for @coffeesOpened.
   ///
   /// In de, this message translates to:
@@ -1145,6 +1259,276 @@ abstract class AppLocalizations {
   /// **'Im Tab „{tab}“ lässt sich jede Sorte frei erfassen.'**
   String coffeesImportEmptyMessage(String tab);
 
+  /// No description provided for @coffeesBags.
+  ///
+  /// In de, this message translates to:
+  /// **'Packungen'**
+  String get coffeesBags;
+
+  /// No description provided for @coffeesBagAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Packung hinzufügen'**
+  String get coffeesBagAdd;
+
+  /// No description provided for @coffeesBagEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Packung bearbeiten'**
+  String get coffeesBagEdit;
+
+  /// No description provided for @coffeesBagAdded.
+  ///
+  /// In de, this message translates to:
+  /// **'Packung für „{name}“ hinzugefügt'**
+  String coffeesBagAdded(String name);
+
+  /// No description provided for @coffeesBagDeleteTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Packung löschen?'**
+  String get coffeesBagDeleteTitle;
+
+  /// No description provided for @coffeesBagDeleteMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Brühungen aus dieser Packung bleiben im Brüh-Log. Tipp: Aufgebrauchte Packungen als leer markieren, dann zählt der Kaufpreis weiter in der Statistik.'**
+  String get coffeesBagDeleteMessage;
+
+  /// No description provided for @coffeesBagDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Packung gelöscht'**
+  String get coffeesBagDeleted;
+
+  /// No description provided for @coffeesBagsNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Packung vorhanden.'**
+  String get coffeesBagsNone;
+
+  /// No description provided for @coffeesBagsShowEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 leere Packung anzeigen} other{{count} leere Packungen anzeigen}}'**
+  String coffeesBagsShowEmpty(int count);
+
+  /// No description provided for @coffeesBagsHideEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Leere Packungen ausblenden'**
+  String get coffeesBagsHideEmpty;
+
+  /// No description provided for @coffeesFreeze.
+  ///
+  /// In de, this message translates to:
+  /// **'Einfrieren'**
+  String get coffeesFreeze;
+
+  /// No description provided for @coffeesThaw.
+  ///
+  /// In de, this message translates to:
+  /// **'Auftauen'**
+  String get coffeesThaw;
+
+  /// No description provided for @coffeesFrozen.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ eingefroren, das Alter bleibt stehen'**
+  String coffeesFrozen(String name);
+
+  /// No description provided for @coffeesThawed.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ aufgetaut'**
+  String coffeesThawed(String name);
+
+  /// No description provided for @coffeesPeakTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Trinkfenster'**
+  String get coffeesPeakTitle;
+
+  /// No description provided for @coffeesPeakWindow.
+  ///
+  /// In de, this message translates to:
+  /// **'Tag {from}–{to}'**
+  String coffeesPeakWindow(String from, String to);
+
+  /// No description provided for @coffeesPeakFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'Ab'**
+  String get coffeesPeakFrom;
+
+  /// No description provided for @coffeesPeakTo.
+  ///
+  /// In de, this message translates to:
+  /// **'Bis'**
+  String get coffeesPeakTo;
+
+  /// No description provided for @coffeesDaysUnit.
+  ///
+  /// In de, this message translates to:
+  /// **'Tage nach Röstung'**
+  String get coffeesDaysUnit;
+
+  /// No description provided for @coffeesPeakHelper.
+  ///
+  /// In de, this message translates to:
+  /// **'Leer lassen für den Standard nach Röstgrad.'**
+  String get coffeesPeakHelper;
+
+  /// No description provided for @coffeesPeakInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'1 bis 730 Tage'**
+  String get coffeesPeakInvalid;
+
+  /// No description provided for @coffeesPeakOrder.
+  ///
+  /// In de, this message translates to:
+  /// **'Muss nach dem Anfang liegen'**
+  String get coffeesPeakOrder;
+
+  /// No description provided for @coffeesAdjustTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestand ändern'**
+  String get coffeesAdjustTitle;
+
+  /// No description provided for @coffeesAdjustCurrent.
+  ///
+  /// In de, this message translates to:
+  /// **'{name}: noch {amount}'**
+  String coffeesAdjustCurrent(String name, String amount);
+
+  /// No description provided for @coffeesAdjustAmount.
+  ///
+  /// In de, this message translates to:
+  /// **'Entnommen'**
+  String get coffeesAdjustAmount;
+
+  /// No description provided for @coffeesAdjustNewRemaining.
+  ///
+  /// In de, this message translates to:
+  /// **'Tatsächlicher Rest'**
+  String get coffeesAdjustNewRemaining;
+
+  /// No description provided for @coffeesAdjustNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Notiz (optional)'**
+  String get coffeesAdjustNote;
+
+  /// No description provided for @coffeesAdjustDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestand geändert, noch {amount}'**
+  String coffeesAdjustDone(String amount);
+
+  /// No description provided for @coffeesAdjustUndo.
+  ///
+  /// In de, this message translates to:
+  /// **'Rückgängig machen'**
+  String get coffeesAdjustUndo;
+
+  /// No description provided for @coffeesAdjustUndone.
+  ///
+  /// In de, this message translates to:
+  /// **'Änderung rückgängig gemacht'**
+  String get coffeesAdjustUndone;
+
+  /// No description provided for @coffeesAdjustments.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestandsänderungen'**
+  String get coffeesAdjustments;
+
+  /// No description provided for @coffeesAdjustShowAll.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, other{Alle {count} anzeigen}}'**
+  String coffeesAdjustShowAll(int count);
+
+  /// No description provided for @coffeesReasonDialIn.
+  ///
+  /// In de, this message translates to:
+  /// **'Mühle eingestellt'**
+  String get coffeesReasonDialIn;
+
+  /// No description provided for @coffeesReasonSpilled.
+  ///
+  /// In de, this message translates to:
+  /// **'Verschüttet'**
+  String get coffeesReasonSpilled;
+
+  /// No description provided for @coffeesReasonGifted.
+  ///
+  /// In de, this message translates to:
+  /// **'Verschenkt'**
+  String get coffeesReasonGifted;
+
+  /// No description provided for @coffeesReasonCorrection.
+  ///
+  /// In de, this message translates to:
+  /// **'Korrektur'**
+  String get coffeesReasonCorrection;
+
+  /// No description provided for @coffeesReasonOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Sonstiges'**
+  String get coffeesReasonOther;
+
+  /// No description provided for @coffeesSortBy.
+  ///
+  /// In de, this message translates to:
+  /// **'Sortierung: {sort}'**
+  String coffeesSortBy(String sort);
+
+  /// No description provided for @coffeesSortStandard.
+  ///
+  /// In de, this message translates to:
+  /// **'Status und Favoriten'**
+  String get coffeesSortStandard;
+
+  /// No description provided for @coffeesSortName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name'**
+  String get coffeesSortName;
+
+  /// No description provided for @coffeesSortRoastNewest.
+  ///
+  /// In de, this message translates to:
+  /// **'Frischeste Röstung zuerst'**
+  String get coffeesSortRoastNewest;
+
+  /// No description provided for @coffeesSortRoastOldest.
+  ///
+  /// In de, this message translates to:
+  /// **'Älteste Röstung zuerst'**
+  String get coffeesSortRoastOldest;
+
+  /// No description provided for @coffeesSortRating.
+  ///
+  /// In de, this message translates to:
+  /// **'Beste Bewertung zuerst'**
+  String get coffeesSortRating;
+
+  /// No description provided for @coffeesSortRemaining.
+  ///
+  /// In de, this message translates to:
+  /// **'Größter Rest zuerst'**
+  String get coffeesSortRemaining;
+
+  /// No description provided for @coffeesSortLastBrewed.
+  ///
+  /// In de, this message translates to:
+  /// **'Zuletzt gebrüht'**
+  String get coffeesSortLastBrewed;
+
   /// No description provided for @appTitle.
   ///
   /// In de, this message translates to:
@@ -1319,29 +1703,35 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Geröstet vor 1 Tag} other{Geröstet vor {count} Tagen}}'**
   String coreFreshnessDaysAgo(int count);
 
-  /// No description provided for @coreStageDegassing.
-  ///
-  /// In de, this message translates to:
-  /// **'Ausgasen'**
-  String get coreStageDegassing;
-
-  /// No description provided for @coreStageOptimal.
-  ///
-  /// In de, this message translates to:
-  /// **'Optimal'**
-  String get coreStageOptimal;
-
-  /// No description provided for @coreStageGood.
-  ///
-  /// In de, this message translates to:
-  /// **'Gut'**
-  String get coreStageGood;
-
   /// No description provided for @coreStageOver.
   ///
   /// In de, this message translates to:
   /// **'Über {days} Tage'**
   String coreStageOver(String days);
+
+  /// No description provided for @coreStageFrozen.
+  ///
+  /// In de, this message translates to:
+  /// **'Eingefroren'**
+  String get coreStageFrozen;
+
+  /// No description provided for @coreStageResting.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Ruht noch 1 Tag} other{Ruht noch {count} Tage}}'**
+  String coreStageResting(int count);
+
+  /// No description provided for @coreStagePeak.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Trinkfenster endet heute} =1{Trinkfenster: noch 1 Tag} other{Trinkfenster: noch {count} Tage}}'**
+  String coreStagePeak(int count);
+
+  /// No description provided for @coreStageFading.
+  ///
+  /// In de, this message translates to:
+  /// **'Trinkfenster vorbei'**
+  String get coreStageFading;
 
   /// No description provided for @dataMethodVollautomat.
   ///
@@ -1703,6 +2093,288 @@ abstract class AppLocalizations {
   /// **'abgelehnt'**
   String get dataLocationDenied;
 
+  /// No description provided for @dataCsvExtraction.
+  ///
+  /// In de, this message translates to:
+  /// **'Extraktion (%)'**
+  String get dataCsvExtraction;
+
+  /// No description provided for @dataCsvBeverage.
+  ///
+  /// In de, this message translates to:
+  /// **'Getränk (g)'**
+  String get dataCsvBeverage;
+
+  /// No description provided for @dataCsvWaterRecipe.
+  ///
+  /// In de, this message translates to:
+  /// **'Wasser'**
+  String get dataCsvWaterRecipe;
+
+  /// No description provided for @dataCsvHardness.
+  ///
+  /// In de, this message translates to:
+  /// **'Wasserhärte (°dH)'**
+  String get dataCsvHardness;
+
+  /// No description provided for @dataCsvPressure.
+  ///
+  /// In de, this message translates to:
+  /// **'Druck (bar)'**
+  String get dataCsvPressure;
+
+  /// No description provided for @dataCsvPreinfusion.
+  ///
+  /// In de, this message translates to:
+  /// **'Preinfusion (s)'**
+  String get dataCsvPreinfusion;
+
+  /// No description provided for @equipmentTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Geräte & Wartung'**
+  String get equipmentTitle;
+
+  /// No description provided for @equipmentManage.
+  ///
+  /// In de, this message translates to:
+  /// **'Geräte & Wartung verwalten'**
+  String get equipmentManage;
+
+  /// No description provided for @equipmentAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerät hinzufügen'**
+  String get equipmentAdd;
+
+  /// No description provided for @equipmentEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Geräte'**
+  String get equipmentEmpty;
+
+  /// No description provided for @equipmentEmptyMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Lege Mühle, Brüher oder Kessel an, um sie bei Brühungen auszuwählen und an die Wartung erinnert zu werden.'**
+  String get equipmentEmptyMessage;
+
+  /// No description provided for @equipmentType.
+  ///
+  /// In de, this message translates to:
+  /// **'Art'**
+  String get equipmentType;
+
+  /// No description provided for @equipmentName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name'**
+  String get equipmentName;
+
+  /// No description provided for @equipmentNameRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte einen Namen eingeben'**
+  String get equipmentNameRequired;
+
+  /// No description provided for @equipmentNotes.
+  ///
+  /// In de, this message translates to:
+  /// **'Notizen'**
+  String get equipmentNotes;
+
+  /// No description provided for @equipmentTypeGrinder.
+  ///
+  /// In de, this message translates to:
+  /// **'Mühle'**
+  String get equipmentTypeGrinder;
+
+  /// No description provided for @equipmentTypeBrewer.
+  ///
+  /// In de, this message translates to:
+  /// **'Brüher'**
+  String get equipmentTypeBrewer;
+
+  /// No description provided for @equipmentTypeMachine.
+  ///
+  /// In de, this message translates to:
+  /// **'Espressomaschine'**
+  String get equipmentTypeMachine;
+
+  /// No description provided for @equipmentTypeKettle.
+  ///
+  /// In de, this message translates to:
+  /// **'Wasserkocher'**
+  String get equipmentTypeKettle;
+
+  /// No description provided for @equipmentTypeScale.
+  ///
+  /// In de, this message translates to:
+  /// **'Waage'**
+  String get equipmentTypeScale;
+
+  /// No description provided for @equipmentTypeFilter.
+  ///
+  /// In de, this message translates to:
+  /// **'Filter'**
+  String get equipmentTypeFilter;
+
+  /// No description provided for @equipmentTypeOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Sonstiges'**
+  String get equipmentTypeOther;
+
+  /// No description provided for @equipmentTaskClean.
+  ///
+  /// In de, this message translates to:
+  /// **'Reinigen'**
+  String get equipmentTaskClean;
+
+  /// No description provided for @equipmentTaskBackflush.
+  ///
+  /// In de, this message translates to:
+  /// **'Rückspülen'**
+  String get equipmentTaskBackflush;
+
+  /// No description provided for @equipmentTaskDescale.
+  ///
+  /// In de, this message translates to:
+  /// **'Entkalken'**
+  String get equipmentTaskDescale;
+
+  /// No description provided for @equipmentSuggestTasks.
+  ///
+  /// In de, this message translates to:
+  /// **'Wartungserinnerungen anlegen'**
+  String get equipmentSuggestTasks;
+
+  /// No description provided for @equipmentEveryDays.
+  ///
+  /// In de, this message translates to:
+  /// **'{task} alle {days} Tage'**
+  String equipmentEveryDays(String task, String days);
+
+  /// No description provided for @equipmentUses.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{noch nicht benutzt} =1{1 Brühung} other{{count} Brühungen}}'**
+  String equipmentUses(int count);
+
+  /// No description provided for @equipmentDeleteTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ löschen?'**
+  String equipmentDeleteTitle(String name);
+
+  /// No description provided for @equipmentDeleteMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Auch die Wartungserinnerungen werden gelöscht. Brühungen bleiben erhalten.'**
+  String get equipmentDeleteMessage;
+
+  /// No description provided for @equipmentDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerät gelöscht'**
+  String get equipmentDeleted;
+
+  /// No description provided for @equipmentTaskAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Erinnerung hinzufügen'**
+  String get equipmentTaskAdd;
+
+  /// No description provided for @equipmentTaskTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufgabe'**
+  String get equipmentTaskTitle;
+
+  /// No description provided for @equipmentTaskMenu.
+  ///
+  /// In de, this message translates to:
+  /// **'Weitere Aktionen'**
+  String get equipmentTaskMenu;
+
+  /// No description provided for @equipmentIntervalDays.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle … Tage'**
+  String get equipmentIntervalDays;
+
+  /// No description provided for @equipmentIntervalBrews.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle … Brühungen'**
+  String get equipmentIntervalBrews;
+
+  /// No description provided for @equipmentIntervalHelper.
+  ///
+  /// In de, this message translates to:
+  /// **'Eines von beiden reicht. Sind beide gesetzt, zählt, was zuerst erreicht ist.'**
+  String get equipmentIntervalHelper;
+
+  /// No description provided for @equipmentIntervalInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine ganze Zahl eingeben'**
+  String get equipmentIntervalInvalid;
+
+  /// No description provided for @equipmentIntervalRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Tage oder Brühungen angeben'**
+  String get equipmentIntervalRequired;
+
+  /// No description provided for @equipmentMarkDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Erledigt'**
+  String get equipmentMarkDone;
+
+  /// No description provided for @equipmentTaskDone.
+  ///
+  /// In de, this message translates to:
+  /// **'„{task}“ erledigt, das Intervall beginnt neu'**
+  String equipmentTaskDone(String task);
+
+  /// No description provided for @equipmentLastDone.
+  ///
+  /// In de, this message translates to:
+  /// **'zuletzt {date}'**
+  String equipmentLastDone(String date);
+
+  /// No description provided for @equipmentDue.
+  ///
+  /// In de, this message translates to:
+  /// **'Jetzt fällig'**
+  String get equipmentDue;
+
+  /// No description provided for @equipmentDueInDays.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{in 1 Tag} other{in {count} Tagen}}'**
+  String equipmentDueInDays(int count);
+
+  /// No description provided for @equipmentDueInBrews.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{nach 1 Brühung} other{nach {count} Brühungen}}'**
+  String equipmentDueInBrews(int count);
+
+  /// No description provided for @equipmentHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Wartung fällig: {items}'**
+  String equipmentHint(String items);
+
+  /// No description provided for @equipmentUsed.
+  ///
+  /// In de, this message translates to:
+  /// **'Verwendete Geräte'**
+  String get equipmentUsed;
+
   /// No description provided for @insightsPeriodWeek.
   ///
   /// In de, this message translates to:
@@ -1960,6 +2632,54 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{count, plural, =1{1 bewertete Brühung} other{{count} bewertete Brühungen}}'**
   String insightsRatedBrews(int count);
+
+  /// No description provided for @loginPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort'**
+  String get loginPassword;
+
+  /// No description provided for @loginSubmit.
+  ///
+  /// In de, this message translates to:
+  /// **'Anmelden'**
+  String get loginSubmit;
+
+  /// No description provided for @loginLogout.
+  ///
+  /// In de, this message translates to:
+  /// **'Abmelden'**
+  String get loginLogout;
+
+  /// No description provided for @loginWrongPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Passwort stimmt nicht.'**
+  String get loginWrongPassword;
+
+  /// No description provided for @loginTooManyAttempts.
+  ///
+  /// In de, this message translates to:
+  /// **'Zu viele Versuche. Bitte warte eine Minute.'**
+  String get loginTooManyAttempts;
+
+  /// No description provided for @loginFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Server ist nicht erreichbar.'**
+  String get loginFailed;
+
+  /// No description provided for @loginShowPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort anzeigen'**
+  String get loginShowPassword;
+
+  /// No description provided for @loginHidePassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort verbergen'**
+  String get loginHidePassword;
 
   /// No description provided for @recipesTitle.
   ///
@@ -2303,6 +3023,156 @@ abstract class AppLocalizations {
   /// **'Phase hinzufügen'**
   String get recipesAddPhase;
 
+  /// No description provided for @shareAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Teilen'**
+  String get shareAction;
+
+  /// No description provided for @shareTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ teilen'**
+  String shareTitle(String name);
+
+  /// No description provided for @shareQr.
+  ///
+  /// In de, this message translates to:
+  /// **'QR-Code mit dem Rezept'**
+  String get shareQr;
+
+  /// No description provided for @shareQrTooLong.
+  ///
+  /// In de, this message translates to:
+  /// **'Für einen QR-Code ist das Rezept zu lang. Der Link funktioniert trotzdem.'**
+  String get shareQrTooLong;
+
+  /// No description provided for @shareCopyLink.
+  ///
+  /// In de, this message translates to:
+  /// **'Link kopieren'**
+  String get shareCopyLink;
+
+  /// No description provided for @shareLinkCopied.
+  ///
+  /// In de, this message translates to:
+  /// **'Link kopiert'**
+  String get shareLinkCopied;
+
+  /// No description provided for @shareLinkHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Rezept steckt im Link. In einer anderen BrewList lässt er sich unter „Rezepte importieren“ einfügen.'**
+  String get shareLinkHint;
+
+  /// No description provided for @shareSchema.
+  ///
+  /// In de, this message translates to:
+  /// **'Rezept-Apps (schema.org)'**
+  String get shareSchema;
+
+  /// No description provided for @shareSchemaHint.
+  ///
+  /// In de, this message translates to:
+  /// **'JSON für Mealie, Nextcloud Cookbook, Tandoor und andere'**
+  String get shareSchemaHint;
+
+  /// No description provided for @shareTandoor.
+  ///
+  /// In de, this message translates to:
+  /// **'Tandoor-Export'**
+  String get shareTandoor;
+
+  /// No description provided for @shareTandoorHint.
+  ///
+  /// In de, this message translates to:
+  /// **'ZIP für den Datei-Import von Tandoor'**
+  String get shareTandoorHint;
+
+  /// No description provided for @shareBrewList.
+  ///
+  /// In de, this message translates to:
+  /// **'BrewList-Datei'**
+  String get shareBrewList;
+
+  /// No description provided for @shareBrewListHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Zum Aufheben oder für eine andere BrewList'**
+  String get shareBrewListHint;
+
+  /// No description provided for @importTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Rezepte importieren'**
+  String get importTitle;
+
+  /// No description provided for @importHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus BrewList, Tandoor, Mealie, Nextcloud Cookbook oder dem Quelltext einer Rezeptseite.'**
+  String get importHint;
+
+  /// No description provided for @importPaste.
+  ///
+  /// In de, this message translates to:
+  /// **'BrewList-Link, JSON oder HTML einfügen'**
+  String get importPaste;
+
+  /// No description provided for @importChooseFile.
+  ///
+  /// In de, this message translates to:
+  /// **'Datei wählen (JSON, HTML, ZIP)'**
+  String get importChooseFile;
+
+  /// No description provided for @importPreview.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorschau'**
+  String get importPreview;
+
+  /// No description provided for @importSave.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Rezept übernehmen} other{{count} Rezepte übernehmen}}'**
+  String importSave(int count);
+
+  /// No description provided for @importDone.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Rezept übernommen} other{{count} Rezepte übernommen}}'**
+  String importDone(int count);
+
+  /// No description provided for @importNothingFound.
+  ///
+  /// In de, this message translates to:
+  /// **'Darin wurde kein lesbares Rezept gefunden.'**
+  String get importNothingFound;
+
+  /// No description provided for @importWarnDose.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Kaffeemenge gefunden, 15 g angenommen'**
+  String get importWarnDose;
+
+  /// No description provided for @importWarnWater.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Wassermenge gefunden'**
+  String get importWarnWater;
+
+  /// No description provided for @importWarnTimes.
+  ///
+  /// In de, this message translates to:
+  /// **'Schritte ohne Zeitangabe haben 30 s bekommen'**
+  String get importWarnTimes;
+
+  /// No description provided for @importWarnMethod.
+  ///
+  /// In de, this message translates to:
+  /// **'Methode nicht erkannt'**
+  String get importWarnMethod;
+
   /// No description provided for @roastersAdd.
   ///
   /// In de, this message translates to:
@@ -2624,13 +3494,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsEquipmentSubtitle.
   ///
   /// In de, this message translates to:
-  /// **'Standardwerte für neue Brühungen'**
+  /// **'Standardwerte für neue Brühungen, gelten auf allen Geräten'**
   String get settingsEquipmentSubtitle;
 
   /// No description provided for @settingsSaved.
   ///
   /// In de, this message translates to:
-  /// **'Einstellungen gespeichert (nur auf diesem Gerät)'**
+  /// **'Einstellungen gespeichert'**
   String get settingsSaved;
 
   /// No description provided for @settingsDefaultGrinder.
@@ -2690,7 +3560,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsServerUrlHelper.
   ///
   /// In de, this message translates to:
-  /// **'Leer lassen, wenn App und Backend über denselben Nginx laufen.'**
+  /// **'Gilt nur für dieses Gerät. Leer lassen, wenn die App über Nginx ausgeliefert wird.'**
   String get settingsServerUrlHelper;
 
   /// No description provided for @settingsExternalApi.
@@ -2819,12 +3689,6 @@ abstract class AppLocalizations {
   /// **'Demo-Daten angelegt'**
   String get settingsDemoDone;
 
-  /// No description provided for @settingsExportJson.
-  ///
-  /// In de, this message translates to:
-  /// **'Komplett-Backup (.json)'**
-  String get settingsExportJson;
-
   /// No description provided for @settingsExportBrews.
   ///
   /// In de, this message translates to:
@@ -2938,6 +3802,114 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Folgt der Einstellung des Geräts (aktuell: {mode}).'**
   String settingsAppearanceSystemHint(String mode);
+
+  /// No description provided for @settingsBackupCreate.
+  ///
+  /// In de, this message translates to:
+  /// **'Backup herunterladen (mit Fotos)'**
+  String get settingsBackupCreate;
+
+  /// No description provided for @settingsBackupCreating.
+  ///
+  /// In de, this message translates to:
+  /// **'Backup wird erstellt …'**
+  String get settingsBackupCreating;
+
+  /// No description provided for @settingsBackupCreated.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Backup erstellt} =1{Backup mit 1 Foto erstellt} other{Backup mit {count} Fotos erstellt}}'**
+  String settingsBackupCreated(int count);
+
+  /// No description provided for @settingsRestore.
+  ///
+  /// In de, this message translates to:
+  /// **'Backup einspielen'**
+  String get settingsRestore;
+
+  /// No description provided for @settingsRestoreTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Backup einspielen?'**
+  String get settingsRestoreTitle;
+
+  /// No description provided for @settingsRestoreContent.
+  ///
+  /// In de, this message translates to:
+  /// **'Backup vom {date}: {coffees} Sorten, {brews} Brühungen, {recipes} Rezepte, {photos} Fotos.'**
+  String settingsRestoreContent(
+    String date,
+    String coffees,
+    String brews,
+    String recipes,
+    String photos,
+  );
+
+  /// No description provided for @settingsRestoreMerge.
+  ///
+  /// In de, this message translates to:
+  /// **'Zusammenführen'**
+  String get settingsRestoreMerge;
+
+  /// No description provided for @settingsRestoreMergeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gleiche Einträge werden überschrieben, neuere bleiben erhalten.'**
+  String get settingsRestoreMergeHint;
+
+  /// No description provided for @settingsRestoreReplace.
+  ///
+  /// In de, this message translates to:
+  /// **'Alles ersetzen'**
+  String get settingsRestoreReplace;
+
+  /// No description provided for @settingsRestoreReplaceHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Löscht alles, was nicht im Backup steht.'**
+  String get settingsRestoreReplaceHint;
+
+  /// No description provided for @settingsRestoreConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Einspielen'**
+  String get settingsRestoreConfirm;
+
+  /// No description provided for @settingsRestoreRunning.
+  ///
+  /// In de, this message translates to:
+  /// **'Backup wird eingespielt …'**
+  String get settingsRestoreRunning;
+
+  /// No description provided for @settingsRestoreDone.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Eintrag eingespielt} other{{count} Einträge eingespielt}}'**
+  String settingsRestoreDone(int count);
+
+  /// No description provided for @settingsRestoreImagesFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} Einträge eingespielt, {failed} Fotos konnten nicht hochgeladen werden.'**
+  String settingsRestoreImagesFailed(String count, String failed);
+
+  /// No description provided for @settingsRestoreFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Einspielen fehlgeschlagen, es wurde nichts geändert: {error}'**
+  String settingsRestoreFailed(String error);
+
+  /// No description provided for @settingsRestoreInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Das ist kein BrewList-Backup.'**
+  String get settingsRestoreInvalid;
+
+  /// No description provided for @settingsSavedLocally.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur auf diesem Gerät gespeichert, der Server ist nicht erreichbar.'**
+  String get settingsSavedLocally;
 
   /// No description provided for @sharedStarsHalf.
   ///
@@ -3268,6 +4240,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Abschließen & Loggen'**
   String get timerFinish;
+
+  /// No description provided for @timerNext.
+  ///
+  /// In de, this message translates to:
+  /// **'noch {seconds} s → {title}'**
+  String timerNext(String seconds, String title);
+
+  /// No description provided for @timerSoundOn.
+  ///
+  /// In de, this message translates to:
+  /// **'Signaltöne einschalten'**
+  String get timerSoundOn;
+
+  /// No description provided for @timerSoundOff.
+  ///
+  /// In de, this message translates to:
+  /// **'Signaltöne ausschalten'**
+  String get timerSoundOff;
 }
 
 class _AppLocalizationsDelegate

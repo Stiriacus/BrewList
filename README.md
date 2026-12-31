@@ -31,14 +31,15 @@ Self-hosted web app for coffee lovers: bean inventory, guided brew assistant, br
 
 | Area | What it does |
 |---|---|
-| **Coffee list** | Catalog with search, filters (status, roast level, favorites) and a detail panel, plus a **shelf view** (open / in stock / empty) with fill-level bars. Warns when the roast date is more than 90 days ago. |
+| **Coffee list** | Catalog with search, filters (status, roast level, favorites) and a detail panel, plus a **shelf view** (open / in stock / empty) with fill-level bars, sortable. Each coffee can have several **bags** with their own roast date and price. Resting time and drinking window by roast level or per coffee, warning after 90 days; frozen bags do not age. Stock can also be changed without a brew. |
 | **Add coffee** | *Import* tab (configurable external API, otherwise a bundled list of 50 coffees) and *Manual* tab. Photos are shrunk to 1200 px JPEG in the browser. |
-| **Brew assistant** | Pick a method or recipe, adjust dose and ratio (water and steps scale live), circular timer with step timeline, target water weight, optional Bluetooth scale, screen stays on. "Finish & log" prefills the log form. |
-| **Brew log** | History with filters, details with a radar chart (acidity, sweetness, body, bitterness, aroma) compared with the average for that coffee, "brew again". **Stock is deducted automatically**, corrected when you edit or delete a brew, with a notice when a bag runs out. |
-| **Calculator & recipes** | Ratio calculator (filter/espresso), bloom suggestion, recipe library with 6 presets (Hoffmann V60, Kasuya 4:6, AeroPress, espresso 1:2, Chemex, French press) and a step editor for your own. |
+| **Brew assistant** | Pick a method or recipe, adjust dose and ratio (water and steps scale live), circular timer with step timeline, target water weight, countdown and sounds before each step, optional Bluetooth scale, screen stays on. "Finish & log" prefills the log form. |
+| **Brew log** | History with text search, period and filters, optional readings (TDS with extraction, water, pressure, preinfusion), details with a radar chart (acidity, sweetness, body, bitterness, aroma) compared with the average for that coffee, "brew again". **Stock is deducted automatically**, corrected when you edit or delete a brew, with a notice when a bag runs out. |
+| **Calculator & recipes** | Ratio calculator (filter/espresso), bloom suggestion, recipe library with 6 presets (Hoffmann V60, Kasuya 4:6, AeroPress, espresso 1:2, Chemex, French press) and a step editor for your own. **Share** by link, QR code or file and **import** from Tandoor, Mealie, Nextcloud Cookbook and recipe pages. |
 | **Roasters** | List and map (OpenStreetMap, sepia style) with distance from your location, profiles with coffees and average rating. 8 sample roasters included. |
 | **Insights** | KPIs (grams, cups per day, spending, average price per cup, average rating), trend, shares by method and origin, flavor cloud, top coffees, sweet spot per coffee. Week, month, year or all time. |
-| **Settings** | Shopping list (move items to stock), default equipment, external sources, export (JSON backup, CSV for Excel), system status, demo data. |
+| **Settings** | Shopping list (move items to stock), defaults shared by all devices, equipment with **maintenance reminders**, external sources, backup and restore with photos, CSV for Excel, system status, demo data. |
+| **API & MCP** | Everything can be controlled by [REST API and MCP server](docs/API.md), e.g. from Claude or your own scripts. Optional password and API key. |
 
 **Languages:** English and German. The browser language decides by default (German for German browsers, otherwise English); change it in *Settings*. Numbers, dates, currency format and CSV export follow the language. Your own data is not translated. The bundled content (preset recipes, sample roasters, import list, demo data) is currently **German only**.
 
@@ -82,7 +83,7 @@ The first build downloads Flutter and takes a few minutes.
 
 ### Without Docker
 
-Every release contains `brewlist-<version>-web.tar.gz` with the built web app and the migrations. Extract it, put the [PocketBase](https://github.com/pocketbase/pocketbase/releases) executable (0.40.x) into the folder and start it there:
+Every release contains `brewlist-<version>-web.tar.gz` with the built web app, the migrations and the server logic (`pb_hooks`). Extract it, put the [PocketBase](https://github.com/pocketbase/pocketbase/releases) executable (0.40.x) into the folder and start it there:
 
 ```bash
 ./pocketbase serve --http=0.0.0.0:8080
@@ -96,12 +97,18 @@ Every release contains `brewlist-<version>-web.tar.gz` with the built web app an
 | `BREWLIST_PORT` | Host port of the Nginx container | `8080` |
 | `TZ` | Container time zone | `Europe/Berlin` |
 | `PB_ADMIN_EMAIL` / `PB_ADMIN_PASSWORD` | Creates or updates a PocketBase superuser on start (dashboard at `/_/`) | empty |
+| `BREWLIST_PASSWORD` | Password for the app, at least 8 characters. Empty = open to everyone on the network | empty |
+| `BREWLIST_API_KEY` | Key for scripts and MCP (`Authorization: Bearer …`), at least 20 characters | empty |
 
 Data lives in the `pb_data` volume. Database migrations (`backend/pb_migrations`) run automatically on start and create the collections, preset recipes and sample roasters.
 
+### Access protection
+
+Set `BREWLIST_PASSWORD` in `.env` and restart: the app then asks for the password once per device (sessions last 90 days). Changing the password logs out all devices, removing it opens the app again. `BREWLIST_API_KEY` gives scripts and MCP clients access without the password. If either is set, data can no longer be read or changed without logging in. Photos stay reachable for anyone who knows their (random) URL. Outside your home network, always put HTTPS in front.
+
 ### Backup
 
-- In the app: *Settings → Export → JSON backup*.
+- In the app: *Settings → Download backup*. The ZIP holds all data and photos and can be restored in the same place (merge or replace). JSON backups from version 1.0 are supported too.
 - Everything: back up the volume, for example
 
 ```bash
@@ -112,9 +119,9 @@ docker run --rm -v brewlist_pb_data:/data -v "$PWD":/backup alpine tar czf /back
 
 ## Security
 
-BrewList is a **single-user app without a login**. The PocketBase API rules are open, so anyone who can reach the page can read and change the data.
+BrewList is a **single-user app**. Without a password and API key it is open: anyone who can reach the page can read and change the data.
 
-- Run it only in your LAN/VPN **or** put a reverse proxy with authentication in front (Authelia, Authentik, basic auth, …). `docker-compose.yml` has a commented-out Traefik example.
+- Set a password ([Access protection](#access-protection)), run it only in your LAN/VPN **or** put a reverse proxy with authentication in front (Authelia, Authentik, basic auth, …). `docker-compose.yml` has a commented-out Traefik example.
 - The PocketBase dashboard `/_/` is protected by the superuser; block it in the proxy as well if needed.
 
 ## Notes
@@ -132,7 +139,7 @@ You need Flutter ≥ 3.50 and PocketBase ≥ 0.40.
 Start PocketBase locally:
 
 ```bash
-cd backend && pocketbase serve --http=127.0.0.1:8090 --migrationsDir=./pb_migrations
+cd backend && pocketbase serve --http=127.0.0.1:8090 --dir=./pb_data --migrationsDir=./pb_migrations --hooksDir=./pb_hooks
 ```
 
 Run the frontend against it:
@@ -145,6 +152,10 @@ Tests and static analysis:
 
 ```bash
 cd frontend && flutter test && flutter analyze
+```
+
+```bash
+cd backend && PB_BIN=/path/to/pocketbase node --test tests/*.test.js
 ```
 
 ### Translations
@@ -163,7 +174,7 @@ All colors come from `KColors` (`frontend/lib/core/theme.dart`), which reads the
 
 ### CI
 
-`.github/workflows/ci.yml` runs on pushes to `main` and `claude/**` and on every pull request: analysis and unit tests, then a Docker build with an HTTP smoke test of the whole stack, and a multi-arch build (amd64 + arm64).
+`.github/workflows/ci.yml` runs on pushes to `main` and `claude/**` and on every pull request: analysis, unit and API tests, then a Docker build with an HTTP smoke test of the whole stack, and a multi-arch build (amd64 + arm64).
 
 ### Publishing a release
 
@@ -178,7 +189,10 @@ New GHCR packages start out private. After the first release, set both packages 
 ## Project structure
 
 ```
-backend/                 PocketBase image, migrations (schema + seeds)
+backend/                 PocketBase image
+  pb_migrations/         Schema and seeds
+  pb_hooks/              Server logic: stock, login, backup, recipes, MCP
+  tests/                 API tests (Node.js)
 frontend/
   lib/core/              Theme, router, brew math, inventory logic, formatting
   lib/data/              Models, PocketBase client, repository, export, scale, browser APIs
@@ -187,6 +201,7 @@ frontend/
   lib/l10n/              Translations (ARB files per area, generated code)
   assets/                Icons, logo, placeholders, font, import/recipe data
 deploy/                  Compose file for prebuilt images
+docs/API.md              REST API and MCP
 docs/images/             Screenshots (en, de)
 docker-compose.yml       Compose file for building from source
 ```

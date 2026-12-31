@@ -234,6 +234,69 @@ class AppLocalizationsDe extends AppLocalizations {
   String get brewsNotRated => 'nicht bewertet';
 
   @override
+  String get brewsBag => 'Packung';
+
+  @override
+  String get brewsBagAuto => 'Automatisch (offene, älteste zuerst)';
+
+  @override
+  String brewsBagRoasted(String date) {
+    return 'geröstet $date';
+  }
+
+  @override
+  String get brewsSearchHint => 'Notizen, Kaffee, Rezept oder Mühle suchen…';
+
+  @override
+  String get brewsClearSearch => 'Suche löschen';
+
+  @override
+  String get brewsPeriodAll => 'Alle Zeiten';
+
+  @override
+  String brewsPeriodDays(String days) {
+    return 'Letzte $days Tage';
+  }
+
+  @override
+  String get brewsPeriodYear => 'Dieses Jahr';
+
+  @override
+  String get brewsPeriodCustom => 'Zeitraum wählen …';
+
+  @override
+  String get brewsSectionMeasurements => 'Messwerte (optional)';
+
+  @override
+  String get brewsBeverage => 'Getränkemenge';
+
+  @override
+  String get brewsBeverageEstimated => 'Getränkemenge geschätzt';
+
+  @override
+  String get brewsExtraction => 'Extraktion';
+
+  @override
+  String brewsExtractionValue(String value) {
+    return 'Extraktion: $value %';
+  }
+
+  @override
+  String get brewsWaterRecipe => 'Wasser / Wasserrezept';
+
+  @override
+  String get brewsWaterRecipeHint => 'z. B. Volvic, Third Wave Water';
+
+  @override
+  String get brewsWaterHardness => 'Wasserhärte';
+
+  @override
+  String get brewsPressure => 'Druck';
+
+  @override
+  String get brewsPreinfusion => 'Preinfusion';
+
+  @override
   String coffeesOpened(String name) {
     return '„$name“ geöffnet';
   }
@@ -609,6 +672,171 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get coffeesBags => 'Packungen';
+
+  @override
+  String get coffeesBagAdd => 'Packung hinzufügen';
+
+  @override
+  String get coffeesBagEdit => 'Packung bearbeiten';
+
+  @override
+  String coffeesBagAdded(String name) {
+    return 'Packung für „$name“ hinzugefügt';
+  }
+
+  @override
+  String get coffeesBagDeleteTitle => 'Packung löschen?';
+
+  @override
+  String get coffeesBagDeleteMessage =>
+      'Die Brühungen aus dieser Packung bleiben im Brüh-Log. Tipp: Aufgebrauchte Packungen als leer markieren, dann zählt der Kaufpreis weiter in der Statistik.';
+
+  @override
+  String get coffeesBagDeleted => 'Packung gelöscht';
+
+  @override
+  String get coffeesBagsNone => 'Keine Packung vorhanden.';
+
+  @override
+  String coffeesBagsShowEmpty(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count leere Packungen anzeigen',
+      one: '1 leere Packung anzeigen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coffeesBagsHideEmpty => 'Leere Packungen ausblenden';
+
+  @override
+  String get coffeesFreeze => 'Einfrieren';
+
+  @override
+  String get coffeesThaw => 'Auftauen';
+
+  @override
+  String coffeesFrozen(String name) {
+    return '„$name“ eingefroren, das Alter bleibt stehen';
+  }
+
+  @override
+  String coffeesThawed(String name) {
+    return '„$name“ aufgetaut';
+  }
+
+  @override
+  String get coffeesPeakTitle => 'Trinkfenster';
+
+  @override
+  String coffeesPeakWindow(String from, String to) {
+    return 'Tag $from–$to';
+  }
+
+  @override
+  String get coffeesPeakFrom => 'Ab';
+
+  @override
+  String get coffeesPeakTo => 'Bis';
+
+  @override
+  String get coffeesDaysUnit => 'Tage nach Röstung';
+
+  @override
+  String get coffeesPeakHelper => 'Leer lassen für den Standard nach Röstgrad.';
+
+  @override
+  String get coffeesPeakInvalid => '1 bis 730 Tage';
+
+  @override
+  String get coffeesPeakOrder => 'Muss nach dem Anfang liegen';
+
+  @override
+  String get coffeesAdjustTitle => 'Bestand ändern';
+
+  @override
+  String coffeesAdjustCurrent(String name, String amount) {
+    return '$name: noch $amount';
+  }
+
+  @override
+  String get coffeesAdjustAmount => 'Entnommen';
+
+  @override
+  String get coffeesAdjustNewRemaining => 'Tatsächlicher Rest';
+
+  @override
+  String get coffeesAdjustNote => 'Notiz (optional)';
+
+  @override
+  String coffeesAdjustDone(String amount) {
+    return 'Bestand geändert, noch $amount';
+  }
+
+  @override
+  String get coffeesAdjustUndo => 'Rückgängig machen';
+
+  @override
+  String get coffeesAdjustUndone => 'Änderung rückgängig gemacht';
+
+  @override
+  String get coffeesAdjustments => 'Bestandsänderungen';
+
+  @override
+  String coffeesAdjustShowAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Alle $count anzeigen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coffeesReasonDialIn => 'Mühle eingestellt';
+
+  @override
+  String get coffeesReasonSpilled => 'Verschüttet';
+
+  @override
+  String get coffeesReasonGifted => 'Verschenkt';
+
+  @override
+  String get coffeesReasonCorrection => 'Korrektur';
+
+  @override
+  String get coffeesReasonOther => 'Sonstiges';
+
+  @override
+  String coffeesSortBy(String sort) {
+    return 'Sortierung: $sort';
+  }
+
+  @override
+  String get coffeesSortStandard => 'Status und Favoriten';
+
+  @override
+  String get coffeesSortName => 'Name';
+
+  @override
+  String get coffeesSortRoastNewest => 'Frischeste Röstung zuerst';
+
+  @override
+  String get coffeesSortRoastOldest => 'Älteste Röstung zuerst';
+
+  @override
+  String get coffeesSortRating => 'Beste Bewertung zuerst';
+
+  @override
+  String get coffeesSortRemaining => 'Größter Rest zuerst';
+
+  @override
+  String get coffeesSortLastBrewed => 'Zuletzt gebrüht';
+
+  @override
   String get appTitle => 'BrewList';
 
   @override
@@ -716,18 +944,38 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get coreStageDegassing => 'Ausgasen';
-
-  @override
-  String get coreStageOptimal => 'Optimal';
-
-  @override
-  String get coreStageGood => 'Gut';
-
-  @override
   String coreStageOver(String days) {
     return 'Über $days Tage';
   }
+
+  @override
+  String get coreStageFrozen => 'Eingefroren';
+
+  @override
+  String coreStageResting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ruht noch $count Tage',
+      one: 'Ruht noch 1 Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String coreStagePeak(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Trinkfenster: noch $count Tage',
+      one: 'Trinkfenster: noch 1 Tag',
+      zero: 'Trinkfenster endet heute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coreStageFading => 'Trinkfenster vorbei';
 
   @override
   String get dataMethodVollautomat => 'Vollautomat';
@@ -916,6 +1164,185 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dataLocationDenied => 'abgelehnt';
 
   @override
+  String get dataCsvExtraction => 'Extraktion (%)';
+
+  @override
+  String get dataCsvBeverage => 'Getränk (g)';
+
+  @override
+  String get dataCsvWaterRecipe => 'Wasser';
+
+  @override
+  String get dataCsvHardness => 'Wasserhärte (°dH)';
+
+  @override
+  String get dataCsvPressure => 'Druck (bar)';
+
+  @override
+  String get dataCsvPreinfusion => 'Preinfusion (s)';
+
+  @override
+  String get equipmentTitle => 'Geräte & Wartung';
+
+  @override
+  String get equipmentManage => 'Geräte & Wartung verwalten';
+
+  @override
+  String get equipmentAdd => 'Gerät hinzufügen';
+
+  @override
+  String get equipmentEmpty => 'Noch keine Geräte';
+
+  @override
+  String get equipmentEmptyMessage =>
+      'Lege Mühle, Brüher oder Kessel an, um sie bei Brühungen auszuwählen und an die Wartung erinnert zu werden.';
+
+  @override
+  String get equipmentType => 'Art';
+
+  @override
+  String get equipmentName => 'Name';
+
+  @override
+  String get equipmentNameRequired => 'Bitte einen Namen eingeben';
+
+  @override
+  String get equipmentNotes => 'Notizen';
+
+  @override
+  String get equipmentTypeGrinder => 'Mühle';
+
+  @override
+  String get equipmentTypeBrewer => 'Brüher';
+
+  @override
+  String get equipmentTypeMachine => 'Espressomaschine';
+
+  @override
+  String get equipmentTypeKettle => 'Wasserkocher';
+
+  @override
+  String get equipmentTypeScale => 'Waage';
+
+  @override
+  String get equipmentTypeFilter => 'Filter';
+
+  @override
+  String get equipmentTypeOther => 'Sonstiges';
+
+  @override
+  String get equipmentTaskClean => 'Reinigen';
+
+  @override
+  String get equipmentTaskBackflush => 'Rückspülen';
+
+  @override
+  String get equipmentTaskDescale => 'Entkalken';
+
+  @override
+  String get equipmentSuggestTasks => 'Wartungserinnerungen anlegen';
+
+  @override
+  String equipmentEveryDays(String task, String days) {
+    return '$task alle $days Tage';
+  }
+
+  @override
+  String equipmentUses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Brühungen',
+      one: '1 Brühung',
+      zero: 'noch nicht benutzt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipmentDeleteTitle(String name) {
+    return '„$name“ löschen?';
+  }
+
+  @override
+  String get equipmentDeleteMessage =>
+      'Auch die Wartungserinnerungen werden gelöscht. Brühungen bleiben erhalten.';
+
+  @override
+  String get equipmentDeleted => 'Gerät gelöscht';
+
+  @override
+  String get equipmentTaskAdd => 'Erinnerung hinzufügen';
+
+  @override
+  String get equipmentTaskTitle => 'Aufgabe';
+
+  @override
+  String get equipmentTaskMenu => 'Weitere Aktionen';
+
+  @override
+  String get equipmentIntervalDays => 'Alle … Tage';
+
+  @override
+  String get equipmentIntervalBrews => 'Alle … Brühungen';
+
+  @override
+  String get equipmentIntervalHelper =>
+      'Eines von beiden reicht. Sind beide gesetzt, zählt, was zuerst erreicht ist.';
+
+  @override
+  String get equipmentIntervalInvalid => 'Bitte eine ganze Zahl eingeben';
+
+  @override
+  String get equipmentIntervalRequired => 'Tage oder Brühungen angeben';
+
+  @override
+  String get equipmentMarkDone => 'Erledigt';
+
+  @override
+  String equipmentTaskDone(String task) {
+    return '„$task“ erledigt, das Intervall beginnt neu';
+  }
+
+  @override
+  String equipmentLastDone(String date) {
+    return 'zuletzt $date';
+  }
+
+  @override
+  String get equipmentDue => 'Jetzt fällig';
+
+  @override
+  String equipmentDueInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'in $count Tagen',
+      one: 'in 1 Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipmentDueInBrews(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'nach $count Brühungen',
+      one: 'nach 1 Brühung',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipmentHint(String items) {
+    return 'Wartung fällig: $items';
+  }
+
+  @override
+  String get equipmentUsed => 'Verwendete Geräte';
+
+  @override
   String get insightsPeriodWeek => '7 Tage';
 
   @override
@@ -1082,6 +1509,31 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get loginPassword => 'Passwort';
+
+  @override
+  String get loginSubmit => 'Anmelden';
+
+  @override
+  String get loginLogout => 'Abmelden';
+
+  @override
+  String get loginWrongPassword => 'Das Passwort stimmt nicht.';
+
+  @override
+  String get loginTooManyAttempts =>
+      'Zu viele Versuche. Bitte warte eine Minute.';
+
+  @override
+  String get loginFailed => 'Der Server ist nicht erreichbar.';
+
+  @override
+  String get loginShowPassword => 'Passwort anzeigen';
+
+  @override
+  String get loginHidePassword => 'Passwort verbergen';
 
   @override
   String get recipesTitle => 'Rechner & Rezepte';
@@ -1274,6 +1726,103 @@ class AppLocalizationsDe extends AppLocalizations {
   String get recipesAddPhase => 'Phase hinzufügen';
 
   @override
+  String get shareAction => 'Teilen';
+
+  @override
+  String shareTitle(String name) {
+    return '„$name“ teilen';
+  }
+
+  @override
+  String get shareQr => 'QR-Code mit dem Rezept';
+
+  @override
+  String get shareQrTooLong =>
+      'Für einen QR-Code ist das Rezept zu lang. Der Link funktioniert trotzdem.';
+
+  @override
+  String get shareCopyLink => 'Link kopieren';
+
+  @override
+  String get shareLinkCopied => 'Link kopiert';
+
+  @override
+  String get shareLinkHint =>
+      'Das Rezept steckt im Link. In einer anderen BrewList lässt er sich unter „Rezepte importieren“ einfügen.';
+
+  @override
+  String get shareSchema => 'Rezept-Apps (schema.org)';
+
+  @override
+  String get shareSchemaHint =>
+      'JSON für Mealie, Nextcloud Cookbook, Tandoor und andere';
+
+  @override
+  String get shareTandoor => 'Tandoor-Export';
+
+  @override
+  String get shareTandoorHint => 'ZIP für den Datei-Import von Tandoor';
+
+  @override
+  String get shareBrewList => 'BrewList-Datei';
+
+  @override
+  String get shareBrewListHint => 'Zum Aufheben oder für eine andere BrewList';
+
+  @override
+  String get importTitle => 'Rezepte importieren';
+
+  @override
+  String get importHint =>
+      'Aus BrewList, Tandoor, Mealie, Nextcloud Cookbook oder dem Quelltext einer Rezeptseite.';
+
+  @override
+  String get importPaste => 'BrewList-Link, JSON oder HTML einfügen';
+
+  @override
+  String get importChooseFile => 'Datei wählen (JSON, HTML, ZIP)';
+
+  @override
+  String get importPreview => 'Vorschau';
+
+  @override
+  String importSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Rezepte übernehmen',
+      one: 'Rezept übernehmen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Rezepte übernommen',
+      one: 'Rezept übernommen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importNothingFound => 'Darin wurde kein lesbares Rezept gefunden.';
+
+  @override
+  String get importWarnDose => 'Keine Kaffeemenge gefunden, 15 g angenommen';
+
+  @override
+  String get importWarnWater => 'Keine Wassermenge gefunden';
+
+  @override
+  String get importWarnTimes => 'Schritte ohne Zeitangabe haben 30 s bekommen';
+
+  @override
+  String get importWarnMethod => 'Methode nicht erkannt';
+
+  @override
   String get roastersAdd => 'Rösterei hinzufügen';
 
   @override
@@ -1448,11 +1997,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsEquipmentTitle => 'Equipment & Quellen';
 
   @override
-  String get settingsEquipmentSubtitle => 'Standardwerte für neue Brühungen';
+  String get settingsEquipmentSubtitle =>
+      'Standardwerte für neue Brühungen, gelten auf allen Geräten';
 
   @override
-  String get settingsSaved =>
-      'Einstellungen gespeichert (nur auf diesem Gerät)';
+  String get settingsSaved => 'Einstellungen gespeichert';
 
   @override
   String get settingsDefaultGrinder => 'Standard-Mühle';
@@ -1485,7 +2034,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsServerUrlHelper =>
-      'Leer lassen, wenn App und Backend über denselben Nginx laufen.';
+      'Gilt nur für dieses Gerät. Leer lassen, wenn die App über Nginx ausgeliefert wird.';
 
   @override
   String get settingsExternalApi => 'Externe Kaffee-API (optional)';
@@ -1569,9 +2118,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsDemoDone => 'Demo-Daten angelegt';
 
   @override
-  String get settingsExportJson => 'Komplett-Backup (.json)';
-
-  @override
   String get settingsExportBrews => 'Brühungen (.csv)';
 
   @override
@@ -1630,6 +2176,89 @@ class AppLocalizationsDe extends AppLocalizations {
   String settingsAppearanceSystemHint(String mode) {
     return 'Folgt der Einstellung des Geräts (aktuell: $mode).';
   }
+
+  @override
+  String get settingsBackupCreate => 'Backup herunterladen (mit Fotos)';
+
+  @override
+  String get settingsBackupCreating => 'Backup wird erstellt …';
+
+  @override
+  String settingsBackupCreated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Backup mit $count Fotos erstellt',
+      one: 'Backup mit 1 Foto erstellt',
+      zero: 'Backup erstellt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsRestore => 'Backup einspielen';
+
+  @override
+  String get settingsRestoreTitle => 'Backup einspielen?';
+
+  @override
+  String settingsRestoreContent(
+    String date,
+    String coffees,
+    String brews,
+    String recipes,
+    String photos,
+  ) {
+    return 'Backup vom $date: $coffees Sorten, $brews Brühungen, $recipes Rezepte, $photos Fotos.';
+  }
+
+  @override
+  String get settingsRestoreMerge => 'Zusammenführen';
+
+  @override
+  String get settingsRestoreMergeHint =>
+      'Gleiche Einträge werden überschrieben, neuere bleiben erhalten.';
+
+  @override
+  String get settingsRestoreReplace => 'Alles ersetzen';
+
+  @override
+  String get settingsRestoreReplaceHint =>
+      'Löscht alles, was nicht im Backup steht.';
+
+  @override
+  String get settingsRestoreConfirm => 'Einspielen';
+
+  @override
+  String get settingsRestoreRunning => 'Backup wird eingespielt …';
+
+  @override
+  String settingsRestoreDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge eingespielt',
+      one: '1 Eintrag eingespielt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsRestoreImagesFailed(String count, String failed) {
+    return '$count Einträge eingespielt, $failed Fotos konnten nicht hochgeladen werden.';
+  }
+
+  @override
+  String settingsRestoreFailed(String error) {
+    return 'Einspielen fehlgeschlagen, es wurde nichts geändert: $error';
+  }
+
+  @override
+  String get settingsRestoreInvalid => 'Das ist kein BrewList-Backup.';
+
+  @override
+  String get settingsSavedLocally =>
+      'Nur auf diesem Gerät gespeichert, der Server ist nicht erreichbar.';
 
   @override
   String sharedStarsHalf(String value) {
@@ -1829,4 +2458,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get timerFinish => 'Abschließen & Loggen';
+
+  @override
+  String timerNext(String seconds, String title) {
+    return 'noch $seconds s → $title';
+  }
+
+  @override
+  String get timerSoundOn => 'Signaltöne einschalten';
+
+  @override
+  String get timerSoundOff => 'Signaltöne ausschalten';
 }

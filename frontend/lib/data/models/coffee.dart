@@ -1,6 +1,9 @@
+import 'bag.dart';
 import 'enums.dart';
 import 'json_utils.dart';
 
+/// Eine Sorte (Stammdaten) mit ihren Packungen. Bestand, Preis und Datumswerte
+/// kommen aus der gerade betrachteten Packung [bag].
 class Coffee {
   const Coffee({
     this.id = '',
@@ -14,16 +17,14 @@ class Coffee {
     this.process,
     this.roastLevel,
     this.tastingNotes = const [],
-    this.purchaseDate,
-    this.roastDate,
-    this.bagSizeG = 250,
-    this.remainingG = 250,
-    this.priceEur,
-    this.status = CoffeeStatus.active,
     this.isFavorite = false,
     this.image = '',
     this.externalSourceId,
+    this.peakFromDays,
+    this.peakToDays,
     this.created,
+    this.bags = const [],
+    this.focusBagId,
   });
 
   final String id;
@@ -37,25 +38,47 @@ class Coffee {
   final Process? process;
   final RoastLevel? roastLevel;
   final List<String> tastingNotes;
-  final DateTime? purchaseDate;
-  final DateTime? roastDate;
-  final double bagSizeG;
-  final double remainingG;
-  final double? priceEur;
-  final CoffeeStatus status;
   final bool isFavorite;
   final String image;
   final String? externalSourceId;
+
+  /// Eigenes Trinkfenster in Tagen nach der Röstung, `null` = nach Röstgrad.
+  final int? peakFromDays;
+  final int? peakToDays;
   final DateTime? created;
 
-  /// Füllstand 0..1.
-  double get fillLevel => bagSizeG <= 0 ? 0 : (remainingG / bagSizeG).clamp(0.0, 1.0);
+  final List<Bag> bags;
 
-  double? get pricePerGram =>
-      (priceEur == null || bagSizeG <= 0) ? null : priceEur! / bagSizeG;
+  /// Ausdrücklich gewählte Packung (z. B. eine Karte im Regal).
+  final String? focusBagId;
+
+  /// Betrachtete Packung: die gewählte, sonst die als Nächstes verwendete.
+  Bag? get bag => bagById(focusBagId) ?? Bag.pick(bags);
+
+  Bag? bagById(String? id) => id == null ? null : bags.where((b) => b.id == id).firstOrNull;
+
+  DateTime? get purchaseDate => bag?.purchaseDate;
+  DateTime? get roastDate => bag?.roastDate;
+  double get bagSizeG => bag?.sizeG ?? 0;
+  double get remainingG => bag?.remainingG ?? 0;
+  double? get priceEur => bag?.priceEur;
+  CoffeeStatus get status => bag?.status ?? CoffeeStatus.empty;
+  double get fillLevel => bag?.fillLevel ?? 0;
+  double? get pricePerGram => bag?.pricePerGram;
+
+  /// Rest über alle nicht leeren Packungen.
+  double get totalRemainingG =>
+      bags.where((b) => b.status != CoffeeStatus.empty).fold(0, (s, b) => s + b.remainingG);
+
+  Coffee withBags(List<Bag> bags) => _with(bags, focusBagId);
+
+  /// Dieselbe Sorte mit Blick auf eine bestimmte Packung.
+  Coffee focus(Bag b) => _with(bags, b.id);
 
   String get originLabel =>
       [originCountry, originRegion].where((e) => e.isNotEmpty).join(' · ');
+
+  static int? _days(Object? v) => (asDouble(v) ?? 0) > 0 ? asDouble(v)!.round() : null;
 
   factory Coffee.fromJson(Map<String, dynamic> j) => Coffee(
         id: asString(j['id']),
@@ -69,16 +92,11 @@ class Coffee {
         process: Process.fromApi(asNullableString(j['process'])),
         roastLevel: RoastLevel.fromApi(asNullableString(j['roast_level'])),
         tastingNotes: asStringList(j['tasting_notes']),
-        purchaseDate: asDate(j['purchase_date']),
-        roastDate: asDate(j['roast_date']),
-        bagSizeG: asDouble(j['bag_size_g']) ?? 0,
-        remainingG: asDouble(j['remaining_g']) ?? 0,
-        // PocketBase speichert leere Zahlenfelder als 0 → 0 € gilt als „kein Preis“.
-        priceEur: (asDouble(j['price_eur']) ?? 0) > 0 ? asDouble(j['price_eur']) : null,
-        status: CoffeeStatus.fromApi(asNullableString(j['status'])),
         isFavorite: asBool(j['is_favorite']),
         image: asString(j['image']),
         externalSourceId: asNullableString(j['external_source_id']),
+        peakFromDays: _days(j['peak_from_days']),
+        peakToDays: _days(j['peak_to_days']),
         created: asDate(j['created']),
       );
 
@@ -92,14 +110,10 @@ class Coffee {
         'process': process?.api ?? '',
         'roast_level': roastLevel?.api ?? '',
         'tasting_notes': tastingNotes,
-        'purchase_date': dateToApi(purchaseDate) ?? '',
-        'roast_date': dateToApi(roastDate) ?? '',
-        'bag_size_g': bagSizeG,
-        'remaining_g': remainingG,
-        'price_eur': priceEur,
-        'status': status.api,
         'is_favorite': isFavorite,
         'external_source_id': externalSourceId ?? '',
+        'peak_from_days': peakFromDays ?? 0,
+        'peak_to_days': peakToDays ?? 0,
       };
 
   Coffee copyWith({
@@ -112,14 +126,10 @@ class Coffee {
     Process? Function()? process,
     RoastLevel? Function()? roastLevel,
     List<String>? tastingNotes,
-    DateTime? Function()? purchaseDate,
-    DateTime? Function()? roastDate,
-    double? bagSizeG,
-    double? remainingG,
-    double? Function()? priceEur,
-    CoffeeStatus? status,
     bool? isFavorite,
     String? externalSourceId,
+    int? Function()? peakFromDays,
+    int? Function()? peakToDays,
   }) =>
       Coffee(
         id: id,
@@ -133,15 +143,35 @@ class Coffee {
         process: process != null ? process() : this.process,
         roastLevel: roastLevel != null ? roastLevel() : this.roastLevel,
         tastingNotes: tastingNotes ?? this.tastingNotes,
-        purchaseDate: purchaseDate != null ? purchaseDate() : this.purchaseDate,
-        roastDate: roastDate != null ? roastDate() : this.roastDate,
-        bagSizeG: bagSizeG ?? this.bagSizeG,
-        remainingG: remainingG ?? this.remainingG,
-        priceEur: priceEur != null ? priceEur() : this.priceEur,
-        status: status ?? this.status,
         isFavorite: isFavorite ?? this.isFavorite,
         image: image,
         externalSourceId: externalSourceId ?? this.externalSourceId,
+        peakFromDays: peakFromDays != null ? peakFromDays() : this.peakFromDays,
+        peakToDays: peakToDays != null ? peakToDays() : this.peakToDays,
         created: created,
+        bags: bags,
+        focusBagId: focusBagId,
+      );
+
+  Coffee _with(List<Bag> bags, String? focusBagId) => Coffee(
+        id: id,
+        collectionId: collectionId,
+        name: name,
+        roasterName: roasterName,
+        roasterId: roasterId,
+        originCountry: originCountry,
+        originRegion: originRegion,
+        altitude: altitude,
+        process: process,
+        roastLevel: roastLevel,
+        tastingNotes: tastingNotes,
+        isFavorite: isFavorite,
+        image: image,
+        externalSourceId: externalSourceId,
+        peakFromDays: peakFromDays,
+        peakToDays: peakToDays,
+        created: created,
+        bags: bags,
+        focusBagId: focusBagId,
       );
 }

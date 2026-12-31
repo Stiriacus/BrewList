@@ -1,0 +1,102 @@
+{
+  "equipmentTitle": "Geräte & Wartung",
+  "equipmentManage": "Geräte & Wartung verwalten",
+  "equipmentAdd": "Gerät hinzufügen",
+  "equipmentEmpty": "Noch keine Geräte",
+  "equipmentEmptyMessage": "Lege Mühle, Brüher oder Kessel an, um sie bei Brühungen auszuwählen und an die Wartung erinnert zu werden.",
+  "equipmentType": "Art",
+  "equipmentName": "Name",
+  "equipmentNameRequired": "Bitte einen Namen eingeben",
+  "equipmentNotes": "Notizen",
+  "equipmentTypeGrinder": "Mühle",
+  "equipmentTypeBrewer": "Brüher",
+  "equipmentTypeMachine": "Espressomaschine",
+  "equipmentTypeKettle": "Wasserkocher",
+  "equipmentTypeScale": "Waage",
+  "equipmentTypeFilter": "Filter",
+  "equipmentTypeOther": "Sonstiges",
+  "equipmentTaskClean": "Reinigen",
+  "equipmentTaskBackflush": "Rückspülen",
+  "equipmentTaskDescale": "Entkalken",
+  "equipmentSuggestTasks": "Wartungserinnerungen anlegen",
+  "equipmentEveryDays": "{task} alle {days} Tage",
+  "@equipmentEveryDays": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "equipmentUses": "{count, plural, =0{noch nicht benutzt} =1{1 Brühung} other{{count} Brühungen}}",
+  "@equipmentUses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "equipmentDeleteTitle": "„{name}“ löschen?",
+  "@equipmentDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "equipmentDeleteMessage": "Auch die Wartungserinnerungen werden gelöscht. Brühungen bleiben erhalten.",
+  "equipmentDeleted": "Gerät gelöscht",
+  "equipmentTaskAdd": "Erinnerung hinzufügen",
+  "equipmentTaskTitle": "Aufgabe",
+  "equipmentTaskMenu": "Weitere Aktionen",
+  "equipmentIntervalDays": "Alle … Tage",
+  "equipmentIntervalBrews": "Alle … Brühungen",
+  "equipmentIntervalHelper": "Eines von beiden reicht. Sind beide gesetzt, zählt, was zuerst erreicht ist.",
+  "equipmentIntervalInvalid": "Bitte eine ganze Zahl eingeben",
+  "equipmentIntervalRequired": "Tage oder Brühungen angeben",
+  "equipmentMarkDone": "Erledigt",
+  "equipmentTaskDone": "„{task}“ erledigt, das Intervall beginnt neu",
+  "@equipmentTaskDone": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      }
+    }
+  },
+  "equipmentLastDone": "zuletzt {date}",
+  "@equipmentLastDone": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "equipmentDue": "Jetzt fällig",
+  "equipmentDueInDays": "{count, plural, =1{in 1 Tag} other{in {count} Tagen}}",
+  "@equipmentDueInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "equipmentDueInBrews": "{count, plural, =1{nach 1 Brühung} other{nach {count} Brühungen}}",
+  "@equipmentDueInBrews": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "equipmentHint": "Wartung fällig: {items}",
+  "@equipmentHint": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "equipmentUsed": "Verwendete Geräte"
+}

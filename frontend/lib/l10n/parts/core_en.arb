@@ -13,8 +13,9 @@
   "coreFreshnessFuture": "{count, plural, =1{Roast in 1 day} other{Roast in {count} days}}",
   "coreFreshnessToday": "Roasted today",
   "coreFreshnessDaysAgo": "{count, plural, =1{Roasted 1 day ago} other{Roasted {count} days ago}}",
-  "coreStageDegassing": "Degassing",
-  "coreStageOptimal": "Optimal",
-  "coreStageGood": "Good",
-  "coreStageOver": "Over {days} days"
+  "coreStageOver": "Over {days} days",
+  "coreStageFrozen": "Frozen",
+  "coreStageResting": "{count, plural, =1{Ready in 1 day} other{Ready in {count} days}}",
+  "coreStagePeak": "{count, plural, =0{Peak window ends today} =1{At its peak, 1 day left} other{At its peak, {count} days left}}",
+  "coreStageFading": "Past its peak"
 }

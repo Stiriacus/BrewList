@@ -8,34 +8,10 @@ import '../l10n/l10n.dart';
 import 'models/brew.dart';
 import 'models/coffee.dart';
 import 'models/recipe.dart';
-import 'models/roaster.dart';
-import 'models/shopping_item.dart';
 
-/// Baut Backups (JSON) und Tabellen (CSV mit BOM; deutsch: `;` + Dezimalkomma,
+/// Baut Tabellen (CSV mit BOM; deutsch: `;` + Dezimalkomma,
 /// englisch: `,` + Dezimalpunkt).
 abstract final class ExportBuilder {
-  static String json({
-    required List<Coffee> coffees,
-    required List<Brew> brews,
-    required List<Recipe> recipes,
-    required List<Roaster> roasters,
-    required List<ShoppingItem> shopping,
-    String appVersion = '',
-    DateTime? now,
-  }) {
-    Map<String, dynamic> withId(String id, Map<String, dynamic> m) => {'id': id, ...m};
-    return const JsonEncoder.withIndent('  ').convert({
-      'app': 'BrewList',
-      'version': appVersion,
-      'exported_at': (now ?? DateTime.now()).toUtc().toIso8601String(),
-      'coffees': [for (final c in coffees) withId(c.id, c.toJson())],
-      'brews': [for (final b in brews) withId(b.id, b.toJson())],
-      'recipes': [for (final r in recipes) withId(r.id, r.toJson())],
-      'roasters': [for (final r in roasters) withId(r.id, r.toJson())],
-      'shopping_list': [for (final s in shopping) withId(s.id, s.toJson())],
-    });
-  }
-
   static final _numDe = NumberFormat('0.##', 'de_DE');
   static final _numEn = NumberFormat('0.##', 'en_US');
   static final _dt = DateFormat('yyyy-MM-dd HH:mm');
@@ -72,6 +48,8 @@ abstract final class ExportBuilder {
           l10n.dataCsvDose, l10n.dataCsvWater, l10n.dataCsvRatio, l10n.dataCsvTemp, l10n.dataCsvGrinder,
           l10n.dataCsvGrindSetting, l10n.dataCsvBrewTime, l10n.dataCsvRating, l10n.dataCsvAcidity,
           l10n.dataCsvSweetness, l10n.dataCsvBody, l10n.dataCsvBitterness, l10n.dataCsvAroma, l10n.dataCsvNotes,
+          'TDS (%)', l10n.dataCsvExtraction, l10n.dataCsvBeverage, l10n.dataCsvWaterRecipe, l10n.dataCsvHardness,
+          l10n.dataCsvPressure, l10n.dataCsvPreinfusion,
         ],
         brews.map((b) {
           final c = coffees[b.coffeeId];
@@ -79,10 +57,13 @@ abstract final class ExportBuilder {
             b.brewedAt, c?.name ?? '', c?.roasterName ?? '', b.method.label, recipes[b.recipeId]?.name ?? '',
             b.doseG, b.waterG, double.parse(b.ratio.toStringAsFixed(2)), b.waterTempC, b.grinder, b.grindSetting,
             b.brewTimeSec, b.rating, b.acidity, b.sweetness, b.body, b.bitterness, b.aroma, b.notes,
+            b.tdsPct, b.extractionPct == null ? null : double.parse(b.extractionPct!.toStringAsFixed(1)), b.beverageG,
+            b.waterRecipe, b.waterHardnessDh, b.pressureBar, b.preinfusionSec,
           ];
         }),
       );
 
+  /// Eine Zeile je Packung (Sorten ohne Packung erscheinen einmal).
   static String coffeesCsv(List<Coffee> coffees) => _table(
         [
           l10n.dataCsvName, l10n.dataCsvRoaster, l10n.dataCsvCountry, l10n.dataCsvRegion, l10n.dataCsvAltitude,
@@ -90,7 +71,7 @@ abstract final class ExportBuilder {
           l10n.dataCsvRoastDate, l10n.dataCsvBagSize, l10n.dataCsvRemaining, l10n.dataCsvPrice, l10n.dataCsvStatus,
           l10n.dataCsvFavorite,
         ],
-        coffees.map((c) => [
+        [for (final c in coffees) ...(c.bags.isEmpty ? [c] : c.bags.map(c.focus))].map((c) => [
               c.name, c.roasterName, c.originCountry, c.originRegion, c.altitude, c.process?.label,
               c.roastLevel?.label, c.tastingNotes, c.purchaseDate, c.roastDate, c.bagSizeG, c.remainingG,
               c.priceEur, c.status.label, c.isFavorite ? l10n.commonYes : l10n.commonNo,
@@ -99,10 +80,9 @@ abstract final class ExportBuilder {
 }
 
 /// Startet den Browser-Download.
-Future<void> downloadText(String filename, String content, {String mime = 'text/plain'}) async {
-  await FilePicker.saveFile(
-    fileName: filename,
-    bytes: Uint8List.fromList(utf8.encode(content)),
-    mimeType: mime,
-  );
+Future<void> downloadText(String filename, String content, {String mime = 'text/plain'}) =>
+    downloadBytes(filename, utf8.encode(content), mime: mime);
+
+Future<void> downloadBytes(String filename, Uint8List bytes, {required String mime}) async {
+  await FilePicker.saveFile(fileName: filename, bytes: bytes, mimeType: mime);
 }

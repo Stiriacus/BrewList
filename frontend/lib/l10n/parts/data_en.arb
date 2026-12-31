@@ -58,5 +58,11 @@
   "dataLocationUnavailable": "Location not available: {error}",
   "dataLocationNoAccess": "No location access",
   "dataLocationNotSupported": "Geolocation not available",
-  "dataLocationDenied": "denied"
+  "dataLocationDenied": "denied",
+  "dataCsvExtraction": "Extraction (%)",
+  "dataCsvBeverage": "Beverage (g)",
+  "dataCsvWaterRecipe": "Water",
+  "dataCsvHardness": "Water hardness (°dH)",
+  "dataCsvPressure": "Pressure (bar)",
+  "dataCsvPreinfusion": "Preinfusion (s)"
 }
