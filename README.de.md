@@ -31,14 +31,15 @@ Selbst gehostete Web-App für Kaffeeliebhaber: Bohnen-Inventar, geführter Brüh
 
 | Bereich | Inhalt |
 |---|---|
-| **Kaffeeliste** | Katalog mit Suche und Filtern (Status, Röstgrad, Favoriten) und Detail-Panel; alternative **Regal-Ansicht** (Aktiv / Vorrat / Leer) mit Füllstandsbalken. Ruhezeit und Trinkfenster je Röstgrad oder Sorte, Warnung ab 90 Tagen; eingefrorene Packungen altern nicht. |
+| **Kaffeeliste** | Katalog mit Suche und Filtern (Status, Röstgrad, Favoriten) und Detail-Panel; alternative **Regal-Ansicht** (Aktiv / Vorrat / Leer) mit Füllstandsbalken, sortierbar. Eine Sorte kann mehrere **Packungen** mit eigenem Röstdatum und Preis haben. Ruhezeit und Trinkfenster je Röstgrad oder Sorte, Warnung ab 90 Tagen; eingefrorene Packungen altern nicht. Der Bestand lässt sich auch ohne Brühung ändern. |
 | **Kaffee hinzufügen** | Tab *Import* (externe API konfigurierbar, sonst mitgelieferte Liste mit 50 Sorten) und Tab *Manuell*. Fotos werden im Browser auf 1200 px JPEG verkleinert. |
-| **Brüh-Assistent** | Methode/Rezept wählen, Dosis und Ratio anpassen (Wasser und Phasen skalieren live), Kreis-Timer mit Phasen-Zeitleiste, Soll-Wassermenge, optionale Bluetooth-Waage, Bildschirm bleibt an. „Abschließen & Loggen“ füllt das Log-Formular vor. |
-| **Brüh-Log** | Chronik mit Filtern, Detail mit Netzdiagramm (Säure, Süße, Körper, Bitterkeit, Aroma) im Vergleich zum Sorten-Durchschnitt, „Erneut brühen“. **Automatischer Bestandsabzug** inkl. Korrektur beim Bearbeiten/Löschen und Hinweis bei leerer Packung. |
-| **Rechner & Rezepte** | Ratio-Rechner (Filter/Espresso), Bloom-Empfehlung, Rezept-Bibliothek mit 6 Presets (Hoffmann V60, Kasuya 4:6, AeroPress, Espresso 1:2, Chemex, French Press) und eigenem Phasen-Editor. |
+| **Brüh-Assistent** | Methode/Rezept wählen, Dosis und Ratio anpassen (Wasser und Phasen skalieren live), Kreis-Timer mit Phasen-Zeitleiste, Soll-Wassermenge, Countdown und Töne vor jeder Phase, optionale Bluetooth-Waage, Bildschirm bleibt an. „Abschließen & Loggen“ füllt das Log-Formular vor. |
+| **Brüh-Log** | Chronik mit Textsuche, Zeitraum und Filtern, optionale Messwerte (TDS mit Extraktion, Wasser, Druck, Preinfusion), Detail mit Netzdiagramm (Säure, Süße, Körper, Bitterkeit, Aroma) im Vergleich zum Sorten-Durchschnitt, „Erneut brühen“. **Automatischer Bestandsabzug** inkl. Korrektur beim Bearbeiten/Löschen und Hinweis bei leerer Packung. |
+| **Rechner & Rezepte** | Ratio-Rechner (Filter/Espresso), Bloom-Empfehlung, Rezept-Bibliothek mit 6 Presets (Hoffmann V60, Kasuya 4:6, AeroPress, Espresso 1:2, Chemex, French Press) und eigenem Phasen-Editor. **Teilen** per Link, QR-Code oder Datei, **Import** aus Tandoor, Mealie, Nextcloud Cookbook und Rezeptseiten. |
 | **Röstereien** | Liste, Karte (OpenStreetMap, Sepia-Stil) mit Entfernung zum eigenen Standort, Profil mit Sorten und Ø Bewertung. 8 Beispiel-Röstereien vorinstalliert. |
 | **Einblicke** | KPIs (Gramm, Tassen/Tag, Ausgaben, Ø Preis/Tasse, Ø Bewertung), Verlauf, Methoden- und Herkunftsanteile, Aromen-Wolke, Top-Sorten, Sweet-Spot je Sorte. Zeitraum Woche/Monat/Jahr/Gesamt. |
-| **Einstellungen** | Einkaufsliste (→ „in den Vorrat“), Standard-Equipment, externe Quellen, Export (JSON-Backup, CSV für Excel), System-Status, Demo-Daten. |
+| **Einstellungen** | Einkaufsliste (→ „in den Vorrat“), Standardwerte für alle Geräte, Equipment mit **Wartungserinnerung**, externe Quellen, Backup samt Fotos sichern und einspielen, CSV für Excel, System-Status, Demo-Daten. |
+| **API & MCP** | Alles ist per [REST-API und MCP-Server](docs/API.de.md) steuerbar, z. B. aus Claude oder eigenen Skripten. Passwort und API-Schlüssel optional. |
 
 **Sprachen:** Deutsch und Englisch. Standard ist die Browsersprache (Deutsch für deutschsprachige Browser, sonst Englisch), umschaltbar unter *Einstellungen → Sprache*. Zahlen, Datum, Währung und CSV-Export folgen der Sprache (Deutsch: Dezimalkomma und `;`, Englisch: Dezimalpunkt und `,`). Eigene Daten wie Sortennamen, Rezepte und Notizen werden nicht übersetzt.
 
@@ -82,7 +83,7 @@ Der erste Build lädt Flutter herunter und dauert einige Minuten.
 
 ### Ohne Docker
 
-Jedes Release enthält `brewlist-<version>-web.tar.gz` mit der fertigen Web-App und den Migrationen. Archiv entpacken, das Programm [PocketBase](https://github.com/pocketbase/pocketbase/releases) (0.40.x) in den Ordner legen und dort starten:
+Jedes Release enthält `brewlist-<version>-web.tar.gz` mit der fertigen Web-App, den Migrationen und der Server-Logik (`pb_hooks`). Archiv entpacken, das Programm [PocketBase](https://github.com/pocketbase/pocketbase/releases) (0.40.x) in den Ordner legen und dort starten:
 
 ```bash
 ./pocketbase serve --http=0.0.0.0:8080
@@ -118,9 +119,9 @@ docker run --rm -v brewlist_pb_data:/data -v "$PWD":/backup alpine tar czf /back
 
 ## Sicherheit
 
-BrewList ist eine **Einzelnutzer-App ohne Login**. Die PocketBase-API-Regeln sind offen, d. h. jeder, der die Seite erreicht, kann Daten lesen und ändern.
+BrewList ist eine **Einzelnutzer-App**. Ohne Passwort und API-Schlüssel ist sie offen: Jeder, der die Seite erreicht, kann Daten lesen und ändern.
 
-- Nur im LAN/VPN betreiben **oder** einen Reverse Proxy mit Authentifizierung vorschalten (Authelia, Authentik, Basic Auth …). Ein Traefik-Beispiel steht auskommentiert in `docker-compose.yml`.
+- Passwort setzen ([Zugriffsschutz](#zugriffsschutz)), nur im LAN/VPN betreiben **oder** einen Reverse Proxy mit Authentifizierung vorschalten (Authelia, Authentik, Basic Auth …). Ein Traefik-Beispiel steht auskommentiert in `docker-compose.yml`.
 - Das PocketBase-Dashboard `/_/` ist durch den Superuser geschützt; bei Bedarf im Proxy zusätzlich sperren.
 
 ## Hinweise
@@ -138,7 +139,7 @@ Voraussetzungen: Flutter ≥ 3.50, PocketBase ≥ 0.40.
 PocketBase lokal starten:
 
 ```bash
-cd backend && pocketbase serve --http=127.0.0.1:8090 --migrationsDir=./pb_migrations
+cd backend && pocketbase serve --http=127.0.0.1:8090 --dir=./pb_data --migrationsDir=./pb_migrations --hooksDir=./pb_hooks
 ```
 
 Frontend gegen den lokalen Server:
@@ -151,6 +152,10 @@ Tests und statische Analyse:
 
 ```bash
 cd frontend && flutter test && flutter analyze
+```
+
+```bash
+cd backend && PB_BIN=/pfad/zu/pocketbase node --test tests/*.test.js
 ```
 
 Die Unit-Tests decken Sprachauswahl und Formate je Sprache, Paletten-Auswahl und Kontraste (WCAG) beider Farbschemata, Ratio/Bloom-Berechnung, Phasen-Skalierung, Timer-Fortschritt, Bestandsabzug, Röstfrische-Warnung, Statistiken, CSV-Export, API-Mapping und Waagen-Protokolle ab.
@@ -173,7 +178,7 @@ Alle Farben kommen aus `KColors` (`frontend/lib/core/theme.dart`). Diese Werte l
 
 `.github/workflows/ci.yml` läuft bei jedem Push und Pull Request:
 
-1. **Analyse & Tests:** `flutter analyze` und `flutter test`. Außerdem wird geprüft, ob die erzeugten Übersetzungen zum Stand der ARB-Bausteine passen.
+1. **Analyse & Tests:** `flutter analyze`, `flutter test` und die API-Tests gegen PocketBase. Außerdem wird geprüft, ob die erzeugten Übersetzungen zum Stand der ARB-Bausteine passen.
 2. **Docker-Build & Smoke-Test:** `docker compose build` und `up --wait` bis beide Healthchecks grün sind. Danach HTTP-Prüfungen: Healthchecks, SPA-Deep-Link, lokal ausgeliefertes CanvasKit, PocketBase-Dashboard, Migrationen (Preset-Rezepte, Röstereien), Schreiben/Lesen/Löschen über die API und Realtime (SSE) durch Nginx. Bei Fehlern werden die Container-Logs ausgegeben.
 3. **Multi-Arch-Build:** beide Images für `linux/amd64` und `linux/arm64` (z. B. Raspberry Pi). Der Flutter-Build läuft dabei nativ auf dem Runner (`--platform=$BUILDPLATFORM`), weil das Ergebnis architekturunabhängig ist.
 
@@ -198,7 +203,10 @@ cd frontend && flutter build web --release --no-web-resources-cdn --web-content-
 ## Projektstruktur
 
 ```
-backend/                 PocketBase-Image, Migrationen (Schema + Seeds)
+backend/                 PocketBase-Image
+  pb_migrations/         Schema und Startdaten
+  pb_hooks/              Server-Logik: Bestand, Login, Backup, Rezepte, MCP
+  tests/                 API-Tests (Node.js)
 frontend/
   lib/core/              Theme, Router, Brüh-Mathematik, Inventar-Logik, Formatierung
   lib/data/              Modelle, PocketBase-Client, Repository, Export, Waage, Browser-APIs
@@ -209,6 +217,7 @@ frontend/
   assets/                Icons, Logo, Platzhalter, Schrift, Import-/Rezeptdaten
   nginx.conf             SPA-Auslieferung und API-Proxy
 deploy/                  Compose-Datei für fertige Images
+docs/API.de.md           REST-API und MCP
 docs/images/             Screenshots (en, de)
 docker-compose.yml       Compose-Datei zum Selbstbauen
 ```

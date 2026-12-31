@@ -3,7 +3,7 @@
 // BrewList – Grundschema: roasters, coffees, recipes, brews, shopping_list.
 // API-Rules sind leer (= öffentlich), weil die App für den Betrieb im eigenen
 // Homelab gedacht ist. Zugriffsschutz übernimmt der Reverse-Proxy
-// (siehe README, Abschnitt „Absicherung“).
+// (siehe README, Abschnitt „Zugriffsschutz“).
 
 const OPEN = {
   listRule: "",
