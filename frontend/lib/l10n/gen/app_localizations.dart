@@ -1223,6 +1223,78 @@ abstract class AppLocalizations {
   /// **'Leere Packungen ausblenden'**
   String get coffeesBagsHideEmpty;
 
+  /// No description provided for @coffeesFreeze.
+  ///
+  /// In de, this message translates to:
+  /// **'Einfrieren'**
+  String get coffeesFreeze;
+
+  /// No description provided for @coffeesThaw.
+  ///
+  /// In de, this message translates to:
+  /// **'Auftauen'**
+  String get coffeesThaw;
+
+  /// No description provided for @coffeesFrozen.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ eingefroren, das Alter bleibt stehen'**
+  String coffeesFrozen(String name);
+
+  /// No description provided for @coffeesThawed.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ aufgetaut'**
+  String coffeesThawed(String name);
+
+  /// No description provided for @coffeesPeakTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Trinkfenster'**
+  String get coffeesPeakTitle;
+
+  /// No description provided for @coffeesPeakWindow.
+  ///
+  /// In de, this message translates to:
+  /// **'Tag {from}–{to}'**
+  String coffeesPeakWindow(String from, String to);
+
+  /// No description provided for @coffeesPeakFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'Ab'**
+  String get coffeesPeakFrom;
+
+  /// No description provided for @coffeesPeakTo.
+  ///
+  /// In de, this message translates to:
+  /// **'Bis'**
+  String get coffeesPeakTo;
+
+  /// No description provided for @coffeesDaysUnit.
+  ///
+  /// In de, this message translates to:
+  /// **'Tage nach Röstung'**
+  String get coffeesDaysUnit;
+
+  /// No description provided for @coffeesPeakHelper.
+  ///
+  /// In de, this message translates to:
+  /// **'Leer lassen für den Standard nach Röstgrad.'**
+  String get coffeesPeakHelper;
+
+  /// No description provided for @coffeesPeakInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'1 bis 730 Tage'**
+  String get coffeesPeakInvalid;
+
+  /// No description provided for @coffeesPeakOrder.
+  ///
+  /// In de, this message translates to:
+  /// **'Muss nach dem Anfang liegen'**
+  String get coffeesPeakOrder;
+
   /// No description provided for @appTitle.
   ///
   /// In de, this message translates to:
@@ -1397,29 +1469,35 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Geröstet vor 1 Tag} other{Geröstet vor {count} Tagen}}'**
   String coreFreshnessDaysAgo(int count);
 
-  /// No description provided for @coreStageDegassing.
-  ///
-  /// In de, this message translates to:
-  /// **'Ausgasen'**
-  String get coreStageDegassing;
-
-  /// No description provided for @coreStageOptimal.
-  ///
-  /// In de, this message translates to:
-  /// **'Optimal'**
-  String get coreStageOptimal;
-
-  /// No description provided for @coreStageGood.
-  ///
-  /// In de, this message translates to:
-  /// **'Gut'**
-  String get coreStageGood;
-
   /// No description provided for @coreStageOver.
   ///
   /// In de, this message translates to:
   /// **'Über {days} Tage'**
   String coreStageOver(String days);
+
+  /// No description provided for @coreStageFrozen.
+  ///
+  /// In de, this message translates to:
+  /// **'Eingefroren'**
+  String get coreStageFrozen;
+
+  /// No description provided for @coreStageResting.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Ruht noch 1 Tag} other{Ruht noch {count} Tage}}'**
+  String coreStageResting(int count);
+
+  /// No description provided for @coreStagePeak.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Trinkfenster endet heute} =1{Trinkfenster: noch 1 Tag} other{Trinkfenster: noch {count} Tage}}'**
+  String coreStagePeak(int count);
+
+  /// No description provided for @coreStageFading.
+  ///
+  /// In de, this message translates to:
+  /// **'Trinkfenster vorbei'**
+  String get coreStageFading;
 
   /// No description provided for @dataMethodVollautomat.
   ///

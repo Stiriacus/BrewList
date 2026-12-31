@@ -78,4 +78,43 @@ void main() {
       expect(Freshness.label(coffee('a', roast: DateTime(2026, 12, 27)), now: now), 'Heute geröstet');
     });
   });
+
+  group('Trinkfenster und Einfrieren', () {
+    final now = DateTime(2026, 12, 27, 10);
+    DateTime ago(int d) => DateTime(2026, 12, 27 - d);
+    Coffee c({required int roasted, RoastLevel? level, int? from, int? to, int? frozenSince, double frozenDays = 0}) => Coffee(
+          name: 'x',
+          roastLevel: level,
+          peakFromDays: from,
+          peakToDays: to,
+          bags: [Bag(id: 'b', roastDate: ago(roasted), frozenAt: frozenSince == null ? null : ago(frozenSince), frozenDays: frozenDays)],
+        );
+    FreshStage stage(Coffee c) => Freshness.stageOf(c, now: now);
+
+    test('Fenster nach Röstgrad, eigene Werte gehen vor', () {
+      expect(stage(c(roasted: 9, level: RoastLevel.light)), FreshStage.resting);
+      expect(stage(c(roasted: 9, level: RoastLevel.medium)), FreshStage.peak);
+      expect(stage(c(roasted: 29, level: RoastLevel.dark)), FreshStage.fading);
+      expect(stage(c(roasted: 9, level: RoastLevel.light, from: 5)), FreshStage.peak);
+      expect(Freshness.window(c(roasted: 0, from: 60)), (60, 60));
+      expect(Freshness.stage(c(roasted: 6), now: now), 'Ruht noch 1 Tag');
+      expect(Freshness.stage(c(roasted: 35), now: now), 'Trinkfenster endet heute');
+    });
+
+    test('eingefrorene Zeit zählt nicht', () {
+      final frozen = c(roasted: 120, frozenSince: 100);
+      expect((Freshness.age(frozen, now: now), stage(frozen)), (20, FreshStage.frozen));
+      expect(Freshness.needsWarning(frozen, now: now), isFalse);
+      final thawed = c(roasted: 120, frozenDays: 100);
+      expect((Freshness.age(thawed, now: now), stage(thawed)), (20, FreshStage.peak));
+      expect(Freshness.label(thawed, now: now), 'Geröstet vor 120 Tagen');
+    });
+
+    test('eingefrorene Packung wird zuletzt verwendet', () {
+      final frozen = Bag(id: 'f', roastDate: ago(50), frozenAt: ago(10));
+      const stock = Bag(id: 's', status: CoffeeStatus.stock);
+      expect(Bag.pick([frozen, stock])!.id, 's');
+      expect(Bag.pick([frozen])!.id, 'f');
+    });
+  });
 }

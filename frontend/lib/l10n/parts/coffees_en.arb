@@ -115,5 +115,17 @@
   "coffeesBagDeleted": "Bag deleted",
   "coffeesBagsNone": "No bags in stock.",
   "coffeesBagsShowEmpty": "{count, plural, =1{Show 1 empty bag} other{Show {count} empty bags}}",
-  "coffeesBagsHideEmpty": "Hide empty bags"
+  "coffeesBagsHideEmpty": "Hide empty bags",
+  "coffeesFreeze": "Freeze",
+  "coffeesThaw": "Thaw",
+  "coffeesFrozen": "“{name}” frozen, its age is on hold",
+  "coffeesThawed": "“{name}” thawed",
+  "coffeesPeakTitle": "Peak window",
+  "coffeesPeakWindow": "Day {from}–{to}",
+  "coffeesPeakFrom": "From",
+  "coffeesPeakTo": "To",
+  "coffeesDaysUnit": "days after roasting",
+  "coffeesPeakHelper": "Leave empty for the default of the roast level.",
+  "coffeesPeakInvalid": "1 to 730 days",
+  "coffeesPeakOrder": "Must be after the start"
 }

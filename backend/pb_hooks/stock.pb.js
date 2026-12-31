@@ -30,7 +30,6 @@ onRecordCreate((e) => {
 }, "bags");
 
 onRecordUpdate((e) => {
-  const r = e.record;
-  if (r.getString("status") === "empty" && r.original().getString("status") !== "empty") r.set("remaining_g", 0);
+  require(`${__hooks}/lib/stock.js`).onBagUpdate(e.record);
   e.next();
 }, "bags");

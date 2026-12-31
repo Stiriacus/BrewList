@@ -661,6 +661,48 @@ class AppLocalizationsDe extends AppLocalizations {
   String get coffeesBagsHideEmpty => 'Leere Packungen ausblenden';
 
   @override
+  String get coffeesFreeze => 'Einfrieren';
+
+  @override
+  String get coffeesThaw => 'Auftauen';
+
+  @override
+  String coffeesFrozen(String name) {
+    return '„$name“ eingefroren, das Alter bleibt stehen';
+  }
+
+  @override
+  String coffeesThawed(String name) {
+    return '„$name“ aufgetaut';
+  }
+
+  @override
+  String get coffeesPeakTitle => 'Trinkfenster';
+
+  @override
+  String coffeesPeakWindow(String from, String to) {
+    return 'Tag $from–$to';
+  }
+
+  @override
+  String get coffeesPeakFrom => 'Ab';
+
+  @override
+  String get coffeesPeakTo => 'Bis';
+
+  @override
+  String get coffeesDaysUnit => 'Tage nach Röstung';
+
+  @override
+  String get coffeesPeakHelper => 'Leer lassen für den Standard nach Röstgrad.';
+
+  @override
+  String get coffeesPeakInvalid => '1 bis 730 Tage';
+
+  @override
+  String get coffeesPeakOrder => 'Muss nach dem Anfang liegen';
+
+  @override
   String get appTitle => 'BrewList';
 
   @override
@@ -768,18 +810,38 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get coreStageDegassing => 'Ausgasen';
-
-  @override
-  String get coreStageOptimal => 'Optimal';
-
-  @override
-  String get coreStageGood => 'Gut';
-
-  @override
   String coreStageOver(String days) {
     return 'Über $days Tage';
   }
+
+  @override
+  String get coreStageFrozen => 'Eingefroren';
+
+  @override
+  String coreStageResting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ruht noch $count Tage',
+      one: 'Ruht noch 1 Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String coreStagePeak(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Trinkfenster: noch $count Tage',
+      one: 'Trinkfenster: noch 1 Tag',
+      zero: 'Trinkfenster endet heute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coreStageFading => 'Trinkfenster vorbei';
 
   @override
   String get dataMethodVollautomat => 'Vollautomat';

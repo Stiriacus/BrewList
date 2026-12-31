@@ -31,7 +31,7 @@ Selbst gehostete Web-App für Kaffeeliebhaber: Bohnen-Inventar, geführter Brüh
 
 | Bereich | Inhalt |
 |---|---|
-| **Kaffeeliste** | Katalog mit Suche und Filtern (Status, Röstgrad, Favoriten) und Detail-Panel; alternative **Regal-Ansicht** (Aktiv / Vorrat / Leer) mit Füllstandsbalken. Warnung bei Röstdatum > 90 Tage. |
+| **Kaffeeliste** | Katalog mit Suche und Filtern (Status, Röstgrad, Favoriten) und Detail-Panel; alternative **Regal-Ansicht** (Aktiv / Vorrat / Leer) mit Füllstandsbalken. Ruhezeit und Trinkfenster je Röstgrad oder Sorte, Warnung ab 90 Tagen; eingefrorene Packungen altern nicht. |
 | **Kaffee hinzufügen** | Tab *Import* (externe API konfigurierbar, sonst mitgelieferte Liste mit 50 Sorten) und Tab *Manuell*. Fotos werden im Browser auf 1200 px JPEG verkleinert. |
 | **Brüh-Assistent** | Methode/Rezept wählen, Dosis und Ratio anpassen (Wasser und Phasen skalieren live), Kreis-Timer mit Phasen-Zeitleiste, Soll-Wassermenge, optionale Bluetooth-Waage, Bildschirm bleibt an. „Abschließen & Loggen“ füllt das Log-Formular vor. |
 | **Brüh-Log** | Chronik mit Filtern, Detail mit Netzdiagramm (Säure, Süße, Körper, Bitterkeit, Aroma) im Vergleich zum Sorten-Durchschnitt, „Erneut brühen“. **Automatischer Bestandsabzug** inkl. Korrektur beim Bearbeiten/Löschen und Hinweis bei leerer Packung. |

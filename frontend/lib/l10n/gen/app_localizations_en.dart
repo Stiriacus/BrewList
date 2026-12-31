@@ -667,6 +667,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coffeesBagsHideEmpty => 'Hide empty bags';
 
   @override
+  String get coffeesFreeze => 'Freeze';
+
+  @override
+  String get coffeesThaw => 'Thaw';
+
+  @override
+  String coffeesFrozen(String name) {
+    return '“$name” frozen, its age is on hold';
+  }
+
+  @override
+  String coffeesThawed(String name) {
+    return '“$name” thawed';
+  }
+
+  @override
+  String get coffeesPeakTitle => 'Peak window';
+
+  @override
+  String coffeesPeakWindow(String from, String to) {
+    return 'Day $from–$to';
+  }
+
+  @override
+  String get coffeesPeakFrom => 'From';
+
+  @override
+  String get coffeesPeakTo => 'To';
+
+  @override
+  String get coffeesDaysUnit => 'days after roasting';
+
+  @override
+  String get coffeesPeakHelper =>
+      'Leave empty for the default of the roast level.';
+
+  @override
+  String get coffeesPeakInvalid => '1 to 730 days';
+
+  @override
+  String get coffeesPeakOrder => 'Must be after the start';
+
+  @override
   String get appTitle => 'BrewList';
 
   @override
@@ -774,18 +817,38 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get coreStageDegassing => 'Degassing';
-
-  @override
-  String get coreStageOptimal => 'Optimal';
-
-  @override
-  String get coreStageGood => 'Good';
-
-  @override
   String coreStageOver(String days) {
     return 'Over $days days';
   }
+
+  @override
+  String get coreStageFrozen => 'Frozen';
+
+  @override
+  String coreStageResting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ready in $count days',
+      one: 'Ready in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String coreStagePeak(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'At its peak, $count days left',
+      one: 'At its peak, 1 day left',
+      zero: 'Peak window ends today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coreStageFading => 'Past its peak';
 
   @override
   String get dataMethodVollautomat => 'Bean-to-cup';

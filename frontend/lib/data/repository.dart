@@ -9,6 +9,7 @@ import 'models/bag.dart';
 import 'models/brew.dart';
 import 'models/coffee.dart';
 import 'models/enums.dart';
+import 'models/json_utils.dart';
 import 'models/recipe.dart';
 import 'models/roaster.dart';
 import 'models/shopping_item.dart';
@@ -170,6 +171,9 @@ class BrewListRepository {
 
   /// Status ändern; bei „leer“ setzt der Server den Rest auf 0 g.
   Future<void> setBagStatus(Bag b, CoffeeStatus s) => _update('bags', b.id, {'status': s.api});
+
+  Future<void> setBagFrozen(Bag b, bool frozen) =>
+      _update('bags', b.id, {'frozen_at': frozen ? dateToApi(DateTime.now()) : ''});
 
   // ------------------------------------------------------------- Brühungen
 

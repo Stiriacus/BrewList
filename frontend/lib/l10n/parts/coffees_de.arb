@@ -258,5 +258,41 @@
       }
     }
   },
-  "coffeesBagsHideEmpty": "Leere Packungen ausblenden"
+  "coffeesBagsHideEmpty": "Leere Packungen ausblenden",
+  "coffeesFreeze": "Einfrieren",
+  "coffeesThaw": "Auftauen",
+  "coffeesFrozen": "„{name}“ eingefroren, das Alter bleibt stehen",
+  "@coffeesFrozen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesThawed": "„{name}“ aufgetaut",
+  "@coffeesThawed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesPeakTitle": "Trinkfenster",
+  "coffeesPeakWindow": "Tag {from}–{to}",
+  "@coffeesPeakWindow": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesPeakFrom": "Ab",
+  "coffeesPeakTo": "Bis",
+  "coffeesDaysUnit": "Tage nach Röstung",
+  "coffeesPeakHelper": "Leer lassen für den Standard nach Röstgrad.",
+  "coffeesPeakInvalid": "1 bis 730 Tage",
+  "coffeesPeakOrder": "Muss nach dem Anfang liegen"
 }

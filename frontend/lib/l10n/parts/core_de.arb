@@ -11,13 +11,46 @@
   "coreNavSettings": "Einstellungen",
   "coreFreshnessUnknown": "Röstdatum unbekannt",
   "coreFreshnessFuture": "{count, plural, =1{Röstung in 1 Tag} other{Röstung in {count} Tagen}}",
-  "@coreFreshnessFuture": {"placeholders": {"count": {"type": "int"}}},
+  "@coreFreshnessFuture": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "coreFreshnessToday": "Heute geröstet",
   "coreFreshnessDaysAgo": "{count, plural, =1{Geröstet vor 1 Tag} other{Geröstet vor {count} Tagen}}",
-  "@coreFreshnessDaysAgo": {"placeholders": {"count": {"type": "int"}}},
-  "coreStageDegassing": "Ausgasen",
-  "coreStageOptimal": "Optimal",
-  "coreStageGood": "Gut",
+  "@coreFreshnessDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "coreStageOver": "Über {days} Tage",
-  "@coreStageOver": {"placeholders": {"days": {"type": "String"}}}
+  "@coreStageOver": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "coreStageFrozen": "Eingefroren",
+  "coreStageResting": "{count, plural, =1{Ruht noch 1 Tag} other{Ruht noch {count} Tage}}",
+  "@coreStageResting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coreStagePeak": "{count, plural, =0{Trinkfenster endet heute} =1{Trinkfenster: noch 1 Tag} other{Trinkfenster: noch {count} Tage}}",
+  "@coreStagePeak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coreStageFading": "Trinkfenster vorbei"
 }

@@ -14,6 +14,8 @@ class Bag {
     this.priceEur,
     this.status = CoffeeStatus.active,
     this.notes = '',
+    this.frozenAt,
+    this.frozenDays = 0,
     this.created,
   });
 
@@ -26,6 +28,12 @@ class Bag {
   final double? priceEur;
   final CoffeeStatus status;
   final String notes;
+
+  /// Seit wann eingefroren, `null` = nicht eingefroren.
+  final DateTime? frozenAt;
+
+  /// Frühere Gefrierzeiten in Tagen (zählt der Server beim Auftauen).
+  final double frozenDays;
   final DateTime? created;
 
   /// Füllstand 0..1.
@@ -44,9 +52,14 @@ class Bag {
         priceEur: (asDouble(j['price_eur']) ?? 0) > 0 ? asDouble(j['price_eur']) : null,
         status: CoffeeStatus.fromApi(asNullableString(j['status'])),
         notes: asString(j['notes']),
+        frozenAt: asDate(j['frozen_at']),
+        frozenDays: asDouble(j['frozen_days']) ?? 0,
         created: asDate(j['created']),
       );
 
+  bool get isFrozen => frozenAt != null;
+
+  /// Ohne die Gefrierfelder: Die ändert nur `setBagFrozen` bzw. der Server.
   Map<String, dynamic> toJson() => {
         'coffee_id': coffeeId,
         'purchase_date': dateToApi(purchaseDate) ?? '',
@@ -78,11 +91,14 @@ class Bag {
         priceEur: priceEur != null ? priceEur() : this.priceEur,
         status: status ?? this.status,
         notes: notes ?? this.notes,
+        frozenAt: frozenAt,
+        frozenDays: frozenDays,
         created: created,
       );
 
   /// Reihenfolge, in der Packungen verbraucht werden (wie auf dem Server in
-  /// `pb_hooks/lib/stock.js`): offene vor verschlossenen, älteste Röstung zuerst.
+  /// `pb_hooks/lib/stock.js`): offene vor verschlossenen, älteste Röstung zuerst,
+  /// eingefrorene zuletzt.
   static Bag? pick(Iterable<Bag> bags) {
     final sorted = bags.toList()
       ..sort((a, b) {
@@ -93,8 +109,11 @@ class Bag {
         return 0;
       });
     Bag? first(bool Function(Bag) test) => sorted.where(test).firstOrNull;
-    return first((b) => b.status == CoffeeStatus.active && b.remainingG > 0) ??
-        first((b) => b.status == CoffeeStatus.stock && b.remainingG > 0) ??
+    bool full(Bag b) => b.status != CoffeeStatus.empty && b.remainingG > 0;
+    final onlyFrozen = !sorted.any((b) => full(b) && !b.isFrozen);
+    bool ready(Bag b) => full(b) && (onlyFrozen || !b.isFrozen);
+    return first((b) => b.status == CoffeeStatus.active && ready(b)) ??
+        first((b) => b.status == CoffeeStatus.stock && ready(b)) ??
         first((b) => b.status == CoffeeStatus.active) ??
         sorted.lastOrNull;
   }

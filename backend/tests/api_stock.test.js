@@ -72,4 +72,22 @@ test("Bestand über die REST-API", async (t) => {
     assert.equal((await s.get("brews", b.id)).bag_id, "");
     assert.equal(await left(fresh), before);
   });
+
+  await t.test("Einfrieren: gefrorene Packung zuletzt, Auftauen zählt die Zeit", async () => {
+    const c = await s.create("coffees", { name: "Gefroren" });
+    const day = 24 * 3600 * 1000;
+    const iso = (d) => new Date(Date.now() - d * day).toISOString();
+    const frozen = await s.create("bags", { coffee_id: c.id, size_g: 100, roast_date: iso(60), status: "active", frozen_at: iso(20) });
+    const fresh = await s.create("bags", { coffee_id: c.id, size_g: 20, roast_date: iso(10) });
+    const brew = () => s.create("brews", { coffee_id: c.id, dose_g: 20, method: "v60", brewed_at: iso(0) });
+    assert.equal((await brew()).bag_id, fresh.id);
+    assert.equal((await brew()).bag_id, frozen.id);
+
+    let b = await s.update("bags", frozen.id, { frozen_at: "" });
+    assert.equal(b.frozen_days, 20);
+    b = await s.update("bags", frozen.id, { frozen_at: iso(5) });
+    assert.equal(b.frozen_days, 20);
+    b = await s.update("bags", frozen.id, { status: "empty" });
+    assert.deepEqual([b.frozen_at, b.frozen_days, b.remaining_g], ["", 25, 0]);
+  });
 });

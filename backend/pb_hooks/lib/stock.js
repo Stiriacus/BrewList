@@ -21,12 +21,15 @@ function move(bag, refund, want) {
 
 /**
  * Packung, aus der als Nächstes gebrüht wird: offene vor verschlossenen,
- * jeweils die älteste Röstung zuerst. `bags` muss so sortiert sein.
+ * jeweils die älteste Röstung zuerst. Eingefrorene kommen erst dran, wenn
+ * sonst nichts mehr da ist. `bags` muss nach Röstdatum sortiert sein.
  */
 function choose(bags) {
+  const full = bags.filter((b) => b.remaining > 0);
+  const ready = full.some((b) => !b.frozen) ? full.filter((b) => !b.frozen) : full;
   return (
-    bags.find((b) => b.status === "active" && b.remaining > 0) ||
-    bags.find((b) => b.status === "stock" && b.remaining > 0) ||
+    ready.find((b) => b.status === "active") ||
+    ready.find((b) => b.status === "stock") ||
     bags.find((b) => b.status === "active") ||
     null
   );
@@ -37,6 +40,7 @@ function pickBagId(app, coffeeId) {
     "bags", "coffee_id = {:c} && status != 'empty'", "roast_date,purchase_date,created", 0, 0, { c: coffeeId });
   const best = choose(recs.map((r) => ({
     id: r.id, status: r.getString("status"), remaining: r.getFloat("remaining_g"),
+    frozen: !!r.getString("frozen_at"),
   })));
   return best ? best.id : "";
 }
@@ -110,6 +114,26 @@ function onBrewDelete(app, brew) {
   book(app, brew.getString("bag_id"), brew.getFloat("stock_deducted_g"), 0);
 }
 
+const DAY = 24 * 60 * 60 * 1000;
+
+/**
+ * Regeln beim Ändern einer Packung: „leer“ setzt 0 g und beendet das
+ * Einfrieren; beim Auftauen zählt die Gefrierzeit nicht als Alterung.
+ */
+function onBagUpdate(bag) {
+  if (isRestore(bag)) return;
+  const old = bag.original();
+  if (bag.getString("status") === "empty") {
+    if (old.getString("status") !== "empty") bag.set("remaining_g", 0);
+    bag.set("frozen_at", "");
+  }
+  const frozenAt = old.getString("frozen_at");
+  if (frozenAt && !bag.getString("frozen_at") && bag.getFloat("frozen_days") === old.getFloat("frozen_days")) {
+    const days = Math.max(0, (Date.now() - new Date(frozenAt.replace(" ", "T")).getTime()) / DAY);
+    bag.set("frozen_days", round1(old.getFloat("frozen_days") + days));
+  }
+}
+
 /** Führt `fn(txApp)` und danach das Speichern in einer Transaktion aus. */
 function inTransaction(e, fn) {
   const original = e.app;
@@ -126,5 +150,5 @@ function inTransaction(e, fn) {
 
 module.exports = {
   move, choose, round1, pickBagId, findBag, book, isRestore, RESTORE_FLAG,
-  assertBagMatches, onBrewCreate, onBrewUpdate, onBrewDelete, inTransaction,
+  assertBagMatches, onBrewCreate, onBrewUpdate, onBrewDelete, onBagUpdate, inTransaction,
 };

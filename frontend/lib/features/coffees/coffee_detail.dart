@@ -116,6 +116,7 @@ class CoffeeDetailPanel extends ConsumerWidget {
               FillBar(value: coffee.fillLevel, color: stockColor(coffee)),
               const SizedBox(height: 4),
             ],
+            if (coffee.status != CoffeeStatus.empty) _FreshnessBar(coffee: coffee),
             Text(
               [
                 Freshness.label(coffee),
@@ -260,7 +261,7 @@ class _BagRow extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(children: [
         Icon(
-          switch (bag.status) {
+          bag.isFrozen ? Icons.ac_unit : switch (bag.status) {
             CoffeeStatus.active => Icons.coffee_maker_outlined,
             CoffeeStatus.stock => Icons.inventory_2_outlined,
             CoffeeStatus.empty => Icons.archive_outlined,
@@ -276,7 +277,7 @@ class _BagRow extends ConsumerWidget {
               style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, fontFeatures: tabular),
             ),
             Text(
-              [?date, if (bag.priceEur != null) Fmt.eur(bag.priceEur)].join(' · '),
+              [?date, if (bag.status != CoffeeStatus.empty && Freshness.stage(coffee.focus(bag)).isNotEmpty) Freshness.stage(coffee.focus(bag)), if (bag.priceEur != null) Fmt.eur(bag.priceEur)].join(' · '),
               style: TextStyle(fontSize: 12.5, color: KColors.muted),
             ),
           ]),
@@ -291,6 +292,8 @@ class _BagRow extends ConsumerWidget {
                 a.markEmpty(coffee, bag);
               case 'active':
                 a.reactivate(coffee, bag);
+              case 'freeze':
+                a.setFrozen(coffee, bag, !bag.isFrozen);
               case 'edit':
                 a.editBag(coffee, bag);
               case 'delete':
@@ -300,6 +303,14 @@ class _BagRow extends ConsumerWidget {
           itemBuilder: (_) => [
             if (bag.status == CoffeeStatus.stock)
               PopupMenuItem(value: 'open', child: ListTile(leading: const Icon(Icons.lock_open), title: Text(l.coffeesOpenBag))),
+            if (bag.status != CoffeeStatus.empty)
+              PopupMenuItem(
+                value: 'freeze',
+                child: ListTile(
+                  leading: Icon(bag.isFrozen ? Icons.wb_sunny_outlined : Icons.ac_unit),
+                  title: Text(bag.isFrozen ? l.coffeesThaw : l.coffeesFreeze),
+                ),
+              ),
             PopupMenuItem(value: 'edit', child: ListTile(leading: const Icon(Icons.edit_outlined), title: Text(l.commonEdit))),
             if (bag.status != CoffeeStatus.empty)
               PopupMenuItem(value: 'empty', child: ListTile(leading: const Icon(Icons.archive_outlined), title: Text(l.coffeesMarkEmpty)))
@@ -307,6 +318,62 @@ class _BagRow extends ConsumerWidget {
               PopupMenuItem(value: 'active', child: ListTile(leading: const Icon(Icons.unarchive_outlined), title: Text(l.coffeesReactivate))),
             PopupMenuItem(value: 'delete', child: ListTile(leading: const Icon(Icons.delete_outline), title: Text(l.commonDelete))),
           ],
+        ),
+      ]),
+    );
+  }
+}
+
+/// Zeitstrahl der betrachteten Packung: Ruhezeit, Trinkfenster, heutiger Stand.
+class _FreshnessBar extends StatelessWidget {
+  const _FreshnessBar({required this.coffee});
+  final Coffee coffee;
+
+  @override
+  Widget build(BuildContext context) {
+    final age = Freshness.age(coffee);
+    if (age == null || age < 0) return const SizedBox.shrink();
+    final (from, to) = Freshness.window(coffee);
+    final span = to * 1.35;
+    final frozen = coffee.bag?.isFrozen ?? false;
+    final stage = Freshness.stageOf(coffee);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          if (frozen) ...[Icon(Icons.ac_unit, size: 16, color: KColors.muted), const SizedBox(width: 6)],
+          Expanded(child: Text(Freshness.stage(coffee), style: const TextStyle(fontWeight: FontWeight.w600))),
+          Text(context.l10n.coffeesPeakWindow('$from', '$to'), style: TextStyle(fontSize: 12.5, color: KColors.muted)),
+        ]),
+        const SizedBox(height: 6),
+        SizedBox(
+          height: 14,
+          child: LayoutBuilder(builder: (_, c) {
+            double x(num days) => (days / span).clamp(0.0, 1.0) * c.maxWidth;
+            Widget bar(double left, double right, Color color) => Positioned(
+                  left: left,
+                  width: right - left,
+                  top: 4,
+                  height: 6,
+                  child: DecoratedBox(decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3))),
+                );
+            return Stack(children: [
+              bar(0, c.maxWidth, KColors.sand),
+              bar(x(from), x(to), KColors.positive.withValues(alpha: 0.55)),
+              Positioned(
+                left: (x(age) - 7).clamp(0, c.maxWidth - 14),
+                child: Container(
+                  width: 14,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    color: stage == FreshStage.peak ? KColors.positive : KColors.copper,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: KColors.surface, width: 2),
+                  ),
+                ),
+              ),
+            ]);
+          }),
         ),
       ]),
     );

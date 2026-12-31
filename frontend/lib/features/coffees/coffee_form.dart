@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants.dart';
+import '../../core/inventory.dart';
 import '../../core/theme.dart';
 import '../../data/external_coffee_api.dart';
 import '../../data/image_compress.dart';
@@ -36,6 +37,9 @@ class _CoffeeFormModalState extends ConsumerState<CoffeeFormModal> with SingleTi
   late final _region = TextEditingController(text: widget.initial?.originRegion);
   late final _altitude = TextEditingController(text: widget.initial?.altitude);
 
+  late final _peakFrom = TextEditingController(text: widget.initial?.peakFromDays?.toString());
+  late final _peakTo = TextEditingController(text: widget.initial?.peakToDays?.toString());
+
   /// Erste Packung – nur beim Anlegen, danach hat jede Packung ihren eigenen Dialog.
   final _bag = BagInput(null);
 
@@ -52,7 +56,7 @@ class _CoffeeFormModalState extends ConsumerState<CoffeeFormModal> with SingleTi
 
   @override
   void dispose() {
-    for (final c in [_name, _roaster, _country, _region, _altitude]) {
+    for (final c in [_name, _roaster, _country, _region, _altitude, _peakFrom, _peakTo]) {
       c.dispose();
     }
     _bag.dispose();
@@ -119,6 +123,8 @@ class _CoffeeFormModalState extends ConsumerState<CoffeeFormModal> with SingleTi
       roastLevel: () => _roast,
       tastingNotes: _notes,
       externalSourceId: _externalId,
+      peakFromDays: () => int.tryParse(_peakFrom.text.trim()),
+      peakToDays: () => int.tryParse(_peakTo.text.trim()),
     );
     setState(() => _saving = true);
     try {
@@ -156,6 +162,12 @@ class _CoffeeFormModalState extends ConsumerState<CoffeeFormModal> with SingleTi
         Form(key: _formKey, child: _manual(context)),
       ]),
     );
+  }
+
+  static String? _dayError(AppLocalizations l, String? v) {
+    final t = v?.trim() ?? '';
+    final n = int.tryParse(t);
+    return t.isEmpty || (n != null && n > 0 && n <= 730) ? null : l.coffeesPeakInvalid;
   }
 
   Widget _manual(BuildContext context) {
@@ -228,6 +240,26 @@ class _CoffeeFormModalState extends ConsumerState<CoffeeFormModal> with SingleTi
             onSelected: (s) => setState(() => _roast = s ? r : null),
           ),
       ]),
+      const SizedBox(height: 16),
+      FieldLabel(l.coffeesPeakTitle),
+      Builder(builder: (_) {
+        final (from, to) = Freshness.window(Coffee(name: '', roastLevel: _roast));
+        InputDecoration deco(String label, int std) => InputDecoration(labelText: label, hintText: '$std', suffixText: l.coffeesDaysUnit);
+        return pair(
+          TextFormField(controller: _peakFrom, keyboardType: TextInputType.number, decoration: deco(l.coffeesPeakFrom, from), validator: (v) => _dayError(l, v)),
+          TextFormField(
+            controller: _peakTo,
+            keyboardType: TextInputType.number,
+            decoration: deco(l.coffeesPeakTo, to),
+            validator: (v) {
+              final (a, b) = (int.tryParse(_peakFrom.text.trim()) ?? from, int.tryParse(v?.trim() ?? '') ?? to);
+              return _dayError(l, v) ?? (b < a ? l.coffeesPeakOrder : null);
+            },
+          ),
+        );
+      }),
+      const SizedBox(height: 4),
+      Text(l.coffeesPeakHelper, style: TextStyle(fontSize: 12.5, color: KColors.muted)),
       const SizedBox(height: 16),
       FieldLabel(l.coffeesTastingNotes),
       TagInput(values: _notes, suggestions: commonTastingNotes, onChanged: (v) => setState(() => _notes = v)),

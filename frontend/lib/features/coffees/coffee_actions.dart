@@ -39,6 +39,11 @@ class CoffeeActions {
 
   Future<void> reactivate(Coffee c, Bag b) => _run(() => _repo.setBagStatus(b, CoffeeStatus.active), context.l10n.coffeesReactivated(c.name));
 
+  Future<void> setFrozen(Coffee c, Bag b, bool frozen) => _run(
+        () => _repo.setBagFrozen(b, frozen),
+        frozen ? context.l10n.coffeesFrozen(c.name) : context.l10n.coffeesThawed(c.name),
+      );
+
   Future<void> addBag(Coffee c) => showDialog<void>(context: context, builder: (_) => BagFormDialog(coffee: c));
 
   Future<void> editBag(Coffee c, Bag b) => showDialog<void>(context: context, builder: (_) => BagFormDialog(coffee: c, bag: b));

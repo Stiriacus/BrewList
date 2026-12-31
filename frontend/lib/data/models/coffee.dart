@@ -20,6 +20,8 @@ class Coffee {
     this.isFavorite = false,
     this.image = '',
     this.externalSourceId,
+    this.peakFromDays,
+    this.peakToDays,
     this.created,
     this.bags = const [],
     this.focusBagId,
@@ -39,6 +41,10 @@ class Coffee {
   final bool isFavorite;
   final String image;
   final String? externalSourceId;
+
+  /// Eigenes Trinkfenster in Tagen nach der Röstung, `null` = nach Röstgrad.
+  final int? peakFromDays;
+  final int? peakToDays;
   final DateTime? created;
 
   final List<Bag> bags;
@@ -72,6 +78,8 @@ class Coffee {
   String get originLabel =>
       [originCountry, originRegion].where((e) => e.isNotEmpty).join(' · ');
 
+  static int? _days(Object? v) => (asDouble(v) ?? 0) > 0 ? asDouble(v)!.round() : null;
+
   factory Coffee.fromJson(Map<String, dynamic> j) => Coffee(
         id: asString(j['id']),
         collectionId: asString(j['collectionId']),
@@ -87,6 +95,8 @@ class Coffee {
         isFavorite: asBool(j['is_favorite']),
         image: asString(j['image']),
         externalSourceId: asNullableString(j['external_source_id']),
+        peakFromDays: _days(j['peak_from_days']),
+        peakToDays: _days(j['peak_to_days']),
         created: asDate(j['created']),
       );
 
@@ -102,6 +112,8 @@ class Coffee {
         'tasting_notes': tastingNotes,
         'is_favorite': isFavorite,
         'external_source_id': externalSourceId ?? '',
+        'peak_from_days': peakFromDays ?? 0,
+        'peak_to_days': peakToDays ?? 0,
       };
 
   Coffee copyWith({
@@ -116,6 +128,8 @@ class Coffee {
     List<String>? tastingNotes,
     bool? isFavorite,
     String? externalSourceId,
+    int? Function()? peakFromDays,
+    int? Function()? peakToDays,
   }) =>
       Coffee(
         id: id,
@@ -132,6 +146,8 @@ class Coffee {
         isFavorite: isFavorite ?? this.isFavorite,
         image: image,
         externalSourceId: externalSourceId ?? this.externalSourceId,
+        peakFromDays: peakFromDays != null ? peakFromDays() : this.peakFromDays,
+        peakToDays: peakToDays != null ? peakToDays() : this.peakToDays,
         created: created,
         bags: bags,
         focusBagId: focusBagId,
@@ -152,6 +168,8 @@ class Coffee {
         isFavorite: isFavorite,
         image: image,
         externalSourceId: externalSourceId,
+        peakFromDays: peakFromDays,
+        peakToDays: peakToDays,
         created: created,
         bags: bags,
         focusBagId: focusBagId,
