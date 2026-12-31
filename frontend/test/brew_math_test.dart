@@ -119,4 +119,41 @@ void main() {
       expect(BrewMath.targetWaterAt(phases, 200), 150);
     });
   });
+
+  group('Timer-Signale', () {
+    const phases = [
+      RecipePhase(step: 1, title: 'Bloom', durationSec: 45),
+      RecipePhase(step: 2, title: 'Aufguss', durationSec: 30),
+      RecipePhase(step: 3, title: 'Kurz', durationSec: 2),
+    ];
+    TimerCue? cue(double a, double b) => BrewMath.cueBetween(phases, a, b);
+
+    test('drei Ticks, dann der Wechsel, am Ende „fertig“', () {
+      expect(cue(41.9, 41.99), isNull);
+      expect([cue(41.9, 42), cue(42.9, 43.1), cue(43.9, 44)], everyElement(TimerCue.tick));
+      expect(cue(44.9, 45.01), TimerCue.phase);
+      expect(cue(45.01, 45.1), isNull);
+      expect(cue(76.9, 77), TimerCue.done);
+      expect(cue(80, 81), isNull);
+    });
+
+    test('jedes Signal kommt bei 60 Bildern pro Sekunde genau einmal', () {
+      final cues = [for (var i = 0; i < 80 * 60; i++) ?cue(i / 60, (i + 1) / 60)];
+      expect(cues.where((c) => c == TimerCue.phase), hasLength(2));
+      expect(cues.where((c) => c == TimerCue.done), hasLength(1));
+      // 3 + 3 + 1: Die 2-Sekunden-Phase hat nur Platz für einen Tick.
+      expect(cues.where((c) => c == TimerCue.tick), hasLength(7));
+    });
+
+    test('übersprungene Zeit meldet nur das Wichtigste', () {
+      expect(cue(10, 50), TimerCue.phase);
+      expect(cue(10, 500), TimerCue.done);
+      expect(BrewMath.cueBetween(const [], 0, 10), isNull);
+    });
+
+    test('Countdown', () {
+      expect(BrewMath.secondsToNext(phases, 40), 5);
+      expect(BrewMath.secondsToNext(phases, 77), isNull);
+    });
+  });
 }

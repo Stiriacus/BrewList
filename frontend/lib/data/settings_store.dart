@@ -21,6 +21,7 @@ class AppSettings {
     this.tileUrl = defaultTileUrl,
     this.language = 'system',
     this.themeMode = 'system',
+    this.timerSound = true,
   });
 
   static const defaultTileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -43,6 +44,9 @@ class AppSettings {
   /// Darstellung: `system`, `light` oder `dark`.
   final String themeMode;
 
+  /// Signaltöne im Brüh-Assistenten.
+  final bool timerSound;
+
   AppSettings copyWith({
     String? serverUrl,
     String? defaultGrinder,
@@ -54,6 +58,7 @@ class AppSettings {
     String? tileUrl,
     String? language,
     String? themeMode,
+    bool? timerSound,
   }) =>
       AppSettings(
         serverUrl: serverUrl ?? this.serverUrl,
@@ -66,6 +71,7 @@ class AppSettings {
         tileUrl: tileUrl ?? this.tileUrl,
         language: language ?? this.language,
         themeMode: themeMode ?? this.themeMode,
+        timerSound: timerSound ?? this.timerSound,
       );
 }
 
@@ -88,6 +94,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
       tileUrl: p.getString('${_p}tileUrl') ?? AppSettings.defaultTileUrl,
       language: p.getString('${_p}language') ?? 'system',
       themeMode: p.getString('${_p}themeMode') ?? 'system',
+      timerSound: p.getBool('${_p}timerSound') ?? true,
     );
   }
 
@@ -103,6 +110,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
     await _prefs.setString('${_p}tileUrl', s.tileUrl.trim().isEmpty ? AppSettings.defaultTileUrl : s.tileUrl.trim());
     await _prefs.setString('${_p}language', s.language);
     await _prefs.setString('${_p}themeMode', s.themeMode);
+    await _prefs.setBool('${_p}timerSound', s.timerSound);
   }
 }
 

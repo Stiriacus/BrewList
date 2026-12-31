@@ -39,5 +39,8 @@
   "timerResume": "Resume",
   "timerStart": "Start",
   "timerReset": "Reset",
-  "timerFinish": "Finish & log"
+  "timerFinish": "Finish & log",
+  "timerNext": "{seconds} s left → {title}",
+  "timerSoundOn": "Turn sounds on",
+  "timerSoundOff": "Turn sounds off"
 }

@@ -1,6 +1,9 @@
 import '../data/models/recipe.dart';
 import 'format.dart';
 
+/// Signal des Timers: Countdown-Tick, Phasenwechsel oder Rezept fertig.
+enum TimerCue { tick, phase, done }
+
 /// Reine Rechenlogik für Brüh-Rechner und Rezept-Skalierung (ohne Flutter).
 abstract final class BrewMath {
   /// Wasser = Dosis × Ratio (auf 1 g gerundet bei Filter, 0,1 g bei Espresso).
@@ -121,6 +124,31 @@ abstract final class BrewMath {
       if (elapsedSec < acc) return i;
     }
     return phases.length;
+  }
+
+  /// Sekunden bis zum Ende der aktiven Phase, `null` vor/nach dem Rezept.
+  static double? secondsToNext(List<RecipePhase> phases, double elapsedSec) {
+    final i = phaseIndexAt(phases, elapsedSec);
+    if (i < 0 || i >= phases.length) return null;
+    return phaseStarts(phases)[i] + phases[i].durationSec - elapsedSec;
+  }
+
+  /// Signal, das zwischen zwei Timer-Ständen fällig wurde: je ein Tick 3, 2 und
+  /// 1 Sekunde vor dem Phasenende, dann der Phasenwechsel. Wurde mehreres
+  /// übersprungen (Tab im Hintergrund), zählt nur das letzte wichtige.
+  static TimerCue? cueBetween(List<RecipePhase> phases, double from, double to) {
+    TimerCue? cue;
+    var start = 0.0;
+    for (var i = 0; i < phases.length; i++) {
+      final end = start + phases[i].durationSec;
+      for (var k = 3; k >= 1; k--) {
+        final t = end - k;
+        if (t > start && from < t && t <= to) cue ??= TimerCue.tick;
+      }
+      if (from < end && end <= to) cue = i == phases.length - 1 ? TimerCue.done : TimerCue.phase;
+      start = end;
+    }
+    return cue;
   }
 
   /// Soll-Wassermenge (Gesamt) zu einem Zeitpunkt: innerhalb einer Phase mit

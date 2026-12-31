@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/brew_math.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
+import '../../data/chime.dart';
 import '../../data/models/brew.dart';
 import '../../data/models/coffee.dart';
 import '../../data/models/enums.dart';
@@ -91,7 +92,6 @@ class _BrewAssistantScreenState extends ConsumerState<BrewAssistantScreen> with 
   Duration _runStart = Duration.zero;
   bool _running = false;
   double _elapsed = 0;
-  int _lastPhase = -1;
 
   String? _coffeeId;
   String? _recipeId; // null = freier Modus
@@ -132,16 +132,23 @@ class _BrewAssistantScreenState extends ConsumerState<BrewAssistantScreen> with 
 
   void _onTick(Duration d) {
     final e = (_accumulated + d - _runStart).inMilliseconds / 1000.0;
+    final cue = BrewMath.cueBetween(_scaled?.phases ?? const [], _elapsed, e);
     setState(() => _elapsed = e);
-    final phases = _scaled?.phases ?? const [];
-    final idx = BrewMath.phaseIndexAt(phases, e);
-    if (idx != _lastPhase) {
-      if (_lastPhase >= 0) HapticFeedback.mediumImpact();
-      _lastPhase = idx;
-    }
+    if (cue != null) _signal(cue);
+  }
+
+  void _signal(TimerCue cue) {
+    if (cue != TimerCue.tick) HapticFeedback.mediumImpact();
+    if (!ref.read(settingsProvider).timerSound) return;
+    Chime.play(switch (cue) {
+      TimerCue.tick => const [(660, 0.09)],
+      TimerCue.phase => const [(880, 0.16), (1175, 0.3)],
+      TimerCue.done => const [(784, 0.16), (988, 0.16), (1319, 0.5)],
+    });
   }
 
   void _toggle() {
+    Chime.unlock();
     if (_running) {
       _ticker.stop();
       _accumulated = Duration(milliseconds: (_elapsed * 1000).round());
@@ -161,7 +168,6 @@ class _BrewAssistantScreenState extends ConsumerState<BrewAssistantScreen> with 
       _running = false;
       _accumulated = Duration.zero;
       _elapsed = 0;
-      _lastPhase = -1;
     });
   }
 
@@ -265,6 +271,8 @@ class _BrewAssistantScreenState extends ConsumerState<BrewAssistantScreen> with 
               elapsed: _elapsed,
               totalSec: total,
               label: _phaseLabel(l, phases),
+              next: _elapsed > 0 ? _nextLabel(l, phases) : null,
+              urgent: _running && (BrewMath.secondsToNext(phases, _elapsed) ?? 99) <= 3,
               size: wide ? 300 : 210,
             );
             // Auf dem Handy stehen die Bedienknöpfe direkt unter dem Ring,
@@ -278,7 +286,7 @@ class _BrewAssistantScreenState extends ConsumerState<BrewAssistantScreen> with 
 
             if (!wide) {
               return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
-                PageHeader(title: l.timerTitle),
+                PageHeader(title: l.timerTitle, actions: const [_SoundToggle()]),
                 setupCard,
                 const SizedBox(height: 16),
                 timerCol,
@@ -288,7 +296,7 @@ class _BrewAssistantScreenState extends ConsumerState<BrewAssistantScreen> with 
             }
 
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              PageHeader(title: l.timerTitle, subtitle: l.timerSubtitle),
+              PageHeader(title: l.timerTitle, subtitle: l.timerSubtitle, actions: const [_SoundToggle()]),
               Expanded(
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   SizedBox(
@@ -324,12 +332,43 @@ class _BrewAssistantScreenState extends ConsumerState<BrewAssistantScreen> with 
     );
   }
 
+  /// Countdown zum nächsten Schritt, z. B. „noch 12 s → 2. Aufguss“.
+  String? _nextLabel(AppLocalizations l, List<RecipePhase> phases) {
+    final left = BrewMath.secondsToNext(phases, _elapsed)?.ceil();
+    if (left == null) return null;
+    final next = BrewMath.phaseIndexAt(phases, _elapsed) + 1;
+    return l.timerNext('$left', next < phases.length ? phases[next].title : l.timerStatusDone);
+  }
+
   String _phaseLabel(AppLocalizations l, List<RecipePhase> phases) {
     if (phases.isEmpty) return _running ? l.timerStatusRunning : (_elapsed > 0 ? l.timerStatusPaused : l.timerStatusReady);
     final i = BrewMath.phaseIndexAt(phases, _elapsed);
     if (_elapsed == 0 && !_running) return l.timerStatusReady;
     if (i >= phases.length) return l.timerStatusDone;
     return phases[i].title;
+  }
+}
+
+class _SoundToggle extends ConsumerWidget {
+  const _SoundToggle();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final on = ref.watch(settingsProvider.select((s) => s.timerSound));
+    final l = context.l10n;
+    return IconButton(
+      tooltip: on ? l.timerSoundOff : l.timerSoundOn,
+      isSelected: on,
+      icon: Icon(on ? Icons.volume_up_outlined : Icons.volume_off_outlined),
+      onPressed: () {
+        ref.read(settingsProvider.notifier).update(ref.read(settingsProvider).copyWith(timerSound: !on));
+        // Hörprobe beim Einschalten.
+        if (!on) {
+          Chime.unlock();
+          Chime.play(const [(880, 0.16), (1175, 0.3)]);
+        }
+      },
+    );
   }
 }
 
@@ -591,10 +630,14 @@ class _StepDot extends StatelessWidget {
 // ------------------------------------------------------------ Kreis-Timer
 
 class _CircleTimer extends StatelessWidget {
-  const _CircleTimer({required this.elapsed, required this.totalSec, required this.label, this.size = 280});
+  const _CircleTimer({required this.elapsed, required this.totalSec, required this.label, this.next, this.urgent = false, this.size = 280});
   final double elapsed;
   final int totalSec;
   final String label;
+  final String? next;
+
+  /// Die letzten Sekunden vor dem Wechsel werden hervorgehoben.
+  final bool urgent;
   final double size;
 
   @override
@@ -631,6 +674,25 @@ class _CircleTimer extends StatelessWidget {
                   style: TextStyle(fontSize: size * 0.06, fontWeight: FontWeight.w600, color: KColors.copper),
                 ),
               ),
+              if (next != null)
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: size * 0.6),
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      next!,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: math.max(12, size * 0.045),
+                        fontWeight: urgent ? FontWeight.w800 : FontWeight.w500,
+                        color: urgent ? KColors.text : KColors.muted,
+                        fontFeatures: tabular,
+                      ),
+                    ),
+                  ),
+                ),
             ]),
           ),
         ),

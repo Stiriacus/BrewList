@@ -1959,4 +1959,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timerFinish => 'Finish & log';
+
+  @override
+  String timerNext(String seconds, String title) {
+    return '$seconds s left → $title';
+  }
+
+  @override
+  String get timerSoundOn => 'Turn sounds on';
+
+  @override
+  String get timerSoundOff => 'Turn sounds off';
 }

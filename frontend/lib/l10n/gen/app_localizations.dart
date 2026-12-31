@@ -3442,6 +3442,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Abschließen & Loggen'**
   String get timerFinish;
+
+  /// No description provided for @timerNext.
+  ///
+  /// In de, this message translates to:
+  /// **'noch {seconds} s → {title}'**
+  String timerNext(String seconds, String title);
+
+  /// No description provided for @timerSoundOn.
+  ///
+  /// In de, this message translates to:
+  /// **'Signaltöne einschalten'**
+  String get timerSoundOn;
+
+  /// No description provided for @timerSoundOff.
+  ///
+  /// In de, this message translates to:
+  /// **'Signaltöne ausschalten'**
+  String get timerSoundOff;
 }
 
 class _AppLocalizationsDelegate

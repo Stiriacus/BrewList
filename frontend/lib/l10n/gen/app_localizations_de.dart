@@ -1957,4 +1957,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get timerFinish => 'Abschließen & Loggen';
+
+  @override
+  String timerNext(String seconds, String title) {
+    return 'noch $seconds s → $title';
+  }
+
+  @override
+  String get timerSoundOn => 'Signaltöne einschalten';
+
+  @override
+  String get timerSoundOff => 'Signaltöne ausschalten';
 }
