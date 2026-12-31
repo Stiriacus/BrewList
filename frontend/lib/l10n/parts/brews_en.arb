@@ -75,5 +75,15 @@
   "brewsPeriodAll": "Any time",
   "brewsPeriodDays": "Last {days} days",
   "brewsPeriodYear": "This year",
-  "brewsPeriodCustom": "Choose dates …"
+  "brewsPeriodCustom": "Choose dates …",
+  "brewsSectionMeasurements": "Measurements (optional)",
+  "brewsBeverage": "Beverage weight",
+  "brewsBeverageEstimated": "beverage weight estimated",
+  "brewsExtraction": "Extraction",
+  "brewsExtractionValue": "Extraction: {value} %",
+  "brewsWaterRecipe": "Water / water recipe",
+  "brewsWaterRecipeHint": "e.g. Volvic, Third Wave Water",
+  "brewsWaterHardness": "Water hardness",
+  "brewsPressure": "Pressure",
+  "brewsPreinfusion": "Preinfusion"
 }

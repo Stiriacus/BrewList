@@ -156,4 +156,17 @@ void main() {
       expect(BrewMath.secondsToNext(phases, 77), isNull);
     });
   });
+
+  group('Extraktion', () {
+    test('Filter: Getränk geschätzt oder gewogen', () {
+      expect(BrewMath.extraction(tdsPct: 1.35, doseG: 15, waterG: 250), closeTo(19.8, 0.01));
+      expect(BrewMath.extraction(tdsPct: 1.35, doseG: 15, waterG: 250, beverageG: 210), closeTo(18.9, 0.01));
+    });
+
+    test('Espresso: Ertrag ist das Getränk; ohne Messung kein Wert', () {
+      expect(BrewMath.extraction(tdsPct: 9.5, doseG: 18, waterG: 36, espresso: true), closeTo(19, 0.01));
+      expect(BrewMath.extraction(tdsPct: null, doseG: 18, waterG: 36), isNull);
+      expect(BrewMath.extraction(tdsPct: 1.3, doseG: 0, waterG: 36), isNull);
+    });
+  });
 }

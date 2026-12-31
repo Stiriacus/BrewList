@@ -48,6 +48,8 @@ abstract final class ExportBuilder {
           l10n.dataCsvDose, l10n.dataCsvWater, l10n.dataCsvRatio, l10n.dataCsvTemp, l10n.dataCsvGrinder,
           l10n.dataCsvGrindSetting, l10n.dataCsvBrewTime, l10n.dataCsvRating, l10n.dataCsvAcidity,
           l10n.dataCsvSweetness, l10n.dataCsvBody, l10n.dataCsvBitterness, l10n.dataCsvAroma, l10n.dataCsvNotes,
+          'TDS (%)', l10n.dataCsvExtraction, l10n.dataCsvBeverage, l10n.dataCsvWaterRecipe, l10n.dataCsvHardness,
+          l10n.dataCsvPressure, l10n.dataCsvPreinfusion,
         ],
         brews.map((b) {
           final c = coffees[b.coffeeId];
@@ -55,6 +57,8 @@ abstract final class ExportBuilder {
             b.brewedAt, c?.name ?? '', c?.roasterName ?? '', b.method.label, recipes[b.recipeId]?.name ?? '',
             b.doseG, b.waterG, double.parse(b.ratio.toStringAsFixed(2)), b.waterTempC, b.grinder, b.grindSetting,
             b.brewTimeSec, b.rating, b.acidity, b.sweetness, b.body, b.bitterness, b.aroma, b.notes,
+            b.tdsPct, b.extractionPct == null ? null : double.parse(b.extractionPct!.toStringAsFixed(1)), b.beverageG,
+            b.waterRecipe, b.waterHardnessDh, b.pressureBar, b.preinfusionSec,
           ];
         }),
       );

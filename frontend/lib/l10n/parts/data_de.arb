@@ -53,12 +53,30 @@
   "dataScaleNoneSelected": "Keine Waage ausgewählt.",
   "dataScaleNeedsHttps": "Web Bluetooth benötigt HTTPS oder localhost.",
   "dataScaleConnectFailed": "Verbindung fehlgeschlagen: {error}",
-  "@dataScaleConnectFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@dataScaleConnectFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "dataScaleUnsupported": "Web Bluetooth nicht verfügbar",
   "dataScaleNoProtocol": "Waage verbunden, aber kein unterstütztes Protokoll gefunden.",
   "dataLocationUnavailable": "Standort nicht verfügbar: {error}",
-  "@dataLocationUnavailable": {"placeholders": {"error": {"type": "String"}}},
+  "@dataLocationUnavailable": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "dataLocationNoAccess": "Kein Standortzugriff",
   "dataLocationNotSupported": "Geolocation nicht verfügbar",
-  "dataLocationDenied": "abgelehnt"
+  "dataLocationDenied": "abgelehnt",
+  "dataCsvExtraction": "Extraktion (%)",
+  "dataCsvBeverage": "Getränk (g)",
+  "dataCsvWaterRecipe": "Wasser",
+  "dataCsvHardness": "Wasserhärte (°dH)",
+  "dataCsvPressure": "Druck (bar)",
+  "dataCsvPreinfusion": "Preinfusion (s)"
 }

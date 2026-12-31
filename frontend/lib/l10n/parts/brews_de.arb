@@ -145,5 +145,22 @@
     }
   },
   "brewsPeriodYear": "Dieses Jahr",
-  "brewsPeriodCustom": "Zeitraum wählen …"
+  "brewsPeriodCustom": "Zeitraum wählen …",
+  "brewsSectionMeasurements": "Messwerte (optional)",
+  "brewsBeverage": "Getränkemenge",
+  "brewsBeverageEstimated": "Getränkemenge geschätzt",
+  "brewsExtraction": "Extraktion",
+  "brewsExtractionValue": "Extraktion: {value} %",
+  "@brewsExtractionValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsWaterRecipe": "Wasser / Wasserrezept",
+  "brewsWaterRecipeHint": "z. B. Volvic, Third Wave Water",
+  "brewsWaterHardness": "Wasserhärte",
+  "brewsPressure": "Druck",
+  "brewsPreinfusion": "Preinfusion"
 }

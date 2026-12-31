@@ -4,11 +4,13 @@
 
 onRecordCreate((e) => {
   const stock = require(`${__hooks}/lib/stock.js`);
+  require(`${__hooks}/lib/brewing.js`).derive(e.record);
   stock.inTransaction(e, (tx) => stock.onBrewCreate(tx, e.record));
 }, "brews");
 
 onRecordUpdate((e) => {
   const stock = require(`${__hooks}/lib/stock.js`);
+  require(`${__hooks}/lib/brewing.js`).derive(e.record);
   stock.inTransaction(e, (tx) => stock.onBrewUpdate(tx, e.record));
 }, "brews");
 

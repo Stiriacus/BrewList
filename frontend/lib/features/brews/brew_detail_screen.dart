@@ -74,6 +74,13 @@ class BrewDetailPanel extends ConsumerWidget {
       (l.brewsTemperature, Fmt.temp(brew.waterTempC), Icons.thermostat_outlined),
       (l.brewsBrewTimeTile, brew.brewTimeSec == null ? '–' : '${Fmt.duration(brew.brewTimeSec)} min', Icons.timer_outlined),
       (l.brewsGrindSize, brew.grindLabel.isEmpty ? '–' : brew.grindLabel, Icons.tune),
+      if (brew.tdsPct != null) ('TDS', '${Fmt.num_(brew.tdsPct, decimals: 2)} %', Icons.science_outlined),
+      if (brew.extractionPct != null) (l.brewsExtraction, '${Fmt.num_(brew.extractionPct)} %', Icons.percent),
+      if (brew.beverageG != null) (l.brewsBeverage, Fmt.grams(brew.beverageG), Icons.local_cafe_outlined),
+      if (brew.pressureBar != null) (l.brewsPressure, '${Fmt.num_(brew.pressureBar)} bar', Icons.speed),
+      if (brew.preinfusionSec != null) (l.brewsPreinfusion, '${brew.preinfusionSec} s', Icons.hourglass_top),
+      if (brew.waterRecipe.isNotEmpty) (l.brewsWaterRecipe, brew.waterRecipe, Icons.water_outlined),
+      if (brew.waterHardnessDh != null) (l.brewsWaterHardness, '${Fmt.num_(brew.waterHardnessDh)} °dH', Icons.opacity),
     ];
 
     return SingleChildScrollView(

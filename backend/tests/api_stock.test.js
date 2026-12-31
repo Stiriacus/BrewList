@@ -119,4 +119,15 @@ test("Bestand über die REST-API", async (t) => {
     await s.remove("bags", bag.id);
     assert.equal((await s.list("stock_adjustments")).length, 0);
   });
+
+  await t.test("Ratio und Extraktion rechnet der Server", async () => {
+    const c = await s.create("coffees", { name: "Messwerte" });
+    const brew = (b) => s.create("brews", { coffee_id: c.id, brewed_at: new Date().toISOString(), ...b });
+    const filter = await brew({ method: "v60", dose_g: 15, water_g: 250, tds_pct: 1.35, ratio: 99, extraction_pct: 99 });
+    assert.deepEqual([filter.ratio, filter.extraction_pct], [16.67, 19.8]);
+    assert.equal((await s.update("brews", filter.id, { beverage_g: 210 })).extraction_pct, 18.9);
+    const espresso = await brew({ method: "espresso", dose_g: 18, water_g: 36, tds_pct: 9.5, pressure_bar: 9, preinfusion_sec: 6 });
+    assert.deepEqual([espresso.extraction_pct, espresso.pressure_bar, espresso.preinfusion_sec], [19, 9, 6]);
+    assert.equal((await brew({ method: "v60", dose_g: 15, water_g: 250 })).extraction_pct, 0);
+  });
 });

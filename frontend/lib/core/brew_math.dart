@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../data/models/recipe.dart';
 import 'format.dart';
 
@@ -149,6 +151,22 @@ abstract final class BrewMath {
       start = end;
     }
     return cue;
+  }
+
+  /// So viel Wasser bleibt je Gramm Kaffee im Filter hängen.
+  static const absorption = 2.0;
+
+  /// Getränkemenge: gewogen, sonst Espresso-Ertrag bzw. Wasser minus Rest im
+  /// Kaffeemehl. Gleich gerechnet wie in `pb_hooks/lib/brewing.js`.
+  static double beverage({required double doseG, required double waterG, double? beverageG, bool espresso = false}) {
+    if (beverageG != null && beverageG > 0) return beverageG;
+    return espresso ? waterG : math.max(0, waterG - absorption * doseG);
+  }
+
+  /// Extraktion in Prozent: gelöster Kaffee im Getränk bezogen auf die Dosis.
+  static double? extraction({double? tdsPct, required double doseG, required double waterG, double? beverageG, bool espresso = false}) {
+    if (tdsPct == null || tdsPct <= 0 || doseG <= 0) return null;
+    return tdsPct * beverage(doseG: doseG, waterG: waterG, beverageG: beverageG, espresso: espresso) / doseG;
   }
 
   /// Soll-Wassermenge (Gesamt) zu einem Zeitpunkt: innerhalb einer Phase mit

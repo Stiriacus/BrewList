@@ -557,6 +557,66 @@ abstract class AppLocalizations {
   /// **'Zeitraum wählen …'**
   String get brewsPeriodCustom;
 
+  /// No description provided for @brewsSectionMeasurements.
+  ///
+  /// In de, this message translates to:
+  /// **'Messwerte (optional)'**
+  String get brewsSectionMeasurements;
+
+  /// No description provided for @brewsBeverage.
+  ///
+  /// In de, this message translates to:
+  /// **'Getränkemenge'**
+  String get brewsBeverage;
+
+  /// No description provided for @brewsBeverageEstimated.
+  ///
+  /// In de, this message translates to:
+  /// **'Getränkemenge geschätzt'**
+  String get brewsBeverageEstimated;
+
+  /// No description provided for @brewsExtraction.
+  ///
+  /// In de, this message translates to:
+  /// **'Extraktion'**
+  String get brewsExtraction;
+
+  /// No description provided for @brewsExtractionValue.
+  ///
+  /// In de, this message translates to:
+  /// **'Extraktion: {value} %'**
+  String brewsExtractionValue(String value);
+
+  /// No description provided for @brewsWaterRecipe.
+  ///
+  /// In de, this message translates to:
+  /// **'Wasser / Wasserrezept'**
+  String get brewsWaterRecipe;
+
+  /// No description provided for @brewsWaterRecipeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. Volvic, Third Wave Water'**
+  String get brewsWaterRecipeHint;
+
+  /// No description provided for @brewsWaterHardness.
+  ///
+  /// In de, this message translates to:
+  /// **'Wasserhärte'**
+  String get brewsWaterHardness;
+
+  /// No description provided for @brewsPressure.
+  ///
+  /// In de, this message translates to:
+  /// **'Druck'**
+  String get brewsPressure;
+
+  /// No description provided for @brewsPreinfusion.
+  ///
+  /// In de, this message translates to:
+  /// **'Preinfusion'**
+  String get brewsPreinfusion;
+
   /// No description provided for @coffeesOpened.
   ///
   /// In de, this message translates to:
@@ -2032,6 +2092,42 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'abgelehnt'**
   String get dataLocationDenied;
+
+  /// No description provided for @dataCsvExtraction.
+  ///
+  /// In de, this message translates to:
+  /// **'Extraktion (%)'**
+  String get dataCsvExtraction;
+
+  /// No description provided for @dataCsvBeverage.
+  ///
+  /// In de, this message translates to:
+  /// **'Getränk (g)'**
+  String get dataCsvBeverage;
+
+  /// No description provided for @dataCsvWaterRecipe.
+  ///
+  /// In de, this message translates to:
+  /// **'Wasser'**
+  String get dataCsvWaterRecipe;
+
+  /// No description provided for @dataCsvHardness.
+  ///
+  /// In de, this message translates to:
+  /// **'Wasserhärte (°dH)'**
+  String get dataCsvHardness;
+
+  /// No description provided for @dataCsvPressure.
+  ///
+  /// In de, this message translates to:
+  /// **'Druck (bar)'**
+  String get dataCsvPressure;
+
+  /// No description provided for @dataCsvPreinfusion.
+  ///
+  /// In de, this message translates to:
+  /// **'Preinfusion (s)'**
+  String get dataCsvPreinfusion;
 
   /// No description provided for @equipmentTitle.
   ///

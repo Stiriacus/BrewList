@@ -147,6 +147,23 @@
   },
   "brewsPeriodYear": "Dieses Jahr",
   "brewsPeriodCustom": "Zeitraum wählen …",
+  "brewsSectionMeasurements": "Messwerte (optional)",
+  "brewsBeverage": "Getränkemenge",
+  "brewsBeverageEstimated": "Getränkemenge geschätzt",
+  "brewsExtraction": "Extraktion",
+  "brewsExtractionValue": "Extraktion: {value} %",
+  "@brewsExtractionValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsWaterRecipe": "Wasser / Wasserrezept",
+  "brewsWaterRecipeHint": "z. B. Volvic, Third Wave Water",
+  "brewsWaterHardness": "Wasserhärte",
+  "brewsPressure": "Druck",
+  "brewsPreinfusion": "Preinfusion",
   "coffeesOpened": "„{name}“ geöffnet",
   "@coffeesOpened": {
     "placeholders": {
@@ -654,6 +671,12 @@
   "dataLocationNoAccess": "Kein Standortzugriff",
   "dataLocationNotSupported": "Geolocation nicht verfügbar",
   "dataLocationDenied": "abgelehnt",
+  "dataCsvExtraction": "Extraktion (%)",
+  "dataCsvBeverage": "Getränk (g)",
+  "dataCsvWaterRecipe": "Wasser",
+  "dataCsvHardness": "Wasserhärte (°dH)",
+  "dataCsvPressure": "Druck (bar)",
+  "dataCsvPreinfusion": "Preinfusion (s)",
   "equipmentTitle": "Geräte & Wartung",
   "equipmentManage": "Geräte & Wartung verwalten",
   "equipmentAdd": "Gerät hinzufügen",

@@ -265,6 +265,38 @@ class AppLocalizationsDe extends AppLocalizations {
   String get brewsPeriodCustom => 'Zeitraum wählen …';
 
   @override
+  String get brewsSectionMeasurements => 'Messwerte (optional)';
+
+  @override
+  String get brewsBeverage => 'Getränkemenge';
+
+  @override
+  String get brewsBeverageEstimated => 'Getränkemenge geschätzt';
+
+  @override
+  String get brewsExtraction => 'Extraktion';
+
+  @override
+  String brewsExtractionValue(String value) {
+    return 'Extraktion: $value %';
+  }
+
+  @override
+  String get brewsWaterRecipe => 'Wasser / Wasserrezept';
+
+  @override
+  String get brewsWaterRecipeHint => 'z. B. Volvic, Third Wave Water';
+
+  @override
+  String get brewsWaterHardness => 'Wasserhärte';
+
+  @override
+  String get brewsPressure => 'Druck';
+
+  @override
+  String get brewsPreinfusion => 'Preinfusion';
+
+  @override
   String coffeesOpened(String name) {
     return '„$name“ geöffnet';
   }
@@ -1130,6 +1162,24 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dataLocationDenied => 'abgelehnt';
+
+  @override
+  String get dataCsvExtraction => 'Extraktion (%)';
+
+  @override
+  String get dataCsvBeverage => 'Getränk (g)';
+
+  @override
+  String get dataCsvWaterRecipe => 'Wasser';
+
+  @override
+  String get dataCsvHardness => 'Wasserhärte (°dH)';
+
+  @override
+  String get dataCsvPressure => 'Druck (bar)';
+
+  @override
+  String get dataCsvPreinfusion => 'Preinfusion (s)';
 
   @override
   String get equipmentTitle => 'Geräte & Wartung';

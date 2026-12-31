@@ -1,3 +1,4 @@
+import '../../core/brew_math.dart';
 import 'enums.dart';
 import 'json_utils.dart';
 
@@ -24,6 +25,12 @@ class Brew {
     this.notes = '',
     this.stockDeductedG,
     this.equipmentIds = const [],
+    this.tdsPct,
+    this.beverageG,
+    this.waterRecipe = '',
+    this.waterHardnessDh,
+    this.pressureBar,
+    this.preinfusionSec,
   });
 
   final String id;
@@ -55,6 +62,24 @@ class Brew {
   /// Verwendete Geräte.
   final List<String> equipmentIds;
 
+  /// Gemessene Stärke in Prozent (Refraktometer).
+  final double? tdsPct;
+
+  /// Gewogene Getränkemenge; ohne Angabe wird sie geschätzt.
+  final double? beverageG;
+
+  /// Wasser oder Wasserrezept, z. B. „Third Wave Water“.
+  final String waterRecipe;
+  final double? waterHardnessDh;
+
+  /// Nur Espresso.
+  final double? pressureBar;
+  final int? preinfusionSec;
+
+  /// Extraktion in Prozent, `null` ohne TDS-Messung.
+  double? get extractionPct =>
+      BrewMath.extraction(tdsPct: tdsPct, doseG: doseG, waterG: waterG, beverageG: beverageG, espresso: method.isEspresso);
+
   /// Wird nie gespeichert vertraut, sondern immer aus Wasser/Dosis berechnet.
   double get ratio => doseG <= 0 ? 0 : waterG / doseG;
 
@@ -63,6 +88,9 @@ class Brew {
 
   String get grindLabel =>
       [grinder, grindSetting].where((e) => e.isNotEmpty).join(': ');
+
+  /// PocketBase speichert leere Zahlenfelder als 0.
+  static double? _positive(Object? v) => (asDouble(v) ?? 0) > 0 ? asDouble(v) : null;
 
   factory Brew.fromJson(Map<String, dynamic> j) => Brew(
         id: asString(j['id']),
@@ -86,6 +114,12 @@ class Brew {
         notes: asString(j['notes']),
         stockDeductedG: asDouble(j['stock_deducted_g']),
         equipmentIds: asStringList(j['equipment_ids']),
+        tdsPct: _positive(j['tds_pct']),
+        beverageG: _positive(j['beverage_g']),
+        waterHardnessDh: _positive(j['water_hardness_dh']),
+        pressureBar: _positive(j['pressure_bar']),
+        waterRecipe: asString(j['water_recipe']),
+        preinfusionSec: _positive(j['preinfusion_sec'])?.round(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -109,6 +143,12 @@ class Brew {
         'aroma': aroma,
         'notes': notes,
         'equipment_ids': equipmentIds,
+        'tds_pct': tdsPct,
+        'beverage_g': beverageG,
+        'water_hardness_dh': waterHardnessDh,
+        'pressure_bar': pressureBar,
+        'water_recipe': waterRecipe,
+        'preinfusion_sec': preinfusionSec,
       };
 }
 
@@ -125,6 +165,10 @@ class BrewDraft {
     this.grindSetting,
     this.brewTimeSec,
     this.equipmentIds,
+    this.waterRecipe,
+    this.waterHardnessDh,
+    this.pressureBar,
+    this.preinfusionSec,
   });
 
   final String? coffeeId;
@@ -137,6 +181,10 @@ class BrewDraft {
   final String? grindSetting;
   final int? brewTimeSec;
   final List<String>? equipmentIds;
+  final String? waterRecipe;
+  final double? waterHardnessDh;
+  final double? pressureBar;
+  final int? preinfusionSec;
 
   factory BrewDraft.fromBrew(Brew b) => BrewDraft(
         coffeeId: b.coffeeId,
@@ -149,5 +197,9 @@ class BrewDraft {
         grindSetting: b.grindSetting,
         brewTimeSec: b.brewTimeSec,
         equipmentIds: b.equipmentIds,
+        waterRecipe: b.waterRecipe,
+        waterHardnessDh: b.waterHardnessDh,
+        pressureBar: b.pressureBar,
+        preinfusionSec: b.preinfusionSec,
       );
 }
