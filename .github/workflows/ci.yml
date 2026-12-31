@@ -7,10 +7,11 @@ on:
     branches: [main, "claude/**"]
   pull_request:
   workflow_dispatch:
-  workflow_call: # vom Release-Workflow genutzt
+  workflow_call: # von publish-releases.yml genutzt
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # Mit Workflow-Name: Ein Release ruft diese CI auf und darf den normalen Lauf nicht abbrechen.
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -136,6 +137,14 @@ jobs:
           grep -q "event:PB_CONNECT" <<<"$sse" || { echo "kein PB_CONNECT (Puffern im Proxy?)"; exit 1; }
 
           echo "Alles in Ordnung."
+
+      - name: Paket ohne Docker bauen und starten
+        run: |
+          set -euo pipefail
+          id=$(docker compose ps -q frontend)
+          docker cp "$id:/usr/share/nginx/html" /tmp/web
+          PLATFORMS=linux_amd64 tool/package.sh 0.0.0-ci /tmp/web /tmp/dist
+          tool/test-package.sh /tmp/dist/brewlist-linux-x64.tar.gz 0.0.0-ci
 
       - name: Logs bei Fehler
         if: failure()
