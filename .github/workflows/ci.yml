@@ -125,6 +125,11 @@ jobs:
             | jq -e '.stock_deducted_g == 18' >/dev/null
           curl -fsS -X DELETE "$base/api/collections/coffees/records/$id" -o /dev/null
 
+          echo "→ MCP über Nginx"
+          curl -fsS -X POST "$base/api/mcp" -H 'content-type: application/json' \
+            -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_overview"}}' \
+            | jq -e '.result.isError == null and (.result.content[0].text | fromjson | has("bags"))' >/dev/null
+
           echo "→ Realtime (SSE) über Nginx"
           # Der Stream bleibt offen: curl endet per Timeout (Exit 28), das ist hier erwartet.
           sse=$(curl -sN --max-time 3 "$base/api/realtime" || true)

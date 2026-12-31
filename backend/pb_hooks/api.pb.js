@@ -37,3 +37,16 @@ routerAdd("POST", "/api/brewlist/recipes/import", (e) => {
   const dry = ["1", "true"].includes(e.request.url.query().get("dry_run"));
   return e.json(200, { results: importAll(e.app, input, dry) });
 }, $apis.bodyLimit(8 * 1024 * 1024));
+
+// Vorrat mit Frische, letzte Brühungen, Einkaufsliste und fällige Wartung.
+routerAdd("GET", "/api/brewlist/overview", (e) => {
+  require(`${__hooks}/lib/auth.js`).requireAccess(e);
+  return e.json(200, require(`${__hooks}/lib/domain.js`).overview(e.app));
+});
+
+// ?from=2026-01-01&to=2026-02-01 (beide optional, `to` ausschließlich)
+routerAdd("GET", "/api/brewlist/statistics", (e) => {
+  require(`${__hooks}/lib/auth.js`).requireAccess(e);
+  const query = e.request.url.query();
+  return e.json(200, require(`${__hooks}/lib/domain.js`).statistics(e.app, query.get("from"), query.get("to")));
+});
