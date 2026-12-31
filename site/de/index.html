@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrewList – die selbst gehostete Kaffee-App</title>
+<meta name="description" content="Selbst gehostete Web-App für deinen Kaffee: Vorrat, Brüh-Timer, Brüh-Log, Rezepte und Statistik. Für Docker, Linux, Windows und macOS.">
+<meta property="og:title" content="BrewList – die selbst gehostete Kaffee-App">
+<meta property="og:description" content="Selbst gehostete Web-App für deinen Kaffee: Vorrat, Brüh-Timer, Brüh-Log, Rezepte und Statistik. Für Docker, Linux, Windows und macOS.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://stiriacus.github.io/BrewList/de/">
+<meta property="og:image" content="https://stiriacus.github.io/BrewList/images/de/coffees.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://stiriacus.github.io/BrewList/de/">
+<link rel="alternate" hreflang="en" href="https://stiriacus.github.io/BrewList/">
+<link rel="alternate" hreflang="de" href="https://stiriacus.github.io/BrewList/de/">
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="./"><img src="../logo.svg" width="40" height="40" alt="">BrewList</a>
+  <nav>
+    <a href="#features">Funktionen</a>
+    <a href="#install">Installieren</a>
+    <a href="https://github.com/Stiriacus/BrewList">GitHub</a>
+  </nav>
+  <a href="../" hreflang="en" lang="en">English</a>
+</header>
+<main>
+  <div class="wrap hero">
+    <h1>Was im Regal steht und wie es am besten schmeckt.</h1>
+    <p class="lead">BrewList ist eine Web-App für deinen Kaffee: Bohnen, Brüh-Timer, Geschmacksnotizen und Statistik. Sie läuft auf deinem eigenen Server, ohne Cloud-Konto.</p>
+    <div class="actions">
+      <a class="button main" href="#install">BrewList installieren</a>
+      <a class="button" href="https://github.com/Stiriacus/BrewList">Auf GitHub ansehen</a>
+    </div>
+    <div class="stage">
+      <img class="shot" src="../images/de/coffees.png" width="2560" height="1600" alt="Kaffeeliste mit Details zu einem Ethiopia Yirgacheffe">
+      <img class="shot phone" src="../images/de/phone-coffees.png" width="780" height="1688" alt="Kaffeeliste auf dem Handy">
+    </div>
+  </div>
+
+  <section class="wrap" id="features">
+    <div class="row">
+      <div>
+        <h2>Schritt für Schritt brühen</h2>
+        <p>Kaffee und Rezept wählen, Dosis und Verhältnis einstellen: Die Wassermenge für jeden Aufguss passt sich an. Der Timer zeigt, wie viel gerade in der Tasse sein sollte, und zählt den nächsten Schritt an.</p>
+      </div>
+      <img class="shot" src="../images/de/timer.png" width="2560" height="1600" alt="Brüh-Assistent mit Timer und Aufguss-Schritten" loading="lazy">
+    </div>
+    <div class="row flip">
+      <div>
+        <h2>Behalten, was gut war</h2>
+        <p>Zu jeder Brühung gehören Mahlgrad, Bewertung und Geschmacksprofil, verglichen mit deinem Durchschnitt für die Sorte. Die verbrauchten Bohnen werden automatisch von der Packung abgezogen.</p>
+      </div>
+      <img class="shot" src="../images/de/brew-log.png" width="2560" height="1600" alt="Brüh-Log mit Geschmacksprofil" loading="lazy">
+    </div>
+    <div class="row">
+      <div>
+        <h2>Sehen, was du trinkst</h2>
+        <p>Tassen pro Tag, Ausgaben, Preis pro Tasse und der am besten bewertete Mahlgrad je Sorte, nach Woche, Monat oder Jahr.</p>
+      </div>
+      <img class="shot" src="../images/de/insights.png" width="2560" height="1600" alt="Einblicke im dunklen Modus" loading="lazy">
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Außerdem in BrewList</h2>
+      <div class="more">
+      <div>
+        <h3>Packungen und Frische</h3>
+        <p>Mehrere Packungen je Sorte mit eigenem Röstdatum und Preis. BrewList zeigt, wann der Kaffee ausgeruht ist und bis wann er schmeckt.</p>
+      </div>
+      <div>
+        <h3>Rezepte zum Teilen</h3>
+        <p>Sechs Vorlagen und eigene Schritte. Teilen per Link oder QR-Code, Import aus Tandoor, Mealie, Nextcloud Cookbook und von Rezeptseiten.</p>
+      </div>
+      <div>
+        <h3>Röstereien auf der Karte</h3>
+        <p>Deine Röstereien mit Entfernung, Sorten und Durchschnittsbewertung.</p>
+      </div>
+      <div>
+        <h3>API und MCP-Server</h3>
+        <p>Alles per Skript oder mit Assistenten wie Claude steuern. <a href="https://github.com/Stiriacus/BrewList/blob/main/docs/API.de.md">Zur API-Dokumentation</a>.</p>
+      </div>
+      <div>
+        <h3>Deine Daten bleiben bei dir</h3>
+        <p>Eine Backup-Datei mit allen Daten und Fotos, dazu CSV-Export. Ein Passwort ist optional.</p>
+      </div>
+      <div>
+        <h3>Auf jedem Gerät</h3>
+        <p>Handy, Tablet und Desktop, hell und dunkel, Deutsch und Englisch. Lässt sich als App installieren.</p>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="install">
+    <h2>Installieren</h2>
+    <p class="muted" style="margin-top:12px">Danach <code>http://localhost:8080</code> öffnen oder die Adresse deines Servers verwenden.</p>
+    <div class="install">
+      <div>
+        <h3>Mit Docker</h3>
+        <p class="muted">Für amd64 und arm64, also auch für den Raspberry Pi.</p>
+        <pre><code>mkdir -p brewlist &amp;&amp; cd brewlist
+curl -fLO https://github.com/Stiriacus/BrewList/releases/latest/download/docker-compose.yml
+docker compose up -d</code></pre>
+      </div>
+      <div>
+        <h3>Ohne Docker</h3>
+        <p class="muted">Entpacken und <code>start.sh</code> starten, unter Windows <code>start.bat</code>. Mehr muss nicht installiert werden.</p>
+        <ul class="downloads">
+          <li><b>Linux</b> <span><a href="https://github.com/Stiriacus/BrewList/releases/latest/download/brewlist-linux-x64.tar.gz">x64</a> <a href="https://github.com/Stiriacus/BrewList/releases/latest/download/brewlist-linux-arm64.tar.gz">arm64</a> <a href="https://github.com/Stiriacus/BrewList/releases/latest/download/brewlist-linux-armv7.tar.gz">armv7</a></span></li>
+          <li><b>Windows</b> <span><a href="https://github.com/Stiriacus/BrewList/releases/latest/download/brewlist-windows-x64.zip">x64</a> <a href="https://github.com/Stiriacus/BrewList/releases/latest/download/brewlist-windows-arm64.zip">arm64</a></span></li>
+          <li><b>macOS</b> <span><a href="https://github.com/Stiriacus/BrewList/releases/latest/download/brewlist-macos-x64.tar.gz">Intel</a> <a href="https://github.com/Stiriacus/BrewList/releases/latest/download/brewlist-macos-arm64.tar.gz">Apple Silicon</a></span></li>
+        </ul>
+        <p class="muted">Die Pakete sind nicht signiert, Windows und macOS warnen deshalb beim ersten Start.</p>
+      </div>
+    </div>
+    <p class="note">Ohne Passwort kann jeder in deinem Netzwerk deine Daten lesen und ändern. Setze <code>BREWLIST_PASSWORD</code> in der Datei <code>.env</code> und nutze außerhalb des Heimnetzes HTTPS.</p>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <a href="https://github.com/Stiriacus/BrewList/releases">Releases</a>
+    <a href="https://github.com/Stiriacus/BrewList/blob/main/README.de.md">Dokumentation</a>
+    <a href="https://github.com/Stiriacus/BrewList/issues">Problem melden</a>
+  </div>
+</footer>
+</body>
+</html>
