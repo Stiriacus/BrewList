@@ -69,5 +69,11 @@
   "brewsNotRated": "not rated",
   "brewsBag": "Bag",
   "brewsBagAuto": "Automatic (open, oldest first)",
-  "brewsBagRoasted": "roasted {date}"
+  "brewsBagRoasted": "roasted {date}",
+  "brewsSearchHint": "Search notes, coffee, recipe or grinder…",
+  "brewsClearSearch": "Clear search",
+  "brewsPeriodAll": "Any time",
+  "brewsPeriodDays": "Last {days} days",
+  "brewsPeriodYear": "This year",
+  "brewsPeriodCustom": "Choose dates …"
 }

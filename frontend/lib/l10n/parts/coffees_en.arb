@@ -142,5 +142,13 @@
   "coffeesReasonSpilled": "Spilled",
   "coffeesReasonGifted": "Given away",
   "coffeesReasonCorrection": "Correction",
-  "coffeesReasonOther": "Other"
+  "coffeesReasonOther": "Other",
+  "coffeesSortBy": "Sort: {sort}",
+  "coffeesSortStandard": "Status and favorites",
+  "coffeesSortName": "Name",
+  "coffeesSortRoastNewest": "Freshest roast first",
+  "coffeesSortRoastOldest": "Oldest roast first",
+  "coffeesSortRating": "Best rating first",
+  "coffeesSortRemaining": "Most left first",
+  "coffeesSortLastBrewed": "Recently brewed"
 }

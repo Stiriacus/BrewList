@@ -22,6 +22,7 @@ class AppSettings {
     this.language = 'system',
     this.themeMode = 'system',
     this.timerSound = true,
+    this.coffeeSort = 'standard',
   });
 
   static const defaultTileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -47,6 +48,9 @@ class AppSettings {
   /// Signaltöne im Brüh-Assistenten.
   final bool timerSound;
 
+  /// Sortierung der Kaffeeliste (Name aus `CoffeeSort`).
+  final String coffeeSort;
+
   AppSettings copyWith({
     String? serverUrl,
     String? defaultGrinder,
@@ -59,6 +63,7 @@ class AppSettings {
     String? language,
     String? themeMode,
     bool? timerSound,
+    String? coffeeSort,
   }) =>
       AppSettings(
         serverUrl: serverUrl ?? this.serverUrl,
@@ -72,6 +77,7 @@ class AppSettings {
         language: language ?? this.language,
         themeMode: themeMode ?? this.themeMode,
         timerSound: timerSound ?? this.timerSound,
+        coffeeSort: coffeeSort ?? this.coffeeSort,
       );
 }
 
@@ -95,6 +101,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
       language: p.getString('${_p}language') ?? 'system',
       themeMode: p.getString('${_p}themeMode') ?? 'system',
       timerSound: p.getBool('${_p}timerSound') ?? true,
+      coffeeSort: p.getString('${_p}coffeeSort') ?? 'standard',
     );
   }
 
@@ -111,6 +118,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
     await _prefs.setString('${_p}language', s.language);
     await _prefs.setString('${_p}themeMode', s.themeMode);
     await _prefs.setBool('${_p}timerSound', s.timerSound);
+    await _prefs.setString('${_p}coffeeSort', s.coffeeSort);
   }
 }
 

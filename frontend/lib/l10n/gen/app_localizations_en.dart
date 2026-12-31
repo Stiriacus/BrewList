@@ -243,6 +243,26 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get brewsSearchHint => 'Search notes, coffee, recipe or grinder…';
+
+  @override
+  String get brewsClearSearch => 'Clear search';
+
+  @override
+  String get brewsPeriodAll => 'Any time';
+
+  @override
+  String brewsPeriodDays(String days) {
+    return 'Last $days days';
+  }
+
+  @override
+  String get brewsPeriodYear => 'This year';
+
+  @override
+  String get brewsPeriodCustom => 'Choose dates …';
+
+  @override
   String coffeesOpened(String name) {
     return 'Opened “$name”';
   }
@@ -764,6 +784,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coffeesReasonOther => 'Other';
+
+  @override
+  String coffeesSortBy(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String get coffeesSortStandard => 'Status and favorites';
+
+  @override
+  String get coffeesSortName => 'Name';
+
+  @override
+  String get coffeesSortRoastNewest => 'Freshest roast first';
+
+  @override
+  String get coffeesSortRoastOldest => 'Oldest roast first';
+
+  @override
+  String get coffeesSortRating => 'Best rating first';
+
+  @override
+  String get coffeesSortRemaining => 'Most left first';
+
+  @override
+  String get coffeesSortLastBrewed => 'Recently brewed';
 
   @override
   String get appTitle => 'BrewList';

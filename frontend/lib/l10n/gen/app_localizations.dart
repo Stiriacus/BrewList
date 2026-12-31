@@ -521,6 +521,42 @@ abstract class AppLocalizations {
   /// **'geröstet {date}'**
   String brewsBagRoasted(String date);
 
+  /// No description provided for @brewsSearchHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Notizen, Kaffee, Rezept oder Mühle suchen…'**
+  String get brewsSearchHint;
+
+  /// No description provided for @brewsClearSearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Suche löschen'**
+  String get brewsClearSearch;
+
+  /// No description provided for @brewsPeriodAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Zeiten'**
+  String get brewsPeriodAll;
+
+  /// No description provided for @brewsPeriodDays.
+  ///
+  /// In de, this message translates to:
+  /// **'Letzte {days} Tage'**
+  String brewsPeriodDays(String days);
+
+  /// No description provided for @brewsPeriodYear.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Jahr'**
+  String get brewsPeriodYear;
+
+  /// No description provided for @brewsPeriodCustom.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeitraum wählen …'**
+  String get brewsPeriodCustom;
+
   /// No description provided for @coffeesOpened.
   ///
   /// In de, this message translates to:
@@ -1384,6 +1420,54 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Sonstiges'**
   String get coffeesReasonOther;
+
+  /// No description provided for @coffeesSortBy.
+  ///
+  /// In de, this message translates to:
+  /// **'Sortierung: {sort}'**
+  String coffeesSortBy(String sort);
+
+  /// No description provided for @coffeesSortStandard.
+  ///
+  /// In de, this message translates to:
+  /// **'Status und Favoriten'**
+  String get coffeesSortStandard;
+
+  /// No description provided for @coffeesSortName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name'**
+  String get coffeesSortName;
+
+  /// No description provided for @coffeesSortRoastNewest.
+  ///
+  /// In de, this message translates to:
+  /// **'Frischeste Röstung zuerst'**
+  String get coffeesSortRoastNewest;
+
+  /// No description provided for @coffeesSortRoastOldest.
+  ///
+  /// In de, this message translates to:
+  /// **'Älteste Röstung zuerst'**
+  String get coffeesSortRoastOldest;
+
+  /// No description provided for @coffeesSortRating.
+  ///
+  /// In de, this message translates to:
+  /// **'Beste Bewertung zuerst'**
+  String get coffeesSortRating;
+
+  /// No description provided for @coffeesSortRemaining.
+  ///
+  /// In de, this message translates to:
+  /// **'Größter Rest zuerst'**
+  String get coffeesSortRemaining;
+
+  /// No description provided for @coffeesSortLastBrewed.
+  ///
+  /// In de, this message translates to:
+  /// **'Zuletzt gebrüht'**
+  String get coffeesSortLastBrewed;
 
   /// No description provided for @appTitle.
   ///

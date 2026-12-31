@@ -132,5 +132,18 @@
         "type": "String"
       }
     }
-  }
+  },
+  "brewsSearchHint": "Notizen, Kaffee, Rezept oder Mühle suchen…",
+  "brewsClearSearch": "Suche löschen",
+  "brewsPeriodAll": "Alle Zeiten",
+  "brewsPeriodDays": "Letzte {days} Tage",
+  "@brewsPeriodDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsPeriodYear": "Dieses Jahr",
+  "brewsPeriodCustom": "Zeitraum wählen …"
 }

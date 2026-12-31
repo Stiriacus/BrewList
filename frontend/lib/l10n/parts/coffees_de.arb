@@ -333,5 +333,20 @@
   "coffeesReasonSpilled": "Verschüttet",
   "coffeesReasonGifted": "Verschenkt",
   "coffeesReasonCorrection": "Korrektur",
-  "coffeesReasonOther": "Sonstiges"
+  "coffeesReasonOther": "Sonstiges",
+  "coffeesSortBy": "Sortierung: {sort}",
+  "@coffeesSortBy": {
+    "placeholders": {
+      "sort": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesSortStandard": "Status und Favoriten",
+  "coffeesSortName": "Name",
+  "coffeesSortRoastNewest": "Frischeste Röstung zuerst",
+  "coffeesSortRoastOldest": "Älteste Röstung zuerst",
+  "coffeesSortRating": "Beste Bewertung zuerst",
+  "coffeesSortRemaining": "Größter Rest zuerst",
+  "coffeesSortLastBrewed": "Zuletzt gebrüht"
 }

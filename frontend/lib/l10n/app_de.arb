@@ -134,6 +134,19 @@
       }
     }
   },
+  "brewsSearchHint": "Notizen, Kaffee, Rezept oder Mühle suchen…",
+  "brewsClearSearch": "Suche löschen",
+  "brewsPeriodAll": "Alle Zeiten",
+  "brewsPeriodDays": "Letzte {days} Tage",
+  "@brewsPeriodDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "brewsPeriodYear": "Dieses Jahr",
+  "brewsPeriodCustom": "Zeitraum wählen …",
   "coffeesOpened": "„{name}“ geöffnet",
   "@coffeesOpened": {
     "placeholders": {
@@ -469,6 +482,21 @@
   "coffeesReasonGifted": "Verschenkt",
   "coffeesReasonCorrection": "Korrektur",
   "coffeesReasonOther": "Sonstiges",
+  "coffeesSortBy": "Sortierung: {sort}",
+  "@coffeesSortBy": {
+    "placeholders": {
+      "sort": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesSortStandard": "Status und Favoriten",
+  "coffeesSortName": "Name",
+  "coffeesSortRoastNewest": "Frischeste Röstung zuerst",
+  "coffeesSortRoastOldest": "Älteste Röstung zuerst",
+  "coffeesSortRating": "Beste Bewertung zuerst",
+  "coffeesSortRemaining": "Größter Rest zuerst",
+  "coffeesSortLastBrewed": "Zuletzt gebrüht",
   "appTitle": "BrewList",
   "commonSave": "Speichern",
   "commonSaving": "Speichert…",
