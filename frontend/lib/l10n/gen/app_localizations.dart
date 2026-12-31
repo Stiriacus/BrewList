@@ -3023,6 +3023,156 @@ abstract class AppLocalizations {
   /// **'Phase hinzufügen'**
   String get recipesAddPhase;
 
+  /// No description provided for @shareAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Teilen'**
+  String get shareAction;
+
+  /// No description provided for @shareTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ teilen'**
+  String shareTitle(String name);
+
+  /// No description provided for @shareQr.
+  ///
+  /// In de, this message translates to:
+  /// **'QR-Code mit dem Rezept'**
+  String get shareQr;
+
+  /// No description provided for @shareQrTooLong.
+  ///
+  /// In de, this message translates to:
+  /// **'Für einen QR-Code ist das Rezept zu lang. Der Link funktioniert trotzdem.'**
+  String get shareQrTooLong;
+
+  /// No description provided for @shareCopyLink.
+  ///
+  /// In de, this message translates to:
+  /// **'Link kopieren'**
+  String get shareCopyLink;
+
+  /// No description provided for @shareLinkCopied.
+  ///
+  /// In de, this message translates to:
+  /// **'Link kopiert'**
+  String get shareLinkCopied;
+
+  /// No description provided for @shareLinkHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Rezept steckt im Link. In einer anderen BrewList lässt er sich unter „Rezepte importieren“ einfügen.'**
+  String get shareLinkHint;
+
+  /// No description provided for @shareSchema.
+  ///
+  /// In de, this message translates to:
+  /// **'Rezept-Apps (schema.org)'**
+  String get shareSchema;
+
+  /// No description provided for @shareSchemaHint.
+  ///
+  /// In de, this message translates to:
+  /// **'JSON für Mealie, Nextcloud Cookbook, Tandoor und andere'**
+  String get shareSchemaHint;
+
+  /// No description provided for @shareTandoor.
+  ///
+  /// In de, this message translates to:
+  /// **'Tandoor-Export'**
+  String get shareTandoor;
+
+  /// No description provided for @shareTandoorHint.
+  ///
+  /// In de, this message translates to:
+  /// **'ZIP für den Datei-Import von Tandoor'**
+  String get shareTandoorHint;
+
+  /// No description provided for @shareBrewList.
+  ///
+  /// In de, this message translates to:
+  /// **'BrewList-Datei'**
+  String get shareBrewList;
+
+  /// No description provided for @shareBrewListHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Zum Aufheben oder für eine andere BrewList'**
+  String get shareBrewListHint;
+
+  /// No description provided for @importTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Rezepte importieren'**
+  String get importTitle;
+
+  /// No description provided for @importHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus BrewList, Tandoor, Mealie, Nextcloud Cookbook oder dem Quelltext einer Rezeptseite.'**
+  String get importHint;
+
+  /// No description provided for @importPaste.
+  ///
+  /// In de, this message translates to:
+  /// **'BrewList-Link, JSON oder HTML einfügen'**
+  String get importPaste;
+
+  /// No description provided for @importChooseFile.
+  ///
+  /// In de, this message translates to:
+  /// **'Datei wählen (JSON, HTML, ZIP)'**
+  String get importChooseFile;
+
+  /// No description provided for @importPreview.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorschau'**
+  String get importPreview;
+
+  /// No description provided for @importSave.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Rezept übernehmen} other{{count} Rezepte übernehmen}}'**
+  String importSave(int count);
+
+  /// No description provided for @importDone.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Rezept übernommen} other{{count} Rezepte übernommen}}'**
+  String importDone(int count);
+
+  /// No description provided for @importNothingFound.
+  ///
+  /// In de, this message translates to:
+  /// **'Darin wurde kein lesbares Rezept gefunden.'**
+  String get importNothingFound;
+
+  /// No description provided for @importWarnDose.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Kaffeemenge gefunden, 15 g angenommen'**
+  String get importWarnDose;
+
+  /// No description provided for @importWarnWater.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Wassermenge gefunden'**
+  String get importWarnWater;
+
+  /// No description provided for @importWarnTimes.
+  ///
+  /// In de, this message translates to:
+  /// **'Schritte ohne Zeitangabe haben 30 s bekommen'**
+  String get importWarnTimes;
+
+  /// No description provided for @importWarnMethod.
+  ///
+  /// In de, this message translates to:
+  /// **'Methode nicht erkannt'**
+  String get importWarnMethod;
+
   /// No description provided for @roastersAdd.
   ///
   /// In de, this message translates to:

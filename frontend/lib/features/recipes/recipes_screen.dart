@@ -15,9 +15,14 @@ import '../../shared/responsive_scaffold.dart';
 import '../../shared/widgets.dart';
 import '../timer/brew_assistant_screen.dart';
 import 'recipe_editor.dart';
+import 'recipe_import_dialog.dart';
+import 'recipe_share_dialog.dart';
 
 class RecipesScreen extends ConsumerStatefulWidget {
-  const RecipesScreen({super.key});
+  const RecipesScreen({super.key, this.importPayload});
+
+  /// Rezept aus einem Teilen-Link; öffnet den Import mit Vorschau.
+  final String? importPayload;
 
   @override
   ConsumerState<RecipesScreen> createState() => _RecipesScreenState();
@@ -28,6 +33,32 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
   late double _ratio = ref.read(settingsProvider).defaultRatio.clamp(10, 20);
   bool _espresso = false;
   String? _recipeId;
+
+  @override
+  void initState() {
+    super.initState();
+    _openShared();
+  }
+
+  @override
+  void didUpdateWidget(RecipesScreen old) {
+    super.didUpdateWidget(old);
+    if (widget.importPayload != old.importPayload) _openShared();
+  }
+
+  void _openShared() {
+    final payload = widget.importPayload;
+    if (payload == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      await _import(payload);
+      // Sonst öffnet ein Neuladen denselben Import noch einmal.
+      if (mounted) context.go('/recipes');
+    });
+  }
+
+  Future<void> _import([String? payload]) =>
+      showDialog<void>(context: context, builder: (_) => RecipeImportDialog(payload: payload));
 
   void _setEspresso(bool v) => setState(() {
         _espresso = v;
@@ -47,6 +78,8 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
             title: l.recipesTitle,
             trailingIcon: Icon(Icons.calculate, color: KColors.copper, size: 22),
             actions: [
+              IconButton(onPressed: _import, tooltip: l.importTitle, icon: const Icon(Icons.file_download_outlined)),
+              const SizedBox(width: 6),
               FilledButton.icon(
                 onPressed: () => showAdaptiveModal<void>(context, builder: (_) => const RecipeEditor()),
                 icon: const Icon(Icons.add),
@@ -293,12 +326,14 @@ class RecipeCard extends ConsumerWidget {
               if (v == 'copy') {
                 showAdaptiveModal<void>(context, builder: (_) => RecipeEditor(initial: recipe, duplicate: true));
               }
+              if (v == 'share') showDialog<void>(context: context, builder: (_) => RecipeShareDialog(recipe: recipe));
               if (v == 'delete') _delete(context, ref);
             },
             itemBuilder: (_) => [
               if (!recipe.isPreset)
                 PopupMenuItem(value: 'edit', child: ListTile(leading: const Icon(Icons.edit_outlined), title: Text(l.commonEdit))),
               PopupMenuItem(value: 'copy', child: ListTile(leading: const Icon(Icons.copy_outlined), title: Text(l.recipesDuplicate))),
+              PopupMenuItem(value: 'share', child: ListTile(leading: const Icon(Icons.share_outlined), title: Text(l.shareAction))),
               PopupMenuItem(value: 'delete', child: ListTile(leading: const Icon(Icons.delete_outline), title: Text(l.commonDelete))),
             ],
           ),

@@ -1726,6 +1726,103 @@ class AppLocalizationsDe extends AppLocalizations {
   String get recipesAddPhase => 'Phase hinzufügen';
 
   @override
+  String get shareAction => 'Teilen';
+
+  @override
+  String shareTitle(String name) {
+    return '„$name“ teilen';
+  }
+
+  @override
+  String get shareQr => 'QR-Code mit dem Rezept';
+
+  @override
+  String get shareQrTooLong =>
+      'Für einen QR-Code ist das Rezept zu lang. Der Link funktioniert trotzdem.';
+
+  @override
+  String get shareCopyLink => 'Link kopieren';
+
+  @override
+  String get shareLinkCopied => 'Link kopiert';
+
+  @override
+  String get shareLinkHint =>
+      'Das Rezept steckt im Link. In einer anderen BrewList lässt er sich unter „Rezepte importieren“ einfügen.';
+
+  @override
+  String get shareSchema => 'Rezept-Apps (schema.org)';
+
+  @override
+  String get shareSchemaHint =>
+      'JSON für Mealie, Nextcloud Cookbook, Tandoor und andere';
+
+  @override
+  String get shareTandoor => 'Tandoor-Export';
+
+  @override
+  String get shareTandoorHint => 'ZIP für den Datei-Import von Tandoor';
+
+  @override
+  String get shareBrewList => 'BrewList-Datei';
+
+  @override
+  String get shareBrewListHint => 'Zum Aufheben oder für eine andere BrewList';
+
+  @override
+  String get importTitle => 'Rezepte importieren';
+
+  @override
+  String get importHint =>
+      'Aus BrewList, Tandoor, Mealie, Nextcloud Cookbook oder dem Quelltext einer Rezeptseite.';
+
+  @override
+  String get importPaste => 'BrewList-Link, JSON oder HTML einfügen';
+
+  @override
+  String get importChooseFile => 'Datei wählen (JSON, HTML, ZIP)';
+
+  @override
+  String get importPreview => 'Vorschau';
+
+  @override
+  String importSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Rezepte übernehmen',
+      one: 'Rezept übernehmen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Rezepte übernommen',
+      one: 'Rezept übernommen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importNothingFound => 'Darin wurde kein lesbares Rezept gefunden.';
+
+  @override
+  String get importWarnDose => 'Keine Kaffeemenge gefunden, 15 g angenommen';
+
+  @override
+  String get importWarnWater => 'Keine Wassermenge gefunden';
+
+  @override
+  String get importWarnTimes => 'Schritte ohne Zeitangabe haben 30 s bekommen';
+
+  @override
+  String get importWarnMethod => 'Methode nicht erkannt';
+
+  @override
   String get roastersAdd => 'Rösterei hinzufügen';
 
   @override

@@ -10,6 +10,7 @@ import '../features/brews/brew_form_screen.dart';
 import '../features/brews/brew_log_screen.dart';
 import '../features/coffees/coffee_detail.dart';
 import '../features/coffees/coffees_screen.dart';
+import '../data/recipe_share.dart';
 import '../features/recipes/recipes_screen.dart';
 import '../features/roasters/roasters_screen.dart';
 import '../features/settings/settings_screen.dart';
@@ -103,7 +104,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(path: '/recipes', builder: (c, s) => const RecipesScreen()),
+            GoRoute(
+              path: '/recipes',
+              builder: (c, s) => RecipesScreen(importPayload: s.uri.queryParameters[RecipeLink.param]),
+            ),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(

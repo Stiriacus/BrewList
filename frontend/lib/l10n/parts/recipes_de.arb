@@ -97,5 +97,51 @@
   "recipesWaterAdd": "+ Wasser",
   "recipesDuration": "Dauer",
   "recipesPourHint": "Gieß-Hinweis",
-  "recipesAddPhase": "Phase hinzufügen"
+  "recipesAddPhase": "Phase hinzufügen",
+  "shareAction": "Teilen",
+  "shareTitle": "„{name}“ teilen",
+  "@shareTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareQr": "QR-Code mit dem Rezept",
+  "shareQrTooLong": "Für einen QR-Code ist das Rezept zu lang. Der Link funktioniert trotzdem.",
+  "shareCopyLink": "Link kopieren",
+  "shareLinkCopied": "Link kopiert",
+  "shareLinkHint": "Das Rezept steckt im Link. In einer anderen BrewList lässt er sich unter „Rezepte importieren“ einfügen.",
+  "shareSchema": "Rezept-Apps (schema.org)",
+  "shareSchemaHint": "JSON für Mealie, Nextcloud Cookbook, Tandoor und andere",
+  "shareTandoor": "Tandoor-Export",
+  "shareTandoorHint": "ZIP für den Datei-Import von Tandoor",
+  "shareBrewList": "BrewList-Datei",
+  "shareBrewListHint": "Zum Aufheben oder für eine andere BrewList",
+  "importTitle": "Rezepte importieren",
+  "importHint": "Aus BrewList, Tandoor, Mealie, Nextcloud Cookbook oder dem Quelltext einer Rezeptseite.",
+  "importPaste": "BrewList-Link, JSON oder HTML einfügen",
+  "importChooseFile": "Datei wählen (JSON, HTML, ZIP)",
+  "importPreview": "Vorschau",
+  "importSave": "{count, plural, =1{Rezept übernehmen} other{{count} Rezepte übernehmen}}",
+  "@importSave": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDone": "{count, plural, =1{Rezept übernommen} other{{count} Rezepte übernommen}}",
+  "@importDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importNothingFound": "Darin wurde kein lesbares Rezept gefunden.",
+  "importWarnDose": "Keine Kaffeemenge gefunden, 15 g angenommen",
+  "importWarnWater": "Keine Wassermenge gefunden",
+  "importWarnTimes": "Schritte ohne Zeitangabe haben 30 s bekommen",
+  "importWarnMethod": "Methode nicht erkannt"
 }

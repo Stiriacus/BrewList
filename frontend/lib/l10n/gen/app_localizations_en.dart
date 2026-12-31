@@ -1731,6 +1731,103 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recipesAddPhase => 'Add step';
 
   @override
+  String get shareAction => 'Share';
+
+  @override
+  String shareTitle(String name) {
+    return 'Share “$name”';
+  }
+
+  @override
+  String get shareQr => 'QR code containing the recipe';
+
+  @override
+  String get shareQrTooLong =>
+      'The recipe is too long for a QR code. The link still works.';
+
+  @override
+  String get shareCopyLink => 'Copy link';
+
+  @override
+  String get shareLinkCopied => 'Link copied';
+
+  @override
+  String get shareLinkHint =>
+      'The recipe is part of the link. In another BrewList, paste it under “Import recipes”.';
+
+  @override
+  String get shareSchema => 'Recipe apps (schema.org)';
+
+  @override
+  String get shareSchemaHint =>
+      'JSON for Mealie, Nextcloud Cookbook, Tandoor and others';
+
+  @override
+  String get shareTandoor => 'Tandoor export';
+
+  @override
+  String get shareTandoorHint => 'ZIP for Tandoor’s file import';
+
+  @override
+  String get shareBrewList => 'BrewList file';
+
+  @override
+  String get shareBrewListHint => 'To keep or to use in another BrewList';
+
+  @override
+  String get importTitle => 'Import recipes';
+
+  @override
+  String get importHint =>
+      'From BrewList, Tandoor, Mealie, Nextcloud Cookbook or the source code of a recipe page.';
+
+  @override
+  String get importPaste => 'Paste a BrewList link, JSON or HTML';
+
+  @override
+  String get importChooseFile => 'Choose file (JSON, HTML, ZIP)';
+
+  @override
+  String get importPreview => 'Preview';
+
+  @override
+  String importSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count recipes',
+      one: 'Add recipe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count recipes added',
+      one: 'Recipe added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importNothingFound => 'No readable recipe was found in there.';
+
+  @override
+  String get importWarnDose => 'No coffee dose found, assumed 15 g';
+
+  @override
+  String get importWarnWater => 'No water amount found';
+
+  @override
+  String get importWarnTimes => 'Steps without a time were set to 30 s';
+
+  @override
+  String get importWarnMethod => 'Method not recognised';
+
+  @override
   String get roastersAdd => 'Add roaster';
 
   @override
