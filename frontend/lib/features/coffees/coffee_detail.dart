@@ -213,6 +213,7 @@ class _BagList extends ConsumerStatefulWidget {
 
 class _BagListState extends ConsumerState<_BagList> {
   bool _showEmpty = false;
+  bool _allAdjustments = false;
 
   @override
   Widget build(BuildContext context) {
@@ -220,6 +221,7 @@ class _BagListState extends ConsumerState<_BagList> {
     final l = context.l10n;
     final open = coffee.bags.where((b) => b.status != CoffeeStatus.empty).toList();
     final empty = coffee.bags.where((b) => b.status == CoffeeStatus.empty).toList();
+    final adjustments = (ref.watch(stockAdjustmentsProvider).value ?? const []).where((a) => coffee.bagById(a.bagId) != null).toList();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
         Expanded(child: Text(l.coffeesBags, style: Theme.of(context).textTheme.titleMedium)),
@@ -243,6 +245,29 @@ class _BagListState extends ConsumerState<_BagList> {
             child: Text(_showEmpty ? l.coffeesBagsHideEmpty : l.coffeesBagsShowEmpty(empty.length)),
           ),
         ),
+      if (adjustments.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        Text(l.coffeesAdjustments, style: Theme.of(context).textTheme.titleSmall),
+        for (final a in _allAdjustments ? adjustments : adjustments.take(3))
+          Row(children: [
+            Expanded(
+              child: Text(
+                ['${a.amountG > 0 ? '−' : '+'}${Fmt.grams(a.amountG.abs())}', a.reason.label, if (a.adjustedAt != null) Fmt.date(a.adjustedAt), if (a.note.isNotEmpty) a.note].join(' · '),
+                style: const TextStyle(fontSize: 13, fontFeatures: tabular),
+              ),
+            ),
+            IconButton(
+              tooltip: l.coffeesAdjustUndo,
+              icon: const Icon(Icons.undo, size: 18),
+              onPressed: () => CoffeeActions(context, ref).undoAdjustment(a),
+            ),
+          ]),
+        if (adjustments.length > 3 && !_allAdjustments)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(onPressed: () => setState(() => _allAdjustments = true), child: Text(l.coffeesAdjustShowAll(adjustments.length))),
+          ),
+      ],
     ]);
   }
 }
@@ -292,6 +317,8 @@ class _BagRow extends ConsumerWidget {
                 a.markEmpty(coffee, bag);
               case 'active':
                 a.reactivate(coffee, bag);
+              case 'adjust':
+                a.adjustStock(coffee, bag);
               case 'freeze':
                 a.setFrozen(coffee, bag, !bag.isFrozen);
               case 'edit':
@@ -303,6 +330,8 @@ class _BagRow extends ConsumerWidget {
           itemBuilder: (_) => [
             if (bag.status == CoffeeStatus.stock)
               PopupMenuItem(value: 'open', child: ListTile(leading: const Icon(Icons.lock_open), title: Text(l.coffeesOpenBag))),
+            if (bag.status != CoffeeStatus.empty)
+              PopupMenuItem(value: 'adjust', child: ListTile(leading: const Icon(Icons.exposure), title: Text(l.coffeesAdjustTitle))),
             if (bag.status != CoffeeStatus.empty)
               PopupMenuItem(
                 value: 'freeze',

@@ -127,5 +127,20 @@
   "coffeesDaysUnit": "days after roasting",
   "coffeesPeakHelper": "Leave empty for the default of the roast level.",
   "coffeesPeakInvalid": "1 to 730 days",
-  "coffeesPeakOrder": "Must be after the start"
+  "coffeesPeakOrder": "Must be after the start",
+  "coffeesAdjustTitle": "Adjust stock",
+  "coffeesAdjustCurrent": "{name}: {amount} left",
+  "coffeesAdjustAmount": "Amount removed",
+  "coffeesAdjustNewRemaining": "Actual amount left",
+  "coffeesAdjustNote": "Note (optional)",
+  "coffeesAdjustDone": "Stock adjusted, {amount} left",
+  "coffeesAdjustUndo": "Undo",
+  "coffeesAdjustUndone": "Adjustment undone",
+  "coffeesAdjustments": "Stock adjustments",
+  "coffeesAdjustShowAll": "{count, plural, other{Show all {count}}}",
+  "coffeesReasonDialIn": "Dialing in",
+  "coffeesReasonSpilled": "Spilled",
+  "coffeesReasonGifted": "Given away",
+  "coffeesReasonCorrection": "Correction",
+  "coffeesReasonOther": "Other"
 }

@@ -114,6 +114,47 @@ function onBrewDelete(app, brew) {
   book(app, brew.getString("bag_id"), brew.getFloat("stock_deducted_g"), 0);
 }
 
+/**
+ * Änderung ohne Brühung: `amount` > 0 entnimmt, < 0 gibt dazu. Liefert den
+ * neuen Stand und die tatsächlich gebuchte Menge.
+ */
+function adjust(bag, amount, opens) {
+  const remaining = round1(Math.max(0, bag.remaining - amount));
+  const applied = round1(bag.remaining - remaining);
+  let status = bag.status;
+  if (remaining === 0) status = "empty";
+  else if (status === "empty" || (opens && status === "stock" && applied > 0)) status = "active";
+  return { remaining, status, applied };
+}
+
+function bookAdjustment(app, bagId, amount, opens) {
+  const bag = findBag(app, bagId);
+  if (!bag) return 0;
+  const r = adjust({ remaining: bag.getFloat("remaining_g"), status: bag.getString("status") }, amount, opens);
+  bag.set("remaining_g", r.remaining);
+  bag.set("status", r.status);
+  app.save(bag);
+  return r.applied;
+}
+
+/** Bucht eine Änderung; `amount_g` wird auf die tatsächliche Menge gesetzt. */
+function onAdjustmentSave(app, rec, isNew) {
+  if (isRestore(rec)) return;
+  if (!rec.getString("adjusted_at")) rec.set("adjusted_at", new Date().toISOString());
+  if (!isNew) {
+    const old = rec.original();
+    if (old.getString("bag_id") === rec.getString("bag_id") && old.getFloat("amount_g") === rec.getFloat("amount_g")) return;
+    bookAdjustment(app, old.getString("bag_id"), -old.getFloat("amount_g"), false);
+  }
+  const applied = bookAdjustment(app, rec.getString("bag_id"), rec.getFloat("amount_g"), rec.getString("reason") === "dial_in");
+  if (applied === 0 && rec.getFloat("amount_g") > 0) throw new BadRequestError("The bag is already empty.");
+  rec.set("amount_g", applied);
+}
+
+function onAdjustmentDelete(app, rec) {
+  bookAdjustment(app, rec.getString("bag_id"), -rec.getFloat("amount_g"), false);
+}
+
 const DAY = 24 * 60 * 60 * 1000;
 
 /**
@@ -150,5 +191,6 @@ function inTransaction(e, fn) {
 
 module.exports = {
   move, choose, round1, pickBagId, findBag, book, isRestore, RESTORE_FLAG,
-  assertBagMatches, onBrewCreate, onBrewUpdate, onBrewDelete, onBagUpdate, inTransaction,
+  assertBagMatches, onBrewCreate, onBrewUpdate, onBrewDelete, onBagUpdate, adjust,
+  onAdjustmentSave, onAdjustmentDelete, inTransaction,
 };

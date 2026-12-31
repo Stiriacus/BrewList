@@ -703,6 +703,62 @@ class AppLocalizationsDe extends AppLocalizations {
   String get coffeesPeakOrder => 'Muss nach dem Anfang liegen';
 
   @override
+  String get coffeesAdjustTitle => 'Bestand ändern';
+
+  @override
+  String coffeesAdjustCurrent(String name, String amount) {
+    return '$name: noch $amount';
+  }
+
+  @override
+  String get coffeesAdjustAmount => 'Entnommen';
+
+  @override
+  String get coffeesAdjustNewRemaining => 'Tatsächlicher Rest';
+
+  @override
+  String get coffeesAdjustNote => 'Notiz (optional)';
+
+  @override
+  String coffeesAdjustDone(String amount) {
+    return 'Bestand geändert, noch $amount';
+  }
+
+  @override
+  String get coffeesAdjustUndo => 'Rückgängig machen';
+
+  @override
+  String get coffeesAdjustUndone => 'Änderung rückgängig gemacht';
+
+  @override
+  String get coffeesAdjustments => 'Bestandsänderungen';
+
+  @override
+  String coffeesAdjustShowAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Alle $count anzeigen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coffeesReasonDialIn => 'Mühle eingestellt';
+
+  @override
+  String get coffeesReasonSpilled => 'Verschüttet';
+
+  @override
+  String get coffeesReasonGifted => 'Verschenkt';
+
+  @override
+  String get coffeesReasonCorrection => 'Korrektur';
+
+  @override
+  String get coffeesReasonOther => 'Sonstiges';
+
+  @override
   String get appTitle => 'BrewList';
 
   @override

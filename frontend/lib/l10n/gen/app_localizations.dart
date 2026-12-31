@@ -1295,6 +1295,96 @@ abstract class AppLocalizations {
   /// **'Muss nach dem Anfang liegen'**
   String get coffeesPeakOrder;
 
+  /// No description provided for @coffeesAdjustTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestand ändern'**
+  String get coffeesAdjustTitle;
+
+  /// No description provided for @coffeesAdjustCurrent.
+  ///
+  /// In de, this message translates to:
+  /// **'{name}: noch {amount}'**
+  String coffeesAdjustCurrent(String name, String amount);
+
+  /// No description provided for @coffeesAdjustAmount.
+  ///
+  /// In de, this message translates to:
+  /// **'Entnommen'**
+  String get coffeesAdjustAmount;
+
+  /// No description provided for @coffeesAdjustNewRemaining.
+  ///
+  /// In de, this message translates to:
+  /// **'Tatsächlicher Rest'**
+  String get coffeesAdjustNewRemaining;
+
+  /// No description provided for @coffeesAdjustNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Notiz (optional)'**
+  String get coffeesAdjustNote;
+
+  /// No description provided for @coffeesAdjustDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestand geändert, noch {amount}'**
+  String coffeesAdjustDone(String amount);
+
+  /// No description provided for @coffeesAdjustUndo.
+  ///
+  /// In de, this message translates to:
+  /// **'Rückgängig machen'**
+  String get coffeesAdjustUndo;
+
+  /// No description provided for @coffeesAdjustUndone.
+  ///
+  /// In de, this message translates to:
+  /// **'Änderung rückgängig gemacht'**
+  String get coffeesAdjustUndone;
+
+  /// No description provided for @coffeesAdjustments.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestandsänderungen'**
+  String get coffeesAdjustments;
+
+  /// No description provided for @coffeesAdjustShowAll.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, other{Alle {count} anzeigen}}'**
+  String coffeesAdjustShowAll(int count);
+
+  /// No description provided for @coffeesReasonDialIn.
+  ///
+  /// In de, this message translates to:
+  /// **'Mühle eingestellt'**
+  String get coffeesReasonDialIn;
+
+  /// No description provided for @coffeesReasonSpilled.
+  ///
+  /// In de, this message translates to:
+  /// **'Verschüttet'**
+  String get coffeesReasonSpilled;
+
+  /// No description provided for @coffeesReasonGifted.
+  ///
+  /// In de, this message translates to:
+  /// **'Verschenkt'**
+  String get coffeesReasonGifted;
+
+  /// No description provided for @coffeesReasonCorrection.
+  ///
+  /// In de, this message translates to:
+  /// **'Korrektur'**
+  String get coffeesReasonCorrection;
+
+  /// No description provided for @coffeesReasonOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Sonstiges'**
+  String get coffeesReasonOther;
+
   /// No description provided for @appTitle.
   ///
   /// In de, this message translates to:

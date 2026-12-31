@@ -14,6 +14,7 @@ import 'models/json_utils.dart';
 import 'models/recipe.dart';
 import 'models/roaster.dart';
 import 'models/shopping_item.dart';
+import 'models/stock_adjustment.dart';
 import 'pb_client.dart';
 
 // ------------------------------------------------------------------ Streams
@@ -56,6 +57,10 @@ final roastersProvider = StreamProvider<List<Roaster>>(
 
 final shoppingProvider = StreamProvider<List<ShoppingItem>>(
   (ref) => watchCollection(ref.watch(pbProvider), 'shopping_list', ShoppingItem.fromJson, sort: 'is_checked,-created'),
+);
+
+final stockAdjustmentsProvider = StreamProvider<List<StockAdjustment>>(
+  (ref) => watchCollection(ref.watch(pbProvider), 'stock_adjustments', StockAdjustment.fromJson, sort: '-adjusted_at'),
 );
 
 final equipmentProvider = StreamProvider<List<Equipment>>(
@@ -193,6 +198,19 @@ class BrewListRepository {
 
   Future<void> setBagFrozen(Bag b, bool frozen) =>
       _update('bags', b.id, {'frozen_at': frozen ? dateToApi(DateTime.now()) : ''});
+
+  /// Bestand ohne Brühung ändern; liefert die tatsächlich gebuchte Menge.
+  Future<StockAdjustment> adjustStock(StockAdjustment a) async {
+    final json = await _create('stock_adjustments', a.toJson());
+    requestReload('bags');
+    return StockAdjustment.fromJson(json);
+  }
+
+  /// Löscht die Änderung; der Server bucht die Menge zurück.
+  Future<void> deleteAdjustment(StockAdjustment a) async {
+    await _delete('stock_adjustments', a.id);
+    requestReload('bags');
+  }
 
   // ------------------------------------------------------------- Brühungen
 

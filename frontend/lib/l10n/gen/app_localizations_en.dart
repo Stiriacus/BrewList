@@ -710,6 +710,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coffeesPeakOrder => 'Must be after the start';
 
   @override
+  String get coffeesAdjustTitle => 'Adjust stock';
+
+  @override
+  String coffeesAdjustCurrent(String name, String amount) {
+    return '$name: $amount left';
+  }
+
+  @override
+  String get coffeesAdjustAmount => 'Amount removed';
+
+  @override
+  String get coffeesAdjustNewRemaining => 'Actual amount left';
+
+  @override
+  String get coffeesAdjustNote => 'Note (optional)';
+
+  @override
+  String coffeesAdjustDone(String amount) {
+    return 'Stock adjusted, $amount left';
+  }
+
+  @override
+  String get coffeesAdjustUndo => 'Undo';
+
+  @override
+  String get coffeesAdjustUndone => 'Adjustment undone';
+
+  @override
+  String get coffeesAdjustments => 'Stock adjustments';
+
+  @override
+  String coffeesAdjustShowAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show all $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coffeesReasonDialIn => 'Dialing in';
+
+  @override
+  String get coffeesReasonSpilled => 'Spilled';
+
+  @override
+  String get coffeesReasonGifted => 'Given away';
+
+  @override
+  String get coffeesReasonCorrection => 'Correction';
+
+  @override
+  String get coffeesReasonOther => 'Other';
+
+  @override
   String get appTitle => 'BrewList';
 
   @override

@@ -430,6 +430,45 @@
   "coffeesPeakHelper": "Leer lassen für den Standard nach Röstgrad.",
   "coffeesPeakInvalid": "1 bis 730 Tage",
   "coffeesPeakOrder": "Muss nach dem Anfang liegen",
+  "coffeesAdjustTitle": "Bestand ändern",
+  "coffeesAdjustCurrent": "{name}: noch {amount}",
+  "@coffeesAdjustCurrent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesAdjustAmount": "Entnommen",
+  "coffeesAdjustNewRemaining": "Tatsächlicher Rest",
+  "coffeesAdjustNote": "Notiz (optional)",
+  "coffeesAdjustDone": "Bestand geändert, noch {amount}",
+  "@coffeesAdjustDone": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesAdjustUndo": "Rückgängig machen",
+  "coffeesAdjustUndone": "Änderung rückgängig gemacht",
+  "coffeesAdjustments": "Bestandsänderungen",
+  "coffeesAdjustShowAll": "{count, plural, other{Alle {count} anzeigen}}",
+  "@coffeesAdjustShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coffeesReasonDialIn": "Mühle eingestellt",
+  "coffeesReasonSpilled": "Verschüttet",
+  "coffeesReasonGifted": "Verschenkt",
+  "coffeesReasonCorrection": "Korrektur",
+  "coffeesReasonOther": "Sonstiges",
   "appTitle": "BrewList",
   "commonSave": "Speichern",
   "commonSaving": "Speichert…",

@@ -33,3 +33,18 @@ onRecordUpdate((e) => {
   require(`${__hooks}/lib/stock.js`).onBagUpdate(e.record);
   e.next();
 }, "bags");
+
+onRecordCreate((e) => {
+  const stock = require(`${__hooks}/lib/stock.js`);
+  stock.inTransaction(e, (tx) => stock.onAdjustmentSave(tx, e.record, true));
+}, "stock_adjustments");
+
+onRecordUpdate((e) => {
+  const stock = require(`${__hooks}/lib/stock.js`);
+  stock.inTransaction(e, (tx) => stock.onAdjustmentSave(tx, e.record, false));
+}, "stock_adjustments");
+
+onRecordDelete((e) => {
+  const stock = require(`${__hooks}/lib/stock.js`);
+  stock.inTransaction(e, (tx) => stock.onAdjustmentDelete(tx, e.record));
+}, "stock_adjustments");

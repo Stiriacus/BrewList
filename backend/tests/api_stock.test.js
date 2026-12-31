@@ -90,4 +90,33 @@ test("Bestand über die REST-API", async (t) => {
     b = await s.update("bags", frozen.id, { status: "empty" });
     assert.deepEqual([b.frozen_at, b.frozen_days, b.remaining_g], ["", 25, 0]);
   });
+
+  await t.test("Änderungen ohne Brühung: buchen, ändern, löschen, höchstens der Rest", async () => {
+    const c = await s.create("coffees", { name: "Korrektur" });
+    const bag = await s.create("bags", { coffee_id: c.id, size_g: 100 });
+    const state = async () => {
+      const b = await s.get("bags", bag.id);
+      return [b.remaining_g, b.status];
+    };
+    const add = (amount_g, reason) => s.create("stock_adjustments", { bag_id: bag.id, amount_g, reason });
+
+    const spilled = await add(12.5, "spilled");
+    assert.deepEqual(await state(), [87.5, "stock"]);
+    await add(20, "dial_in");
+    assert.deepEqual(await state(), [67.5, "active"]);
+    await s.update("stock_adjustments", spilled.id, { amount_g: 10 });
+    assert.deepEqual(await state(), [70, "active"]);
+    await add(-5, "correction");
+    assert.deepEqual(await state(), [75, "active"]);
+
+    const gift = await add(500, "gifted");
+    assert.equal(gift.amount_g, 75);
+    assert.deepEqual(await state(), [0, "empty"]);
+    await assert.rejects(add(5, "spilled"), { status: 400 });
+    await s.remove("stock_adjustments", gift.id);
+    assert.deepEqual(await state(), [75, "active"]);
+
+    await s.remove("bags", bag.id);
+    assert.equal((await s.list("stock_adjustments")).length, 0);
+  });
 });
