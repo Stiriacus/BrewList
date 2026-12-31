@@ -6,7 +6,7 @@ const { RESTORE_FLAG } = require(`${__hooks}/lib/stock.js`);
 const FORMAT = 2;
 
 /** Reihenfolge so, dass Relationen beim Import schon existieren. */
-const COLLECTIONS = ["roasters", "coffees", "bags", "recipes", "equipment", "maintenance", "brews", "stock_adjustments", "shopping_list"];
+const COLLECTIONS = ["roasters", "coffees", "bags", "recipes", "equipment", "maintenance", "brews", "stock_adjustments", "shopping_list", "app_settings"];
 
 const plain = (record) => {
   const o = JSON.parse(JSON.stringify(record));

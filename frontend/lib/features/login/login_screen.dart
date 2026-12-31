@@ -5,6 +5,7 @@ import 'package:pocketbase/pocketbase.dart';
 
 import '../../core/theme.dart';
 import '../../data/auth.dart';
+import '../../data/settings_sync.dart';
 import '../../l10n/l10n.dart';
 import '../../shared/widgets.dart';
 
@@ -16,9 +17,21 @@ class LoginGate extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => switch (ref.watch(accessProvider)) {
     AsyncData(value: Access.loginRequired) => Overlay.wrap(child: const LoginScreen()),
-    AsyncData() => child,
+    AsyncData() => _Synced(child: child),
     _ => ColoredBox(color: KColors.background, child: const Center(child: CircularProgressIndicator())),
   };
+}
+
+/// Hält die gemeinsamen Einstellungen aktuell, sobald der Zugriff erlaubt ist.
+class _Synced extends ConsumerWidget {
+  const _Synced({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(settingsSyncProvider);
+    return child;
+  }
 }
 
 class LoginScreen extends ConsumerStatefulWidget {

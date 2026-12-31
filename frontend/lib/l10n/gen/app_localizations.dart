@@ -3248,13 +3248,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsEquipmentSubtitle.
   ///
   /// In de, this message translates to:
-  /// **'Standardwerte für neue Brühungen'**
+  /// **'Standardwerte für neue Brühungen, gelten auf allen Geräten'**
   String get settingsEquipmentSubtitle;
 
   /// No description provided for @settingsSaved.
   ///
   /// In de, this message translates to:
-  /// **'Einstellungen gespeichert (nur auf diesem Gerät)'**
+  /// **'Einstellungen gespeichert'**
   String get settingsSaved;
 
   /// No description provided for @settingsDefaultGrinder.
@@ -3314,7 +3314,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsServerUrlHelper.
   ///
   /// In de, this message translates to:
-  /// **'Leer lassen, wenn App und Backend über denselben Nginx laufen.'**
+  /// **'Gilt nur für dieses Gerät. Leer lassen, wenn die App über Nginx ausgeliefert wird.'**
   String get settingsServerUrlHelper;
 
   /// No description provided for @settingsExternalApi.
@@ -3658,6 +3658,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Das ist kein BrewList-Backup.'**
   String get settingsRestoreInvalid;
+
+  /// No description provided for @settingsSavedLocally.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur auf diesem Gerät gespeichert, der Server ist nicht erreichbar.'**
+  String get settingsSavedLocally;
 
   /// No description provided for @sharedStarsHalf.
   ///

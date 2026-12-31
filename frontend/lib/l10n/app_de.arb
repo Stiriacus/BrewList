@@ -1092,8 +1092,8 @@
   "settingsShoppingToStockTooltip": "Als neuen Bestand übernehmen",
   "settingsShoppingAddButton": "Eintrag hinzufügen",
   "settingsEquipmentTitle": "Equipment & Quellen",
-  "settingsEquipmentSubtitle": "Standardwerte für neue Brühungen",
-  "settingsSaved": "Einstellungen gespeichert (nur auf diesem Gerät)",
+  "settingsEquipmentSubtitle": "Standardwerte für neue Brühungen, gelten auf allen Geräten",
+  "settingsSaved": "Einstellungen gespeichert",
   "settingsDefaultGrinder": "Standard-Mühle",
   "settingsDefaultGrinderHint": "z. B. Comandante C40",
   "settingsDefaultMethod": "Standard-Methode",
@@ -1110,7 +1110,7 @@
       }
     }
   },
-  "settingsServerUrlHelper": "Leer lassen, wenn App und Backend über denselben Nginx laufen.",
+  "settingsServerUrlHelper": "Gilt nur für dieses Gerät. Leer lassen, wenn die App über Nginx ausgeliefert wird.",
   "settingsExternalApi": "Externe Kaffee-API (optional)",
   "settingsExternalApiHint": "https://…/coffees?search={q}",
   "@settingsExternalApiHint": {
@@ -1267,6 +1267,7 @@
     }
   },
   "settingsRestoreInvalid": "Das ist kein BrewList-Backup.",
+  "settingsSavedLocally": "Nur auf diesem Gerät gespeichert, der Server ist nicht erreichbar.",
   "sharedStarsHalf": "{value} Sterne",
   "@sharedStarsHalf": {
     "placeholders": {

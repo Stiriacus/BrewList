@@ -1850,11 +1850,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsEquipmentTitle => 'Equipment & Quellen';
 
   @override
-  String get settingsEquipmentSubtitle => 'Standardwerte für neue Brühungen';
+  String get settingsEquipmentSubtitle =>
+      'Standardwerte für neue Brühungen, gelten auf allen Geräten';
 
   @override
-  String get settingsSaved =>
-      'Einstellungen gespeichert (nur auf diesem Gerät)';
+  String get settingsSaved => 'Einstellungen gespeichert';
 
   @override
   String get settingsDefaultGrinder => 'Standard-Mühle';
@@ -1887,7 +1887,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsServerUrlHelper =>
-      'Leer lassen, wenn App und Backend über denselben Nginx laufen.';
+      'Gilt nur für dieses Gerät. Leer lassen, wenn die App über Nginx ausgeliefert wird.';
 
   @override
   String get settingsExternalApi => 'Externe Kaffee-API (optional)';
@@ -2108,6 +2108,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsRestoreInvalid => 'Das ist kein BrewList-Backup.';
+
+  @override
+  String get settingsSavedLocally =>
+      'Nur auf diesem Gerät gespeichert, der Server ist nicht erreichbar.';
 
   @override
   String sharedStarsHalf(String value) {

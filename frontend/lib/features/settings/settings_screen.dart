@@ -16,6 +16,7 @@ import '../../data/pb_client.dart';
 import '../../data/repository.dart';
 import '../../data/scale/scale_service.dart';
 import '../../data/settings_store.dart';
+import '../../data/settings_sync.dart';
 import '../../l10n/l10n.dart';
 import '../../shared/form_fields.dart';
 import '../../shared/responsive_scaffold.dart';
@@ -320,26 +321,50 @@ class _EquipmentCardState extends ConsumerState<_EquipmentCard> {
     final m = ScaffoldMessenger.of(context);
     final l = context.l10n;
     final cur = ref.read(settingsProvider);
-    await ref
-        .read(settingsProvider.notifier)
-        .update(
-          cur.copyWith(
-            defaultGrinder: _grinder.text,
-            defaultMethod: _method,
-            defaultDoseG: Fmt.parse(_dose.text) ?? cur.defaultDoseG,
-            defaultTempC: Fmt.parse(_temp.text) ?? cur.defaultTempC,
-            defaultRatio: Fmt.parse(_ratio.text) ?? cur.defaultRatio,
-            serverUrl: _server.text,
-            externalApiUrl: _api.text,
-            tileUrl: _tiles.text,
-          ),
-        );
-    showMessage(m, l.settingsSaved);
+    final next = cur.copyWith(
+      defaultGrinder: _grinder.text,
+      defaultMethod: _method,
+      defaultDoseG: Fmt.parse(_dose.text) ?? cur.defaultDoseG,
+      defaultTempC: Fmt.parse(_temp.text) ?? cur.defaultTempC,
+      defaultRatio: Fmt.parse(_ratio.text) ?? cur.defaultRatio,
+      serverUrl: _server.text,
+      externalApiUrl: _api.text,
+      tileUrl: _tiles.text.trim().isEmpty ? AppSettings.defaultTileUrl : _tiles.text,
+    );
+    // Neue Server-Adresse: Dort gelten die Einstellungen des anderen Servers.
+    if (next.serverUrl.trim() != cur.serverUrl.trim()) {
+      await ref.read(settingsProvider.notifier).update(next);
+      showMessage(m, l.settingsSaved);
+      return;
+    }
+    try {
+      await ref.read(settingsSyncProvider).save(next);
+      showMessage(m, l.settingsSaved);
+    } catch (_) {
+      showMessage(m, l.settingsSavedLocally);
+    }
+  }
+
+  /// Änderungen eines anderen Geräts in unveränderte Felder übernehmen.
+  void _refill(AppSettings? old, AppSettings s) {
+    if (old == null || old.sameShared(s)) return;
+    void set(TextEditingController c, String before, String after) {
+      if (c.text == before) c.text = after;
+    }
+
+    set(_grinder, old.defaultGrinder, s.defaultGrinder);
+    set(_dose, Fmt.num_(old.defaultDoseG), Fmt.num_(s.defaultDoseG));
+    set(_temp, Fmt.num_(old.defaultTempC), Fmt.num_(s.defaultTempC));
+    set(_ratio, Fmt.num_(old.defaultRatio), Fmt.num_(s.defaultRatio));
+    set(_api, old.externalApiUrl, s.externalApiUrl);
+    set(_tiles, old.tileUrl, s.tileUrl);
+    if (_method == old.defaultMethod) setState(() => _method = s.defaultMethod);
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    ref.listen(settingsProvider, _refill);
     return _SectionCard(
       icon: Icons.tune,
       title: l.settingsEquipmentTitle,
@@ -360,6 +385,7 @@ class _EquipmentCardState extends ConsumerState<_EquipmentCard> {
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<BrewMethod>(
+            key: ValueKey(_method),
             borderRadius: KRadius.surfaceBr,
             initialValue: _method,
             decoration: InputDecoration(labelText: l.settingsDefaultMethod),
