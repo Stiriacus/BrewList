@@ -9,6 +9,7 @@ import 'models/bag.dart';
 import 'models/brew.dart';
 import 'models/coffee.dart';
 import 'models/enums.dart';
+import 'models/equipment.dart';
 import 'models/json_utils.dart';
 import 'models/recipe.dart';
 import 'models/roaster.dart';
@@ -56,6 +57,24 @@ final roastersProvider = StreamProvider<List<Roaster>>(
 final shoppingProvider = StreamProvider<List<ShoppingItem>>(
   (ref) => watchCollection(ref.watch(pbProvider), 'shopping_list', ShoppingItem.fromJson, sort: 'is_checked,-created'),
 );
+
+final equipmentProvider = StreamProvider<List<Equipment>>(
+  (ref) => watchCollection(ref.watch(pbProvider), 'equipment', Equipment.fromJson, sort: 'type,name'),
+);
+
+final _maintenanceTasksProvider = StreamProvider<List<MaintenanceTask>>(
+  (ref) => watchCollection(ref.watch(pbProvider), 'maintenance', MaintenanceTask.fromJson, sort: 'created'),
+);
+
+/// Stand aller Wartungsaufgaben.
+final maintenanceProvider = Provider<List<MaintenanceState>>((ref) {
+  final equipment = {for (final e in ref.watch(equipmentProvider).value ?? const <Equipment>[]) e.id: e};
+  final brews = ref.watch(brewsProvider).value ?? const <Brew>[];
+  return [
+    for (final t in ref.watch(_maintenanceTasksProvider).value ?? const <MaintenanceTask>[])
+      if (equipment[t.equipmentId] case final e?) MaintenanceState.of(t, e, brews),
+  ];
+});
 
 final coffeeMapProvider = Provider<Map<String, Coffee>>(
   (ref) => {for (final c in ref.watch(coffeesProvider).value ?? const <Coffee>[]) c.id: c},
@@ -227,6 +246,25 @@ class BrewListRepository {
   }
 
   Future<void> deleteRoaster(Roaster r) => _delete('roasters', r.id);
+
+  // ------------------------------------------------------- Geräte, Wartung
+
+  Future<Equipment> saveEquipment(Equipment e) async => Equipment.fromJson(
+      e.id.isEmpty ? await _create('equipment', e.toJson()) : await _update('equipment', e.id, e.toJson()));
+
+  Future<void> deleteEquipment(Equipment e) async {
+    await _delete('equipment', e.id);
+    requestReload('maintenance');
+    requestReload('brews');
+  }
+
+  Future<void> saveTask(MaintenanceTask t) =>
+      t.id.isEmpty ? _create('maintenance', t.toJson()) : _update('maintenance', t.id, t.toJson());
+
+  Future<void> completeTask(MaintenanceTask t) =>
+      _update('maintenance', t.id, {'last_done_at': dateToApi(DateTime.now())});
+
+  Future<void> deleteTask(MaintenanceTask t) => _delete('maintenance', t.id);
 
   // --------------------------------------------------------- Einkaufsliste
 

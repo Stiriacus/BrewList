@@ -62,6 +62,7 @@ class BrewDetailPanel extends ConsumerWidget {
     final coffee = ref.watch(coffeeMapProvider)[brew.coffeeId];
     final recipe = brew.recipeId == null ? null : ref.watch(recipeMapProvider)[brew.recipeId];
     final stats = ref.watch(coffeeStatsProvider)[brew.coffeeId];
+    final equipment = (ref.watch(equipmentProvider).value ?? const []).where((e) => brew.equipmentIds.contains(e.id)).toList();
     final t = Theme.of(context).textTheme;
     final wide = MediaQuery.sizeOf(context).width >= 560;
     final l = context.l10n;
@@ -150,6 +151,10 @@ class BrewDetailPanel extends ConsumerWidget {
               ValueTile(label: label, value: value, icon: Icon(icon, size: 16, color: KColors.muted)),
           ],
         ),
+        if (equipment.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Wrap(spacing: 6, runSpacing: 6, children: [for (final e in equipment) Tag(e.name)]),
+        ],
         const SizedBox(height: 16),
         SectionTitle(l.brewsNotes),
         Panel(

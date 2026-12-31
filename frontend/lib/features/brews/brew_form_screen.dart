@@ -12,6 +12,7 @@ import '../../data/models/bag.dart';
 import '../../data/models/brew.dart';
 import '../../data/models/coffee.dart';
 import '../../data/models/enums.dart';
+import '../../data/models/equipment.dart';
 import '../../data/repository.dart';
 import '../../data/settings_store.dart';
 import '../../l10n/l10n.dart';
@@ -46,6 +47,7 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
   String? _bagId; // null = der Server wählt die nächste Packung
   String? _recipeId;
   BrewMethod _method = BrewMethod.v60;
+  Set<String> _equipment = {};
   DateTime _brewedAt = DateTime.now();
   double _rating = 0;
   final _sensory = <String, int>{'acidity': 0, 'sweetness': 0, 'body': 0, 'bitterness': 0, 'aroma': 0};
@@ -81,6 +83,9 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
         return;
       }
     }
+    // Neue Brühung: Geräte der letzten Brühung mit dieser Methode vorschlagen.
+    final method = widget.draft?.method ?? s.defaultMethod;
+    _equipment = {...?brews.firstWhereOrNull((b) => b.method == method)?.equipmentIds};
     final d = widget.draft;
     _coffeeId = d?.coffeeId ?? widget.coffeeId;
     _applyDraft(BrewDraft(
@@ -103,6 +108,7 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
     if (d.waterTempC != null) _temp.text = Fmt.num_(d.waterTempC, decimals: 1);
     if (d.grinder != null) _grinder.text = d.grinder!;
     if (d.grindSetting != null) _grind.text = d.grindSetting!;
+    if (d.equipmentIds != null) _equipment = {...d.equipmentIds!};
     if (d.brewTimeSec != null) _time.text = Fmt.duration(d.brewTimeSec);
   }
 
@@ -165,6 +171,7 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
       bitterness: _sensory['bitterness']!,
       aroma: _sensory['aroma']!,
       notes: _notes.text.trim(),
+      equipmentIds: _equipment.toList(),
     );
     final coffeeName = ref.read(coffeeMapProvider)[_coffeeId]?.name ?? '';
     setState(() => _saving = true);
@@ -192,6 +199,7 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
     final brewsAsync = ref.watch(brewsProvider);
     final coffees = ref.watch(coffeesProvider).value ?? const <Coffee>[];
     final recipes = ref.watch(recipesProvider).value ?? const [];
+    final equipment = ref.watch(equipmentProvider).value ?? const <Equipment>[];
     final l = context.l10n;
     final sensoryLabels = {
       'acidity': l.brewsAcidity,
@@ -364,7 +372,11 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
                     pair(
                       Autocomplete<String>(
                         initialValue: TextEditingValue(text: _grinder.text),
-                        optionsBuilder: (v) => commonGrinders.where((g) => g.toLowerCase().contains(v.text.toLowerCase())),
+                        optionsBuilder: (v) => {
+                          for (final e in equipment)
+                            if (e.type == EquipmentType.grinder) e.name,
+                          ...commonGrinders,
+                        }.where((g) => g.toLowerCase().contains(v.text.toLowerCase())),
                         onSelected: (g) => _grinder.text = g,
                         fieldViewBuilder: (c, controller, focus, _) => TextFormField(
                           controller: controller,
@@ -378,6 +390,22 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
                       ),
                       TextFormField(controller: _grind, decoration: InputDecoration(labelText: l.brewsGrindSize, hintText: l.brewsGrindHint)),
                     ),
+                    if (equipment.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      FieldLabel(l.equipmentUsed),
+                      Wrap(spacing: 8, runSpacing: 8, children: [
+                        for (final e in equipment)
+                          FilterChip(
+                            avatar: _equipment.contains(e.id) ? null : Icon(e.type.icon, size: 18),
+                            label: Text(e.name),
+                            selected: _equipment.contains(e.id),
+                            onSelected: (on) => setState(() {
+                              on ? _equipment.add(e.id) : _equipment.remove(e.id);
+                              if (on && e.type == EquipmentType.grinder && _grinder.text.trim().isEmpty) _grinder.text = e.name;
+                            }),
+                          ),
+                      ]),
+                    ],
                     const SizedBox(height: 20),
                     FormSection(l.brewsSectionRating),
                     RatingInput(value: _rating, onChanged: (v) => setState(() => _rating = v)),

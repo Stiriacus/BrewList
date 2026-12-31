@@ -22,6 +22,7 @@ import '../../data/wake_lock.dart';
 import '../../l10n/l10n.dart';
 import '../../shared/responsive_scaffold.dart';
 import '../../shared/widgets.dart';
+import '../equipment/equipment_screen.dart';
 
 /// Startparameter des Assistenten (aus URL-Query).
 class AssistantSetup {
@@ -416,6 +417,7 @@ class _SetupCard extends StatelessWidget {
     final l = context.l10n;
     return Panel(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (!locked) const MaintenanceHint(),
         DropdownButtonFormField<String?>(
           borderRadius: KRadius.surfaceBr,
           initialValue: selectable.any((c) => c.id == coffeeId) ? coffeeId : null,

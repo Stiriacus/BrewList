@@ -1030,6 +1030,167 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dataLocationDenied => 'abgelehnt';
 
   @override
+  String get equipmentTitle => 'Geräte & Wartung';
+
+  @override
+  String get equipmentManage => 'Geräte & Wartung verwalten';
+
+  @override
+  String get equipmentAdd => 'Gerät hinzufügen';
+
+  @override
+  String get equipmentEmpty => 'Noch keine Geräte';
+
+  @override
+  String get equipmentEmptyMessage =>
+      'Lege Mühle, Brüher oder Kessel an, um sie bei Brühungen auszuwählen und an die Wartung erinnert zu werden.';
+
+  @override
+  String get equipmentType => 'Art';
+
+  @override
+  String get equipmentName => 'Name';
+
+  @override
+  String get equipmentNameRequired => 'Bitte einen Namen eingeben';
+
+  @override
+  String get equipmentNotes => 'Notizen';
+
+  @override
+  String get equipmentTypeGrinder => 'Mühle';
+
+  @override
+  String get equipmentTypeBrewer => 'Brüher';
+
+  @override
+  String get equipmentTypeMachine => 'Espressomaschine';
+
+  @override
+  String get equipmentTypeKettle => 'Wasserkocher';
+
+  @override
+  String get equipmentTypeScale => 'Waage';
+
+  @override
+  String get equipmentTypeFilter => 'Filter';
+
+  @override
+  String get equipmentTypeOther => 'Sonstiges';
+
+  @override
+  String get equipmentTaskClean => 'Reinigen';
+
+  @override
+  String get equipmentTaskBackflush => 'Rückspülen';
+
+  @override
+  String get equipmentTaskDescale => 'Entkalken';
+
+  @override
+  String get equipmentSuggestTasks => 'Wartungserinnerungen anlegen';
+
+  @override
+  String equipmentEveryDays(String task, String days) {
+    return '$task alle $days Tage';
+  }
+
+  @override
+  String equipmentUses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Brühungen',
+      one: '1 Brühung',
+      zero: 'noch nicht benutzt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipmentDeleteTitle(String name) {
+    return '„$name“ löschen?';
+  }
+
+  @override
+  String get equipmentDeleteMessage =>
+      'Auch die Wartungserinnerungen werden gelöscht. Brühungen bleiben erhalten.';
+
+  @override
+  String get equipmentDeleted => 'Gerät gelöscht';
+
+  @override
+  String get equipmentTaskAdd => 'Erinnerung hinzufügen';
+
+  @override
+  String get equipmentTaskTitle => 'Aufgabe';
+
+  @override
+  String get equipmentTaskMenu => 'Weitere Aktionen';
+
+  @override
+  String get equipmentIntervalDays => 'Alle … Tage';
+
+  @override
+  String get equipmentIntervalBrews => 'Alle … Brühungen';
+
+  @override
+  String get equipmentIntervalHelper =>
+      'Eines von beiden reicht. Sind beide gesetzt, zählt, was zuerst erreicht ist.';
+
+  @override
+  String get equipmentIntervalInvalid => 'Bitte eine ganze Zahl eingeben';
+
+  @override
+  String get equipmentIntervalRequired => 'Tage oder Brühungen angeben';
+
+  @override
+  String get equipmentMarkDone => 'Erledigt';
+
+  @override
+  String equipmentTaskDone(String task) {
+    return '„$task“ erledigt, das Intervall beginnt neu';
+  }
+
+  @override
+  String equipmentLastDone(String date) {
+    return 'zuletzt $date';
+  }
+
+  @override
+  String get equipmentDue => 'Jetzt fällig';
+
+  @override
+  String equipmentDueInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'in $count Tagen',
+      one: 'in 1 Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipmentDueInBrews(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'nach $count Brühungen',
+      one: 'nach 1 Brühung',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipmentHint(String items) {
+    return 'Wartung fällig: $items';
+  }
+
+  @override
+  String get equipmentUsed => 'Verwendete Geräte';
+
+  @override
   String get insightsPeriodWeek => '7 Tage';
 
   @override

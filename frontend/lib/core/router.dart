@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/models/brew.dart';
+import '../features/equipment/equipment_screen.dart';
 import '../features/analytics/insights_screen.dart';
 import '../features/brews/brew_detail_screen.dart';
 import '../features/brews/brew_form_screen.dart';
@@ -117,7 +118,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(path: '/insights', builder: (c, s) => const InsightsScreen()),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(path: '/settings', builder: (c, s) => const SettingsScreen()),
+            GoRoute(
+              path: '/settings',
+              builder: (c, s) => const SettingsScreen(),
+              routes: [GoRoute(path: 'equipment', builder: (c, s) => const EquipmentScreen())],
+            ),
           ]),
         ],
       ),

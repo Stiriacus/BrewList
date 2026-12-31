@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,6 +20,7 @@ import '../../l10n/l10n.dart';
 import '../../shared/form_fields.dart';
 import '../../shared/responsive_scaffold.dart';
 import '../../shared/widgets.dart';
+import '../equipment/equipment_screen.dart';
 import 'demo_data.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -345,6 +347,13 @@ class _EquipmentCardState extends ConsumerState<_EquipmentCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const MaintenanceHint(),
+          OutlinedButton.icon(
+            onPressed: () => context.go('/settings/equipment'),
+            icon: const Icon(Icons.build_outlined),
+            label: Text(l.equipmentManage),
+          ),
+          const SizedBox(height: 16),
           TextField(
             controller: _grinder,
             decoration: InputDecoration(labelText: l.settingsDefaultGrinder, hintText: l.settingsDefaultGrinderHint),

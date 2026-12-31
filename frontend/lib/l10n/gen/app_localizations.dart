@@ -1859,6 +1859,252 @@ abstract class AppLocalizations {
   /// **'abgelehnt'**
   String get dataLocationDenied;
 
+  /// No description provided for @equipmentTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Geräte & Wartung'**
+  String get equipmentTitle;
+
+  /// No description provided for @equipmentManage.
+  ///
+  /// In de, this message translates to:
+  /// **'Geräte & Wartung verwalten'**
+  String get equipmentManage;
+
+  /// No description provided for @equipmentAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerät hinzufügen'**
+  String get equipmentAdd;
+
+  /// No description provided for @equipmentEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Geräte'**
+  String get equipmentEmpty;
+
+  /// No description provided for @equipmentEmptyMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Lege Mühle, Brüher oder Kessel an, um sie bei Brühungen auszuwählen und an die Wartung erinnert zu werden.'**
+  String get equipmentEmptyMessage;
+
+  /// No description provided for @equipmentType.
+  ///
+  /// In de, this message translates to:
+  /// **'Art'**
+  String get equipmentType;
+
+  /// No description provided for @equipmentName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name'**
+  String get equipmentName;
+
+  /// No description provided for @equipmentNameRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte einen Namen eingeben'**
+  String get equipmentNameRequired;
+
+  /// No description provided for @equipmentNotes.
+  ///
+  /// In de, this message translates to:
+  /// **'Notizen'**
+  String get equipmentNotes;
+
+  /// No description provided for @equipmentTypeGrinder.
+  ///
+  /// In de, this message translates to:
+  /// **'Mühle'**
+  String get equipmentTypeGrinder;
+
+  /// No description provided for @equipmentTypeBrewer.
+  ///
+  /// In de, this message translates to:
+  /// **'Brüher'**
+  String get equipmentTypeBrewer;
+
+  /// No description provided for @equipmentTypeMachine.
+  ///
+  /// In de, this message translates to:
+  /// **'Espressomaschine'**
+  String get equipmentTypeMachine;
+
+  /// No description provided for @equipmentTypeKettle.
+  ///
+  /// In de, this message translates to:
+  /// **'Wasserkocher'**
+  String get equipmentTypeKettle;
+
+  /// No description provided for @equipmentTypeScale.
+  ///
+  /// In de, this message translates to:
+  /// **'Waage'**
+  String get equipmentTypeScale;
+
+  /// No description provided for @equipmentTypeFilter.
+  ///
+  /// In de, this message translates to:
+  /// **'Filter'**
+  String get equipmentTypeFilter;
+
+  /// No description provided for @equipmentTypeOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Sonstiges'**
+  String get equipmentTypeOther;
+
+  /// No description provided for @equipmentTaskClean.
+  ///
+  /// In de, this message translates to:
+  /// **'Reinigen'**
+  String get equipmentTaskClean;
+
+  /// No description provided for @equipmentTaskBackflush.
+  ///
+  /// In de, this message translates to:
+  /// **'Rückspülen'**
+  String get equipmentTaskBackflush;
+
+  /// No description provided for @equipmentTaskDescale.
+  ///
+  /// In de, this message translates to:
+  /// **'Entkalken'**
+  String get equipmentTaskDescale;
+
+  /// No description provided for @equipmentSuggestTasks.
+  ///
+  /// In de, this message translates to:
+  /// **'Wartungserinnerungen anlegen'**
+  String get equipmentSuggestTasks;
+
+  /// No description provided for @equipmentEveryDays.
+  ///
+  /// In de, this message translates to:
+  /// **'{task} alle {days} Tage'**
+  String equipmentEveryDays(String task, String days);
+
+  /// No description provided for @equipmentUses.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{noch nicht benutzt} =1{1 Brühung} other{{count} Brühungen}}'**
+  String equipmentUses(int count);
+
+  /// No description provided for @equipmentDeleteTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ löschen?'**
+  String equipmentDeleteTitle(String name);
+
+  /// No description provided for @equipmentDeleteMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Auch die Wartungserinnerungen werden gelöscht. Brühungen bleiben erhalten.'**
+  String get equipmentDeleteMessage;
+
+  /// No description provided for @equipmentDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerät gelöscht'**
+  String get equipmentDeleted;
+
+  /// No description provided for @equipmentTaskAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Erinnerung hinzufügen'**
+  String get equipmentTaskAdd;
+
+  /// No description provided for @equipmentTaskTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufgabe'**
+  String get equipmentTaskTitle;
+
+  /// No description provided for @equipmentTaskMenu.
+  ///
+  /// In de, this message translates to:
+  /// **'Weitere Aktionen'**
+  String get equipmentTaskMenu;
+
+  /// No description provided for @equipmentIntervalDays.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle … Tage'**
+  String get equipmentIntervalDays;
+
+  /// No description provided for @equipmentIntervalBrews.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle … Brühungen'**
+  String get equipmentIntervalBrews;
+
+  /// No description provided for @equipmentIntervalHelper.
+  ///
+  /// In de, this message translates to:
+  /// **'Eines von beiden reicht. Sind beide gesetzt, zählt, was zuerst erreicht ist.'**
+  String get equipmentIntervalHelper;
+
+  /// No description provided for @equipmentIntervalInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine ganze Zahl eingeben'**
+  String get equipmentIntervalInvalid;
+
+  /// No description provided for @equipmentIntervalRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Tage oder Brühungen angeben'**
+  String get equipmentIntervalRequired;
+
+  /// No description provided for @equipmentMarkDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Erledigt'**
+  String get equipmentMarkDone;
+
+  /// No description provided for @equipmentTaskDone.
+  ///
+  /// In de, this message translates to:
+  /// **'„{task}“ erledigt, das Intervall beginnt neu'**
+  String equipmentTaskDone(String task);
+
+  /// No description provided for @equipmentLastDone.
+  ///
+  /// In de, this message translates to:
+  /// **'zuletzt {date}'**
+  String equipmentLastDone(String date);
+
+  /// No description provided for @equipmentDue.
+  ///
+  /// In de, this message translates to:
+  /// **'Jetzt fällig'**
+  String get equipmentDue;
+
+  /// No description provided for @equipmentDueInDays.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{in 1 Tag} other{in {count} Tagen}}'**
+  String equipmentDueInDays(int count);
+
+  /// No description provided for @equipmentDueInBrews.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{nach 1 Brühung} other{nach {count} Brühungen}}'**
+  String equipmentDueInBrews(int count);
+
+  /// No description provided for @equipmentHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Wartung fällig: {items}'**
+  String equipmentHint(String items);
+
+  /// No description provided for @equipmentUsed.
+  ///
+  /// In de, this message translates to:
+  /// **'Verwendete Geräte'**
+  String get equipmentUsed;
+
   /// No description provided for @insightsPeriodWeek.
   ///
   /// In de, this message translates to:

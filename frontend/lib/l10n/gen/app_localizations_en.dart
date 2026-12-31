@@ -1037,6 +1037,167 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dataLocationDenied => 'denied';
 
   @override
+  String get equipmentTitle => 'Equipment & maintenance';
+
+  @override
+  String get equipmentManage => 'Manage equipment & maintenance';
+
+  @override
+  String get equipmentAdd => 'Add equipment';
+
+  @override
+  String get equipmentEmpty => 'No equipment yet';
+
+  @override
+  String get equipmentEmptyMessage =>
+      'Add your grinder, brewer or kettle to select them for brews and get maintenance reminders.';
+
+  @override
+  String get equipmentType => 'Type';
+
+  @override
+  String get equipmentName => 'Name';
+
+  @override
+  String get equipmentNameRequired => 'Please enter a name';
+
+  @override
+  String get equipmentNotes => 'Notes';
+
+  @override
+  String get equipmentTypeGrinder => 'Grinder';
+
+  @override
+  String get equipmentTypeBrewer => 'Brewer';
+
+  @override
+  String get equipmentTypeMachine => 'Espresso machine';
+
+  @override
+  String get equipmentTypeKettle => 'Kettle';
+
+  @override
+  String get equipmentTypeScale => 'Scale';
+
+  @override
+  String get equipmentTypeFilter => 'Filter';
+
+  @override
+  String get equipmentTypeOther => 'Other';
+
+  @override
+  String get equipmentTaskClean => 'Clean';
+
+  @override
+  String get equipmentTaskBackflush => 'Backflush';
+
+  @override
+  String get equipmentTaskDescale => 'Descale';
+
+  @override
+  String get equipmentSuggestTasks => 'Create maintenance reminders';
+
+  @override
+  String equipmentEveryDays(String task, String days) {
+    return '$task every $days days';
+  }
+
+  @override
+  String equipmentUses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count brews',
+      one: '1 brew',
+      zero: 'not used yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipmentDeleteTitle(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String get equipmentDeleteMessage =>
+      'Its maintenance reminders are deleted too. Brews are kept.';
+
+  @override
+  String get equipmentDeleted => 'Equipment deleted';
+
+  @override
+  String get equipmentTaskAdd => 'Add reminder';
+
+  @override
+  String get equipmentTaskTitle => 'Task';
+
+  @override
+  String get equipmentTaskMenu => 'More actions';
+
+  @override
+  String get equipmentIntervalDays => 'Every … days';
+
+  @override
+  String get equipmentIntervalBrews => 'Every … brews';
+
+  @override
+  String get equipmentIntervalHelper =>
+      'One is enough. With both set, whichever comes first counts.';
+
+  @override
+  String get equipmentIntervalInvalid => 'Please enter a whole number';
+
+  @override
+  String get equipmentIntervalRequired => 'Enter days or brews';
+
+  @override
+  String get equipmentMarkDone => 'Done';
+
+  @override
+  String equipmentTaskDone(String task) {
+    return '“$task” done, the interval starts over';
+  }
+
+  @override
+  String equipmentLastDone(String date) {
+    return 'last done $date';
+  }
+
+  @override
+  String get equipmentDue => 'Due now';
+
+  @override
+  String equipmentDueInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'in $count days',
+      one: 'in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipmentDueInBrews(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'after $count brews',
+      one: 'after 1 brew',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipmentHint(String items) {
+    return 'Maintenance due: $items';
+  }
+
+  @override
+  String get equipmentUsed => 'Equipment used';
+
+  @override
   String get insightsPeriodWeek => '7 days';
 
   @override

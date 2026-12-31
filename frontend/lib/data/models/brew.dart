@@ -23,6 +23,7 @@ class Brew {
     this.aroma = 0,
     this.notes = '',
     this.stockDeductedG,
+    this.equipmentIds = const [],
   });
 
   final String id;
@@ -50,6 +51,9 @@ class Brew {
   /// Menge, die diese Brühung tatsächlich vom Bestand abgezogen hat (≤ Dosis).
   /// Wird vom Server verwaltet und nie gesendet.
   final double? stockDeductedG;
+
+  /// Verwendete Geräte.
+  final List<String> equipmentIds;
 
   /// Wird nie gespeichert vertraut, sondern immer aus Wasser/Dosis berechnet.
   double get ratio => doseG <= 0 ? 0 : waterG / doseG;
@@ -81,6 +85,7 @@ class Brew {
         aroma: asInt(j['aroma']) ?? 0,
         notes: asString(j['notes']),
         stockDeductedG: asDouble(j['stock_deducted_g']),
+        equipmentIds: asStringList(j['equipment_ids']),
       );
 
   Map<String, dynamic> toJson() => {
@@ -103,6 +108,7 @@ class Brew {
         'bitterness': bitterness,
         'aroma': aroma,
         'notes': notes,
+        'equipment_ids': equipmentIds,
       };
 }
 
@@ -118,6 +124,7 @@ class BrewDraft {
     this.grinder,
     this.grindSetting,
     this.brewTimeSec,
+    this.equipmentIds,
   });
 
   final String? coffeeId;
@@ -129,6 +136,7 @@ class BrewDraft {
   final String? grinder;
   final String? grindSetting;
   final int? brewTimeSec;
+  final List<String>? equipmentIds;
 
   factory BrewDraft.fromBrew(Brew b) => BrewDraft(
         coffeeId: b.coffeeId,
@@ -140,5 +148,6 @@ class BrewDraft {
         grinder: b.grinder,
         grindSetting: b.grindSetting,
         brewTimeSec: b.brewTimeSec,
+        equipmentIds: b.equipmentIds,
       );
 }
