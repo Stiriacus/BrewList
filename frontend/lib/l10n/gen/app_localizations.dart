@@ -2897,12 +2897,6 @@ abstract class AppLocalizations {
   /// **'Demo-Daten angelegt'**
   String get settingsDemoDone;
 
-  /// No description provided for @settingsExportJson.
-  ///
-  /// In de, this message translates to:
-  /// **'Komplett-Backup (.json)'**
-  String get settingsExportJson;
-
   /// No description provided for @settingsExportBrews.
   ///
   /// In de, this message translates to:
@@ -3016,6 +3010,108 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Folgt der Einstellung des Geräts (aktuell: {mode}).'**
   String settingsAppearanceSystemHint(String mode);
+
+  /// No description provided for @settingsBackupCreate.
+  ///
+  /// In de, this message translates to:
+  /// **'Backup herunterladen (mit Fotos)'**
+  String get settingsBackupCreate;
+
+  /// No description provided for @settingsBackupCreating.
+  ///
+  /// In de, this message translates to:
+  /// **'Backup wird erstellt …'**
+  String get settingsBackupCreating;
+
+  /// No description provided for @settingsBackupCreated.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Backup erstellt} =1{Backup mit 1 Foto erstellt} other{Backup mit {count} Fotos erstellt}}'**
+  String settingsBackupCreated(int count);
+
+  /// No description provided for @settingsRestore.
+  ///
+  /// In de, this message translates to:
+  /// **'Backup einspielen'**
+  String get settingsRestore;
+
+  /// No description provided for @settingsRestoreTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Backup einspielen?'**
+  String get settingsRestoreTitle;
+
+  /// No description provided for @settingsRestoreContent.
+  ///
+  /// In de, this message translates to:
+  /// **'Backup vom {date}: {coffees} Sorten, {brews} Brühungen, {recipes} Rezepte, {photos} Fotos.'**
+  String settingsRestoreContent(
+    String date,
+    String coffees,
+    String brews,
+    String recipes,
+    String photos,
+  );
+
+  /// No description provided for @settingsRestoreMerge.
+  ///
+  /// In de, this message translates to:
+  /// **'Zusammenführen'**
+  String get settingsRestoreMerge;
+
+  /// No description provided for @settingsRestoreMergeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gleiche Einträge werden überschrieben, neuere bleiben erhalten.'**
+  String get settingsRestoreMergeHint;
+
+  /// No description provided for @settingsRestoreReplace.
+  ///
+  /// In de, this message translates to:
+  /// **'Alles ersetzen'**
+  String get settingsRestoreReplace;
+
+  /// No description provided for @settingsRestoreReplaceHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Löscht alles, was nicht im Backup steht.'**
+  String get settingsRestoreReplaceHint;
+
+  /// No description provided for @settingsRestoreConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Einspielen'**
+  String get settingsRestoreConfirm;
+
+  /// No description provided for @settingsRestoreRunning.
+  ///
+  /// In de, this message translates to:
+  /// **'Backup wird eingespielt …'**
+  String get settingsRestoreRunning;
+
+  /// No description provided for @settingsRestoreDone.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Eintrag eingespielt} other{{count} Einträge eingespielt}}'**
+  String settingsRestoreDone(int count);
+
+  /// No description provided for @settingsRestoreImagesFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} Einträge eingespielt, {failed} Fotos konnten nicht hochgeladen werden.'**
+  String settingsRestoreImagesFailed(String count, String failed);
+
+  /// No description provided for @settingsRestoreFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Einspielen fehlgeschlagen, es wurde nichts geändert: {error}'**
+  String settingsRestoreFailed(String error);
+
+  /// No description provided for @settingsRestoreInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Das ist kein BrewList-Backup.'**
+  String get settingsRestoreInvalid;
 
   /// No description provided for @sharedStarsHalf.
   ///

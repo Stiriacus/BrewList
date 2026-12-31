@@ -1621,9 +1621,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsDemoDone => 'Demo-Daten angelegt';
 
   @override
-  String get settingsExportJson => 'Komplett-Backup (.json)';
-
-  @override
   String get settingsExportBrews => 'Brühungen (.csv)';
 
   @override
@@ -1682,6 +1679,85 @@ class AppLocalizationsDe extends AppLocalizations {
   String settingsAppearanceSystemHint(String mode) {
     return 'Folgt der Einstellung des Geräts (aktuell: $mode).';
   }
+
+  @override
+  String get settingsBackupCreate => 'Backup herunterladen (mit Fotos)';
+
+  @override
+  String get settingsBackupCreating => 'Backup wird erstellt …';
+
+  @override
+  String settingsBackupCreated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Backup mit $count Fotos erstellt',
+      one: 'Backup mit 1 Foto erstellt',
+      zero: 'Backup erstellt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsRestore => 'Backup einspielen';
+
+  @override
+  String get settingsRestoreTitle => 'Backup einspielen?';
+
+  @override
+  String settingsRestoreContent(
+    String date,
+    String coffees,
+    String brews,
+    String recipes,
+    String photos,
+  ) {
+    return 'Backup vom $date: $coffees Sorten, $brews Brühungen, $recipes Rezepte, $photos Fotos.';
+  }
+
+  @override
+  String get settingsRestoreMerge => 'Zusammenführen';
+
+  @override
+  String get settingsRestoreMergeHint =>
+      'Gleiche Einträge werden überschrieben, neuere bleiben erhalten.';
+
+  @override
+  String get settingsRestoreReplace => 'Alles ersetzen';
+
+  @override
+  String get settingsRestoreReplaceHint =>
+      'Löscht alles, was nicht im Backup steht.';
+
+  @override
+  String get settingsRestoreConfirm => 'Einspielen';
+
+  @override
+  String get settingsRestoreRunning => 'Backup wird eingespielt …';
+
+  @override
+  String settingsRestoreDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge eingespielt',
+      one: '1 Eintrag eingespielt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsRestoreImagesFailed(String count, String failed) {
+    return '$count Einträge eingespielt, $failed Fotos konnten nicht hochgeladen werden.';
+  }
+
+  @override
+  String settingsRestoreFailed(String error) {
+    return 'Einspielen fehlgeschlagen, es wurde nichts geändert: $error';
+  }
+
+  @override
+  String get settingsRestoreInvalid => 'Das ist kein BrewList-Backup.';
 
   @override
   String sharedStarsHalf(String value) {

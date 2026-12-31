@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/constants.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
+import '../../data/backup_service.dart';
 import '../../data/export_service.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/shopping_item.dart';
@@ -501,19 +503,6 @@ class _DataCard extends ConsumerWidget {
       // Aufruf der Einstellungen evtl. noch nicht geladen.
       final (coffees, brews, recipes) = await (repo.fetchCoffees(), repo.fetchBrews(), repo.fetchRecipes()).wait;
       switch (kind) {
-        case 'json':
-          await downloadText(
-            'brewlist-backup-$stamp.json',
-            ExportBuilder.json(
-              coffees: coffees,
-              brews: brews,
-              recipes: recipes,
-              roasters: await repo.fetchRoasters(),
-              shopping: await repo.fetchShopping(),
-              appVersion: appVersion,
-            ),
-            mime: 'application/json',
-          );
         case 'brews':
           await downloadText(
             'brewlist-${l.settingsExportFileBrews}-$stamp.csv',
@@ -529,6 +518,44 @@ class _DataCard extends ConsumerWidget {
       }
     } catch (e) {
       showMessage(m, l.settingsExportFailed('$e'));
+    }
+  }
+
+  Future<void> _backup(BuildContext context, WidgetRef ref) async {
+    final m = ScaffoldMessenger.of(context);
+    final l = context.l10n;
+    final stamp = DateFormat('yyyy-MM-dd').format(DateTime.now());
+    showMessage(m, l.settingsBackupCreating);
+    try {
+      final backup = await ref.read(backupServiceProvider).create();
+      await downloadBytes('brewlist-backup-$stamp.zip', backup.toZip(), mime: 'application/zip');
+      showMessage(m, l.settingsBackupCreated(backup.images.length));
+    } catch (e) {
+      showMessage(m, l.settingsExportFailed('$e'));
+    }
+  }
+
+  Future<void> _restore(BuildContext context, WidgetRef ref) async {
+    final m = ScaffoldMessenger.of(context);
+    final l = context.l10n;
+    final file = (await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['zip', 'json'])).firstOrNull;
+    if (file == null) return;
+    final BackupContent backup;
+    try {
+      backup = BackupContent.parse(await file.readAsBytes());
+    } catch (_) {
+      showMessage(m, l.settingsRestoreInvalid);
+      return;
+    }
+    if (!context.mounted) return;
+    final replace = await showDialog<bool>(context: context, builder: (_) => _RestoreDialog(backup: backup));
+    if (replace == null) return;
+    showMessage(m, l.settingsRestoreRunning);
+    try {
+      final r = await ref.read(backupServiceProvider).restore(backup, replace: replace);
+      showMessage(m, r.failedImages == 0 ? l.settingsRestoreDone(r.imported) : l.settingsRestoreImagesFailed('${r.imported}', '${r.failedImages}'));
+    } catch (e) {
+      showMessage(m, l.settingsRestoreFailed('$e'));
     }
   }
 
@@ -573,10 +600,17 @@ class _DataCard extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FilledButton.icon(
-          onPressed: () => _export(context, ref, 'json'),
-          icon: const Icon(Icons.data_object),
-          label: Text(context.l10n.settingsExportJson),
+          onPressed: () => _backup(context, ref),
+          icon: const Icon(Icons.archive_outlined),
+          label: Text(context.l10n.settingsBackupCreate),
         ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: () => _restore(context, ref),
+          icon: const Icon(Icons.settings_backup_restore),
+          label: Text(context.l10n.settingsRestore),
+        ),
+        const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Divider()),
         const SizedBox(height: 8),
         OutlinedButton.icon(
           onPressed: () => _export(context, ref, 'brews'),
@@ -606,6 +640,61 @@ class _DataCard extends ConsumerWidget {
       ],
     ),
   );
+}
+
+/// Zeigt den Inhalt des Backups und fragt nach der Art des Einspielens.
+/// Ergebnis: `true` = ersetzen, `false` = zusammenführen, `null` = Abbruch.
+class _RestoreDialog extends StatefulWidget {
+  const _RestoreDialog({required this.backup});
+  final BackupContent backup;
+
+  @override
+  State<_RestoreDialog> createState() => _RestoreDialogState();
+}
+
+class _RestoreDialogState extends State<_RestoreDialog> {
+  bool _replace = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final b = widget.backup;
+    final date = DateTime.tryParse('${b.data['exported_at']}')?.toLocal();
+    return AlertDialog(
+      title: Text(l.settingsRestoreTitle),
+      content: SizedBox(
+        width: 420,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l.settingsRestoreContent(
+                date == null ? '–' : Fmt.dateTime(date),
+                '${b.count('coffees')}',
+                '${b.count('brews')}',
+                '${b.count('recipes')}',
+                '${b.images.length}',
+              )),
+              const SizedBox(height: 12),
+              RadioGroup<bool>(
+                groupValue: _replace,
+                onChanged: (v) => setState(() => _replace = v ?? false),
+                child: Column(children: [
+                  RadioListTile(value: false, title: Text(l.settingsRestoreMerge), subtitle: Text(l.settingsRestoreMergeHint), contentPadding: EdgeInsets.zero),
+                  RadioListTile(value: true, title: Text(l.settingsRestoreReplace), subtitle: Text(l.settingsRestoreReplaceHint), contentPadding: EdgeInsets.zero),
+                ]),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l.commonCancel)),
+        FilledButton(onPressed: () => Navigator.pop(context, _replace), child: Text(l.settingsRestoreConfirm)),
+      ],
+    );
+  }
 }
 
 // ------------------------------------------------------------ System

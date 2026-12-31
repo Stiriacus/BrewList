@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:brewlist/core/format.dart';
+import 'package:brewlist/data/backup_service.dart';
 import 'package:brewlist/data/export_service.dart';
 import 'package:brewlist/data/external_coffee_api.dart';
 import 'package:brewlist/data/models/bag.dart';
@@ -112,11 +114,24 @@ void main() {
       expect(lines[1], contains('2026-12-27 08:30'));
     });
 
-    test('JSON-Backup enthält alle Collections', () {
-      final json = ExportBuilder.json(coffees: [coffee], brews: [brew], recipes: const [], roasters: const [], shopping: const []);
-      for (final k in ['coffees', 'bags', 'brews', 'recipes', 'roasters', 'shopping_list']) {
-        expect(json, contains('"$k"'));
-      }
+    test('Backup: ZIP mit Fotos hin und zurück, JSON von Version 1.0, fremde Dateien', () {
+      final data = {
+        'app': 'BrewList',
+        'coffees': [
+          {'id': 'c', 'name': 'Äthiopien'},
+        ],
+      };
+      final zip = BackupContent(data, [BackupImage('coffees', 'c', 'foto.jpg', Uint8List.fromList([1, 2, 3]))]).toZip();
+      final back = BackupContent.parse(zip);
+      expect(back.data, data);
+      expect(back.images.single.bytes, [1, 2, 3]);
+      expect((back.images.single.collection, back.images.single.recordId, back.images.single.filename), ('coffees', 'c', 'foto.jpg'));
+
+      final plain = BackupContent.parse(utf8.encode(jsonEncode(data)));
+      expect(plain.count('coffees'), 1);
+      expect(plain.images, isEmpty);
+      expect(() => BackupContent.parse(utf8.encode('{"a":1}')), throwsFormatException);
+      expect(() => BackupContent.parse(utf8.encode('kein json')), throwsFormatException);
     });
   });
 

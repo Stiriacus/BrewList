@@ -101,7 +101,7 @@ Data lives in the `pb_data` volume. Database migrations (`backend/pb_migrations`
 
 ### Backup
 
-- In the app: *Settings → Export → JSON backup*.
+- In the app: *Settings → Download backup*. The ZIP holds all data and photos and can be restored in the same place (merge or replace). JSON backups from version 1.0 are supported too.
 - Everything: back up the volume, for example
 
 ```bash

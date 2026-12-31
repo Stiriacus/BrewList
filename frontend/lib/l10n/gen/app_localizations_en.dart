@@ -1622,9 +1622,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDemoDone => 'Demo data created';
 
   @override
-  String get settingsExportJson => 'Full backup (.json)';
-
-  @override
   String get settingsExportBrews => 'Brews (.csv)';
 
   @override
@@ -1683,6 +1680,85 @@ class AppLocalizationsEn extends AppLocalizations {
   String settingsAppearanceSystemHint(String mode) {
     return 'Follows your device setting (currently: $mode).';
   }
+
+  @override
+  String get settingsBackupCreate => 'Download backup (with photos)';
+
+  @override
+  String get settingsBackupCreating => 'Creating backup …';
+
+  @override
+  String settingsBackupCreated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Backup with $count photos created',
+      one: 'Backup with 1 photo created',
+      zero: 'Backup created',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsRestore => 'Restore backup';
+
+  @override
+  String get settingsRestoreTitle => 'Restore backup?';
+
+  @override
+  String settingsRestoreContent(
+    String date,
+    String coffees,
+    String brews,
+    String recipes,
+    String photos,
+  ) {
+    return 'Backup from $date: $coffees coffees, $brews brews, $recipes recipes, $photos photos.';
+  }
+
+  @override
+  String get settingsRestoreMerge => 'Merge';
+
+  @override
+  String get settingsRestoreMergeHint =>
+      'Matching entries are overwritten, newer ones are kept.';
+
+  @override
+  String get settingsRestoreReplace => 'Replace everything';
+
+  @override
+  String get settingsRestoreReplaceHint =>
+      'Deletes everything that is not in the backup.';
+
+  @override
+  String get settingsRestoreConfirm => 'Restore';
+
+  @override
+  String get settingsRestoreRunning => 'Restoring backup …';
+
+  @override
+  String settingsRestoreDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries restored',
+      one: '1 entry restored',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsRestoreImagesFailed(String count, String failed) {
+    return '$count entries restored, $failed photos could not be uploaded.';
+  }
+
+  @override
+  String settingsRestoreFailed(String error) {
+    return 'Restore failed, nothing was changed: $error';
+  }
+
+  @override
+  String get settingsRestoreInvalid => 'This is not a BrewList backup.';
 
   @override
   String sharedStarsHalf(String value) {
