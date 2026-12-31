@@ -36,6 +36,7 @@ jobs:
       contents: write
     outputs:
       tags: ${{ steps.plan.outputs.tags }}
+      failed: ${{ steps.plan.outputs.failed }}
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -47,6 +48,7 @@ jobs:
           files=$(ls release-notes/v*.md | sort -V)
           newest=$(grep -vE '/v[^/]*-' <<<"$files" | tail -1 || true) # ohne Vorabversionen
           build=()
+          failed=()
           for f in $files; do
             tag=$(basename "$f" .md)
             commit=$(awk '/^commit:/ {print $2; exit}' "$f")
@@ -58,13 +60,19 @@ jobs:
             else
               flags=(--latest="$([ "$f" = "$newest" ] && echo true || echo false)")
               if [[ $tag == *-* ]]; then flags+=(--prerelease); fi
-              gh release create "$tag" --target "$commit" --title "$title" --notes-file notes.md "${flags[@]}"
+              # Ein Fehler bei einer Version darf die übrigen nicht aufhalten.
+              if ! gh release create "$tag" --target "$commit" --title "$title" --notes-file notes.md "${flags[@]}"; then
+                echo "::error::$tag konnte nicht angelegt werden (Commit $commit)"
+                failed+=("$tag")
+                continue
+              fi
               echo "$tag angelegt für $commit"
             fi
             count=$(gh release view "$tag" --json assets --jq '.assets | length')
             if [ "$count" -eq 0 ]; then build+=("$tag"); fi
           done
           echo "tags=$(jq -cn '$ARGS.positional' --args "${build[@]}")" | tee -a "$GITHUB_OUTPUT"
+          echo "failed=${failed[*]}" | tee -a "$GITHUB_OUTPUT"
 
   build:
     name: ${{ matrix.tag }}
@@ -80,3 +88,15 @@ jobs:
     uses: ./.github/workflows/release.yml
     with:
       tag: ${{ matrix.tag }}
+
+  incomplete:
+    name: Nicht angelegte Releases melden
+    needs: plan
+    if: needs.plan.outputs.failed != ''
+    runs-on: ubuntu-latest
+    env:
+      FAILED: ${{ needs.plan.outputs.failed }}
+    steps:
+      - run: |
+          echo "::error::Nicht angelegt: $FAILED"
+          exit 1
