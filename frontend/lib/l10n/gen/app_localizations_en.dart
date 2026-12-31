@@ -232,6 +232,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get brewsNotRated => 'not rated';
 
   @override
+  String get brewsBag => 'Bag';
+
+  @override
+  String get brewsBagAuto => 'Automatic (open, oldest first)';
+
+  @override
+  String brewsBagRoasted(String date) {
+    return 'roasted $date';
+  }
+
+  @override
   String coffeesOpened(String name) {
     return 'Opened “$name”';
   }
@@ -613,6 +624,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String coffeesImportEmptyMessage(String tab) {
     return 'Any coffee can be entered freely in the “$tab” tab.';
   }
+
+  @override
+  String get coffeesBags => 'Bags';
+
+  @override
+  String get coffeesBagAdd => 'Add bag';
+
+  @override
+  String get coffeesBagEdit => 'Edit bag';
+
+  @override
+  String coffeesBagAdded(String name) {
+    return 'Bag added to “$name”';
+  }
+
+  @override
+  String get coffeesBagDeleteTitle => 'Delete bag?';
+
+  @override
+  String get coffeesBagDeleteMessage =>
+      'Brews from this bag stay in the log. Tip: mark used-up bags as empty instead, so the purchase price keeps counting in the statistics.';
+
+  @override
+  String get coffeesBagDeleted => 'Bag deleted';
+
+  @override
+  String get coffeesBagsNone => 'No bags in stock.';
+
+  @override
+  String coffeesBagsShowEmpty(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count empty bags',
+      one: 'Show 1 empty bag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coffeesBagsHideEmpty => 'Hide empty bags';
 
   @override
   String get appTitle => 'BrewList';

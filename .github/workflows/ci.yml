@@ -47,9 +47,29 @@ jobs:
 
       - run: flutter test
 
+  backend:
+    name: API-Tests (PocketBase)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: PocketBase laden (Version aus dem Dockerfile)
+        run: |
+          version=$(sed -n 's/^ARG PB_VERSION=//p' backend/Dockerfile)
+          curl -fsSL "https://github.com/pocketbase/pocketbase/releases/download/v${version}/pocketbase_${version}_linux_amd64.zip" -o /tmp/pb.zip
+          unzip -q /tmp/pb.zip pocketbase -d /tmp/pb
+
+      - run: node --test backend/tests/*.test.js
+        env:
+          PB_BIN: /tmp/pb/pocketbase
+
   docker:
     name: Docker-Build & Smoke-Test
-    needs: flutter
+    needs: [flutter, backend]
     runs-on: ubuntu-latest
     env:
       BREWLIST_PORT: "8080"
@@ -95,8 +115,14 @@ jobs:
           echo "→ Schreiben und Lesen über die API"
           id=$(curl -fsS -X POST "$base/api/collections/coffees/records" \
                  -H 'content-type: application/json' \
-                 -d '{"name":"CI Testkaffee","bag_size_g":250,"remaining_g":250,"status":"active"}' | jq -r .id)
+                 -d '{"name":"CI Testkaffee"}' | jq -r .id)
           curl -fsS "$base/api/collections/coffees/records/$id" | jq -e '.name == "CI Testkaffee"' >/dev/null
+          echo "→ Hooks aktiv: Brühung zieht den Bestand der Packung ab"
+          curl -fsS -X POST "$base/api/collections/bags/records" -H 'content-type: application/json' \
+            -d "{\"coffee_id\":\"$id\",\"size_g\":250,\"status\":\"active\"}" -o /dev/null
+          curl -fsS -X POST "$base/api/collections/brews/records" -H 'content-type: application/json' \
+            -d "{\"coffee_id\":\"$id\",\"dose_g\":18,\"water_g\":300,\"brewed_at\":\"2026-01-01 08:00:00Z\"}" \
+            | jq -e '.stock_deducted_g == 18' >/dev/null
           curl -fsS -X DELETE "$base/api/collections/coffees/records/$id" -o /dev/null
 
           echo "→ Realtime (SSE) über Nginx"

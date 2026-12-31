@@ -8,6 +8,7 @@ import '../../core/brew_math.dart';
 import '../../core/constants.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
+import '../../data/models/bag.dart';
 import '../../data/models/brew.dart';
 import '../../data/models/coffee.dart';
 import '../../data/models/enums.dart';
@@ -42,6 +43,7 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
   bool _ready = false;
   bool _saving = false;
   String? _coffeeId;
+  String? _bagId; // null = der Server wählt die nächste Packung
   String? _recipeId;
   BrewMethod _method = BrewMethod.v60;
   DateTime _brewedAt = DateTime.now();
@@ -65,6 +67,7 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
       if (b != null) {
         _original = b;
         _coffeeId = b.coffeeId;
+        _bagId = b.bagId;
         _brewedAt = b.brewedAt;
         _rating = b.rating;
         _notes.text = b.notes;
@@ -145,6 +148,7 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
     final brew = Brew(
       id: _original?.id ?? '',
       coffeeId: _coffeeId!,
+      bagId: _bagId,
       recipeId: _recipeId,
       brewedAt: _brewedAt,
       method: _method,
@@ -162,16 +166,17 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
       aroma: _sensory['aroma']!,
       notes: _notes.text.trim(),
     );
+    final coffeeName = ref.read(coffeeMapProvider)[_coffeeId]?.name ?? '';
     setState(() => _saving = true);
     try {
-      final res = await repo.saveBrew(brew, previous: _original);
+      final res = await repo.saveBrew(brew);
       router.go('/log/${res.brew.id}');
-      final depleted = res.depleted.firstOrNull;
+      final depleted = res.depleted;
       if (depleted != null) {
         showMessage(
           m,
-          l.brewsDepleted(depleted.name),
-          action: SnackBarAction(label: l.brewsMoveToArchive, onPressed: () => repo.setStatus(depleted, CoffeeStatus.empty)),
+          l.brewsDepleted(coffeeName),
+          action: SnackBarAction(label: l.brewsMoveToArchive, onPressed: () => repo.setBagStatus(depleted, CoffeeStatus.empty)),
         );
       } else {
         showMessage(m, _original == null ? l.brewsSavedDeducted(Fmt.grams(brew.doseG)) : l.brewsChangesSaved);
@@ -218,9 +223,13 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
           final dose = Fmt.parse(_dose.text) ?? 0;
           final water = Fmt.parse(_water.text) ?? 0;
           final selected = coffees.firstWhereOrNull((c) => c.id == _coffeeId);
-          final available = selected == null
+          final bag = selected?.bagById(_bagId) ?? selected?.bag;
+          final available = bag == null
               ? null
-              : selected.remainingG + (_original?.coffeeId == selected.id ? _original!.refundableG : 0);
+              : bag.remainingG + (_original != null && _original!.bagId == bag.id ? _original!.stockDeductedG ?? 0 : 0);
+          final bagChoices = selected == null
+              ? const <Bag>[]
+              : selected.bags.where((b) => b.status != CoffeeStatus.empty || b.id == _bagId).toList();
           final overdraw = available != null && dose > available + 0.05;
           final wide = MediaQuery.sizeOf(context).width >= 600;
           Widget pair(Widget a, Widget b) => wide
@@ -244,12 +253,37 @@ class _BrewFormScreenState extends ConsumerState<BrewFormScreen> {
                         for (final c in selectable)
                           DropdownMenuItem(
                             value: c.id,
-                            child: Text('${c.name} · ${Fmt.num_(c.remainingG, decimals: 0)} g', overflow: TextOverflow.ellipsis),
+                            child: Text('${c.name} · ${Fmt.num_(c.totalRemainingG, decimals: 0)} g', overflow: TextOverflow.ellipsis),
                           ),
                       ],
                       validator: (v) => v == null ? l.brewsSelectCoffee : null,
-                      onChanged: (v) => setState(() => _coffeeId = v),
+                      onChanged: (v) => setState(() {
+                        _coffeeId = v;
+                        _bagId = null;
+                      }),
                     ),
+                    if (bagChoices.length > 1) ...[
+                      const SizedBox(height: 12),
+                      DropdownButtonFormField<String?>(
+                        key: ValueKey('bag-$_coffeeId'),
+                        borderRadius: KRadius.surfaceBr,
+                        initialValue: bagChoices.any((b) => b.id == _bagId) ? _bagId : null,
+                        isExpanded: true,
+                        decoration: InputDecoration(labelText: l.brewsBag, prefixIcon: const Icon(Icons.inventory_2_outlined)),
+                        items: [
+                          DropdownMenuItem(value: null, child: Text(l.brewsBagAuto)),
+                          for (final b in bagChoices)
+                            DropdownMenuItem(
+                              value: b.id,
+                              child: Text(
+                                [b.status.label, '${Fmt.num_(b.remainingG)} g', if (b.roastDate != null) l.brewsBagRoasted(Fmt.date(b.roastDate))].join(' · '),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                        ],
+                        onChanged: (v) => setState(() => _bagId = v),
+                      ),
+                    ],
                     Align(
                       alignment: Alignment.centerLeft,
                       child: TextButton.icon(

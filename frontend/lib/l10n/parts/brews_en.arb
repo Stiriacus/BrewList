@@ -66,5 +66,8 @@
   "brewsSectionRating": "Rating & sensory",
   "brewsNotesHint": "Taste impressions, adjustments for next time…",
   "brewsSaveBrew": "Save brew",
-  "brewsNotRated": "not rated"
+  "brewsNotRated": "not rated",
+  "brewsBag": "Bag",
+  "brewsBagAuto": "Automatic (open, oldest first)",
+  "brewsBagRoasted": "roasted {date}"
 }

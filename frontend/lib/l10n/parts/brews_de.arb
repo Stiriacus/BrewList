@@ -122,5 +122,15 @@
   "brewsSectionRating": "Bewertung & Sensorik",
   "brewsNotesHint": "Geschmackseindrücke, Anpassungen für das nächste Mal…",
   "brewsSaveBrew": "Brühung speichern",
-  "brewsNotRated": "nicht bewertet"
+  "brewsNotRated": "nicht bewertet",
+  "brewsBag": "Packung",
+  "brewsBagAuto": "Automatisch (offene, älteste zuerst)",
+  "brewsBagRoasted": "geröstet {date}",
+  "@brewsBagRoasted": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

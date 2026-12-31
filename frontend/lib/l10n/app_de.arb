@@ -124,6 +124,16 @@
   "brewsNotesHint": "Geschmackseindrücke, Anpassungen für das nächste Mal…",
   "brewsSaveBrew": "Brühung speichern",
   "brewsNotRated": "nicht bewertet",
+  "brewsBag": "Packung",
+  "brewsBagAuto": "Automatisch (offene, älteste zuerst)",
+  "brewsBagRoasted": "geröstet {date}",
+  "@brewsBagRoasted": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "coffeesOpened": "„{name}“ geöffnet",
   "@coffeesOpened": {
     "placeholders": {
@@ -360,6 +370,30 @@
       }
     }
   },
+  "coffeesBags": "Packungen",
+  "coffeesBagAdd": "Packung hinzufügen",
+  "coffeesBagEdit": "Packung bearbeiten",
+  "coffeesBagAdded": "Packung für „{name}“ hinzugefügt",
+  "@coffeesBagAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coffeesBagDeleteTitle": "Packung löschen?",
+  "coffeesBagDeleteMessage": "Die Brühungen aus dieser Packung bleiben im Brüh-Log. Tipp: Aufgebrauchte Packungen als leer markieren, dann zählt der Kaufpreis weiter in der Statistik.",
+  "coffeesBagDeleted": "Packung gelöscht",
+  "coffeesBagsNone": "Keine Packung vorhanden.",
+  "coffeesBagsShowEmpty": "{count, plural, =1{1 leere Packung anzeigen} other{{count} leere Packungen anzeigen}}",
+  "@coffeesBagsShowEmpty": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coffeesBagsHideEmpty": "Leere Packungen ausblenden",
   "appTitle": "BrewList",
   "commonSave": "Speichern",
   "commonSaving": "Speichert…",

@@ -180,7 +180,7 @@ class ShelfCard extends ConsumerWidget {
                     ),
                   ),
                   FilledButton.icon(
-                    onPressed: () => actions.open(coffee),
+                    onPressed: () => actions.open(coffee, coffee.bag!),
                     icon: const Icon(Icons.lock_open, size: 18),
                     label: Text(l.coffeesOpen),
                   ),

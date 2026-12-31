@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/services.dart' show rootBundle;
 
+import '../../data/models/bag.dart';
 import '../../data/models/brew.dart';
 import '../../data/models/coffee.dart';
 import '../../data/models/enums.dart';
@@ -45,13 +46,13 @@ Future<void> loadDemoData(BrewListRepository repo, List<Recipe> recipes) async {
       process: s.$5,
       roastLevel: s.$6,
       tastingNotes: s.$7,
+      isFavorite: s.$11,
+    ), firstBag: Bag(
       priceEur: s.$8,
-      bagSizeG: 250,
       remainingG: s.$10 == CoffeeStatus.empty ? 0 : 250,
       roastDate: now.subtract(Duration(days: s.$9)),
       purchaseDate: now.subtract(Duration(days: max(0, s.$9 - 4))),
       status: s.$10,
-      isFavorite: s.$11,
     )));
   }
 
@@ -66,6 +67,7 @@ Future<void> loadDemoData(BrewListRepository repo, List<Recipe> recipes) async {
     final base = c.roastLevel == RoastLevel.light ? 4 : 3;
     await repo.saveBrew(Brew(
       coffeeId: c.id,
+      bagId: c.bag?.id,
       recipeId: byMethod(method)?.id,
       brewedAt: now.subtract(Duration(days: (i * 1.4).round(), hours: rnd.nextInt(10))),
       method: method,

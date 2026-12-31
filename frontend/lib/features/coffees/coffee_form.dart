@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants.dart';
-import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../data/external_coffee_api.dart';
 import '../../data/image_compress.dart';
@@ -16,6 +15,7 @@ import '../../data/repository.dart';
 import '../../l10n/l10n.dart';
 import '../../shared/form_fields.dart';
 import '../../shared/widgets.dart';
+import 'bag_form.dart';
 
 /// Modal (Tablet/PC) bzw. Vollbild (Handy): „Aus Liste importieren“ + „Ergänzen / Manuell“.
 class CoffeeFormModal extends ConsumerStatefulWidget {
@@ -35,18 +35,14 @@ class _CoffeeFormModalState extends ConsumerState<CoffeeFormModal> with SingleTi
   late final _country = TextEditingController(text: widget.initial?.originCountry);
   late final _region = TextEditingController(text: widget.initial?.originRegion);
   late final _altitude = TextEditingController(text: widget.initial?.altitude);
-  late final _bag = TextEditingController(text: Fmt.num_(widget.initial?.bagSizeG ?? 250, decimals: 1));
-  late final _remaining = TextEditingController(text: Fmt.num_(widget.initial?.remainingG ?? 250, decimals: 1));
-  late final _price = TextEditingController(
-      text: widget.initial?.priceEur == null ? '' : Fmt.num_(widget.initial!.priceEur, decimals: 2));
+
+  /// Erste Packung – nur beim Anlegen, danach hat jede Packung ihren eigenen Dialog.
+  final _bag = BagInput(null);
 
   late String? _roasterId = widget.initial?.roasterId;
   late Process? _process = widget.initial?.process;
   late RoastLevel? _roast = widget.initial?.roastLevel;
   late List<String> _notes = [...?widget.initial?.tastingNotes];
-  late DateTime? _purchase = widget.initial?.purchaseDate ?? (widget.initial == null ? DateTime.now() : null);
-  late DateTime? _roastDate = widget.initial?.roastDate;
-  late CoffeeStatus _status = widget.initial?.status ?? CoffeeStatus.active;
   late String? _externalId = widget.initial?.externalSourceId;
   UploadImage? _image;
   bool _removeImage = false;
@@ -56,9 +52,10 @@ class _CoffeeFormModalState extends ConsumerState<CoffeeFormModal> with SingleTi
 
   @override
   void dispose() {
-    for (final c in [_name, _roaster, _country, _region, _altitude, _bag, _remaining, _price]) {
+    for (final c in [_name, _roaster, _country, _region, _altitude]) {
       c.dispose();
     }
+    _bag.dispose();
     _tabs.dispose();
     super.dispose();
   }
@@ -110,7 +107,6 @@ class _CoffeeFormModalState extends ConsumerState<CoffeeFormModal> with SingleTi
       return;
     }
     final nav = Navigator.of(context);
-    final bag = Fmt.parse(_bag.text) ?? 250;
     final base = widget.initial ?? const Coffee(name: '');
     final coffee = base.copyWith(
       name: _name.text.trim(),
@@ -122,17 +118,11 @@ class _CoffeeFormModalState extends ConsumerState<CoffeeFormModal> with SingleTi
       process: () => _process,
       roastLevel: () => _roast,
       tastingNotes: _notes,
-      purchaseDate: () => _purchase,
-      roastDate: () => _roastDate,
-      bagSizeG: bag,
-      remainingG: _editing ? (Fmt.parse(_remaining.text) ?? base.remainingG) : bag,
-      priceEur: () => Fmt.parse(_price.text),
-      status: _status,
       externalSourceId: _externalId,
     );
     setState(() => _saving = true);
     try {
-      await ref.read(repositoryProvider).saveCoffee(coffee, image: _image, removeImage: _removeImage);
+      await ref.read(repositoryProvider).saveCoffee(coffee, firstBag: _editing ? null : _bag.toBag(), image: _image, removeImage: _removeImage);
       nav.pop();
       showMessage(m, _editing ? l.coffeesChangesSaved : l.coffeesAdded(coffee.name));
     } catch (e) {
@@ -242,33 +232,11 @@ class _CoffeeFormModalState extends ConsumerState<CoffeeFormModal> with SingleTi
       FieldLabel(l.coffeesTastingNotes),
       TagInput(values: _notes, suggestions: commonTastingNotes, onChanged: (v) => setState(() => _notes = v)),
       const SizedBox(height: 20),
-      FormSection(l.coffeesSectionPurchase),
-      pair(
-        DateField(label: l.coffeesPurchaseDate, value: _purchase, onChanged: (d) => setState(() => _purchase = d)),
-        DateField(label: l.coffeesRoastDate, value: _roastDate, onChanged: (d) => setState(() => _roastDate = d)),
-      ),
-      const SizedBox(height: 12),
-      pair(
-        NumberField(controller: _bag, label: l.coffeesBagSize, suffix: 'g', required: true),
-        NumberField(controller: _price, label: l.coffeesPrice, suffix: '€'),
-      ),
-      if (_editing) ...[
-        const SizedBox(height: 12),
-        NumberField(controller: _remaining, label: l.coffeesRemainingCorrection, suffix: 'g'),
+      if (!_editing) ...[
+        FormSection(l.coffeesSectionPurchase),
+        BagFields(input: _bag),
+        const SizedBox(height: 20),
       ],
-      const SizedBox(height: 16),
-      FieldLabel(l.coffeesStatus),
-      SegmentedButton<CoffeeStatus>(
-        showSelectedIcon: false,
-        segments: [
-          ButtonSegment(value: CoffeeStatus.active, label: Text(l.coffeesFilterActive), icon: const Icon(Icons.coffee_maker_outlined)),
-          ButtonSegment(value: CoffeeStatus.stock, label: Text(l.coffeesFilterStock), icon: const Icon(Icons.inventory_2_outlined)),
-          ButtonSegment(value: CoffeeStatus.empty, label: Text(l.coffeesFilterEmpty), icon: const Icon(Icons.archive_outlined)),
-        ],
-        selected: {_status},
-        onSelectionChanged: (s) => setState(() => _status = s.first),
-      ),
-      const SizedBox(height: 20),
       FormSection(l.coffeesSectionPhoto),
       _ImagePickerRow(
         image: _image,

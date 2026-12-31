@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:brewlist/core/format.dart';
 import 'package:brewlist/data/export_service.dart';
 import 'package:brewlist/data/external_coffee_api.dart';
+import 'package:brewlist/data/models/bag.dart';
 import 'package:brewlist/data/models/brew.dart';
 import 'package:brewlist/data/models/coffee.dart';
 import 'package:brewlist/data/models/enums.dart';
@@ -23,22 +24,27 @@ void main() {
         'process': 'washed',
         'roast_level': 'light',
         'tasting_notes': ['Beere', 'Zitrus'],
-        'roast_date': '2026-12-01 00:00:00.000Z',
-        'bag_size_g': 250,
-        'remaining_g': 140,
-        'price_eur': 0,
-        'status': 'stock',
       });
       expect(c.process, Process.washed);
       expect(c.roastLevel, RoastLevel.light);
       expect(c.tastingNotes, ['Beere', 'Zitrus']);
-      expect(c.roastDate!.toUtc(), DateTime.utc(2026, 12));
-      expect(c.priceEur, isNull, reason: '0 € = kein Preis');
-      expect(c.fillLevel, closeTo(0.56, 1e-9));
-      expect(c.status, CoffeeStatus.stock);
-      final j = c.toJson();
-      expect(j['status'], 'stock');
-      expect(j['tasting_notes'], ['Beere', 'Zitrus']);
+      expect(c.toJson()['tasting_notes'], ['Beere', 'Zitrus']);
+    });
+
+    test('Bag: Datum, Füllstand, Status und leerer Preis', () {
+      final b = Bag.fromJson({
+        'id': 'b',
+        'coffee_id': 'x',
+        'roast_date': '2026-12-01 00:00:00.000Z',
+        'size_g': 250,
+        'remaining_g': 140,
+        'price_eur': 0,
+        'status': 'stock',
+      });
+      expect(b.roastDate!.toUtc(), DateTime.utc(2026, 12));
+      expect(b.priceEur, isNull, reason: '0 € = kein Preis');
+      expect(b.fillLevel, closeTo(0.56, 1e-9));
+      expect(b.toJson()['status'], 'stock');
     });
 
     test('Brew: Ratio wird immer berechnet', () {
@@ -47,9 +53,10 @@ void main() {
       expect(b.toJson()['ratio'], 16.22);
     });
 
-    test('Brew: abgezogene Menge, ältere Daten fallen auf die Dosis zurück', () {
-      expect(Brew.fromJson({'coffee_id': 'c', 'dose_g': 15, 'stock_deducted_g': 10}).refundableG, 10);
-      expect(Brew.fromJson({'coffee_id': 'c', 'dose_g': 15}).refundableG, 15);
+    test('Brew: abgezogene Menge wird gelesen, aber nie gesendet', () {
+      final b = Brew.fromJson({'coffee_id': 'c', 'bag_id': 'b', 'dose_g': 15, 'stock_deducted_g': 10});
+      expect((b.bagId, b.stockDeductedG), ('b', 10));
+      expect(b.toJson().containsKey('stock_deducted_g'), isFalse);
     });
 
     test('Recipe: Phasen werden sortiert und neu nummeriert', () {
@@ -91,7 +98,7 @@ void main() {
   });
 
   group('Export', () {
-    final coffee = Coffee(id: 'c', name: 'Kenia; "AA"', roasterName: 'Röster', tastingNotes: const ['Beere'], priceEur: 16.5);
+    final coffee = Coffee(id: 'c', name: 'Kenia; "AA"', roasterName: 'Röster', tastingNotes: const ['Beere'], bags: const [Bag(id: 'b', priceEur: 16.5)]);
     final brew = Brew(coffeeId: 'c', brewedAt: DateTime(2026, 12, 27, 8, 30), doseG: 18.5, waterG: 300, rating: 4.5, notes: 'gut');
 
     test('CSV: BOM, Semikolon, Dezimalkomma und Quoting', () {
@@ -107,7 +114,7 @@ void main() {
 
     test('JSON-Backup enthält alle Collections', () {
       final json = ExportBuilder.json(coffees: [coffee], brews: [brew], recipes: const [], roasters: const [], shopping: const []);
-      for (final k in ['coffees', 'brews', 'recipes', 'roasters', 'shopping_list']) {
+      for (final k in ['coffees', 'bags', 'brews', 'recipes', 'roasters', 'shopping_list']) {
         expect(json, contains('"$k"'));
       }
     });

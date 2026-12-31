@@ -37,8 +37,8 @@ enum CoffeeFilter {
 
   bool test(Coffee c) => switch (this) {
         all => true,
-        active => c.status == CoffeeStatus.active,
-        stock => c.status == CoffeeStatus.stock,
+        active => c.bags.any((b) => b.status == CoffeeStatus.active),
+        stock => c.bags.any((b) => b.status == CoffeeStatus.stock),
         empty => c.status == CoffeeStatus.empty,
         favorites => c.isFavorite,
         light => c.roastLevel == RoastLevel.light,
@@ -308,7 +308,15 @@ class _ShelfBoard extends StatelessWidget {
         (CoffeeStatus.empty, l.coffeesShelfEmpty, l.coffeesShelfEmptyShort, Icons.archive_outlined),
       ];
 
-  List<Coffee> _of(CoffeeStatus s) => coffees.where((c) => c.status == s).toList();
+  /// Eine Karte je Packung; leere Packungen nur, wenn die Sorte sonst nichts
+  /// mehr hat (je Sorte höchstens eine).
+  List<Coffee> _of(CoffeeStatus s) => [
+        for (final c in coffees)
+          if (s == CoffeeStatus.empty) ...[if (c.status == CoffeeStatus.empty) c]
+          else
+            for (final b in c.bags)
+              if (b.status == s) c.focus(b),
+      ];
 
   Widget _list(AppLocalizations l, CoffeeStatus s) {
     final items = _of(s);

@@ -29,6 +29,7 @@ abstract final class ExportBuilder {
       'version': appVersion,
       'exported_at': (now ?? DateTime.now()).toUtc().toIso8601String(),
       'coffees': [for (final c in coffees) withId(c.id, c.toJson())],
+      'bags': [for (final c in coffees) for (final b in c.bags) withId(b.id, b.toJson())],
       'brews': [for (final b in brews) withId(b.id, b.toJson())],
       'recipes': [for (final r in recipes) withId(r.id, r.toJson())],
       'roasters': [for (final r in roasters) withId(r.id, r.toJson())],
@@ -83,6 +84,7 @@ abstract final class ExportBuilder {
         }),
       );
 
+  /// Eine Zeile je Packung (Sorten ohne Packung erscheinen einmal).
   static String coffeesCsv(List<Coffee> coffees) => _table(
         [
           l10n.dataCsvName, l10n.dataCsvRoaster, l10n.dataCsvCountry, l10n.dataCsvRegion, l10n.dataCsvAltitude,
@@ -90,7 +92,7 @@ abstract final class ExportBuilder {
           l10n.dataCsvRoastDate, l10n.dataCsvBagSize, l10n.dataCsvRemaining, l10n.dataCsvPrice, l10n.dataCsvStatus,
           l10n.dataCsvFavorite,
         ],
-        coffees.map((c) => [
+        [for (final c in coffees) ...(c.bags.isEmpty ? [c] : c.bags.map(c.focus))].map((c) => [
               c.name, c.roasterName, c.originCountry, c.originRegion, c.altitude, c.process?.label,
               c.roastLevel?.label, c.tastingNotes, c.purchaseDate, c.roastDate, c.bagSizeG, c.remainingG,
               c.priceEur, c.status.label, c.isFavorite ? l10n.commonYes : l10n.commonNo,

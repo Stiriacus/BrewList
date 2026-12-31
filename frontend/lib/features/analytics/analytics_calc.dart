@@ -94,18 +94,21 @@ class Analytics {
   double get gramsUsed => brews.fold(0, (s, b) => s + b.doseG);
 
   /// Kaffeekosten der gebrühten Tassen (Dosis × Preis pro Gramm).
-  double get consumptionCost => brews.fold(0, (s, b) {
-        final ppg = coffees[b.coffeeId]?.pricePerGram;
-        return ppg == null ? s : s + b.doseG * ppg;
-      });
+  double get consumptionCost => brews.fold(0, (s, b) => s + b.doseG * (_pricePerGram(b) ?? 0));
+
+  /// Preis der verwendeten Packung (ohne Zuordnung: der aktuellen).
+  double? _pricePerGram(Brew b) {
+    final c = coffees[b.coffeeId];
+    return (c?.bagById(b.bagId) ?? c?.bag)?.pricePerGram;
+  }
 
   double? get avgCostPerCup {
-    final priced = brews.where((b) => coffees[b.coffeeId]?.pricePerGram != null).length;
+    final priced = brews.where((b) => _pricePerGram(b) != null).length;
     return priced == 0 ? null : consumptionCost / priced;
   }
 
   /// Ausgaben für im Zeitraum gekaufte Packungen.
-  double get spend => coffees.values.where((c) {
+  double get spend => coffees.values.expand((c) => c.bags).where((c) {
         final d = c.purchaseDate ?? c.created;
         if (d == null || c.priceEur == null) return false;
         return (from == null || !d.isBefore(from!)) && !d.isAfter(now);

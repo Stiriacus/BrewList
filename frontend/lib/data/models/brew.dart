@@ -5,6 +5,7 @@ class Brew {
   const Brew({
     this.id = '',
     required this.coffeeId,
+    this.bagId,
     this.recipeId,
     required this.brewedAt,
     this.method = BrewMethod.v60,
@@ -26,6 +27,9 @@ class Brew {
 
   final String id;
   final String coffeeId;
+
+  /// Verwendete Packung; leer lassen, dann wählt der Server die nächste.
+  final String? bagId;
   final String? recipeId;
   final DateTime brewedAt;
   final BrewMethod method;
@@ -44,10 +48,8 @@ class Brew {
   final String notes;
 
   /// Menge, die diese Brühung tatsächlich vom Bestand abgezogen hat (≤ Dosis).
+  /// Wird vom Server verwaltet und nie gesendet.
   final double? stockDeductedG;
-
-  /// Was beim Löschen/Bearbeiten zurückgebucht wird (ältere Daten: die Dosis).
-  double get refundableG => stockDeductedG ?? doseG;
 
   /// Wird nie gespeichert vertraut, sondern immer aus Wasser/Dosis berechnet.
   double get ratio => doseG <= 0 ? 0 : waterG / doseG;
@@ -61,6 +63,7 @@ class Brew {
   factory Brew.fromJson(Map<String, dynamic> j) => Brew(
         id: asString(j['id']),
         coffeeId: asString(j['coffee_id']),
+        bagId: asNullableString(j['bag_id']),
         recipeId: asNullableString(j['recipe_id']),
         brewedAt: asDate(j['brewed_at']) ?? asDate(j['created']) ?? DateTime.now(),
         method: BrewMethod.fromApi(asNullableString(j['method'])),
@@ -82,6 +85,7 @@ class Brew {
 
   Map<String, dynamic> toJson() => {
         'coffee_id': coffeeId,
+        'bag_id': bagId ?? '',
         'recipe_id': recipeId ?? '',
         'brewed_at': dateToApi(brewedAt),
         'method': method.api,
@@ -99,7 +103,6 @@ class Brew {
         'bitterness': bitterness,
         'aroma': aroma,
         'notes': notes,
-        'stock_deducted_g': ?stockDeductedG,
       };
 }
 

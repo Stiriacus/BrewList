@@ -234,6 +234,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get brewsNotRated => 'nicht bewertet';
 
   @override
+  String get brewsBag => 'Packung';
+
+  @override
+  String get brewsBagAuto => 'Automatisch (offene, älteste zuerst)';
+
+  @override
+  String brewsBagRoasted(String date) {
+    return 'geröstet $date';
+  }
+
+  @override
   String coffeesOpened(String name) {
     return '„$name“ geöffnet';
   }
@@ -607,6 +618,47 @@ class AppLocalizationsDe extends AppLocalizations {
   String coffeesImportEmptyMessage(String tab) {
     return 'Im Tab „$tab“ lässt sich jede Sorte frei erfassen.';
   }
+
+  @override
+  String get coffeesBags => 'Packungen';
+
+  @override
+  String get coffeesBagAdd => 'Packung hinzufügen';
+
+  @override
+  String get coffeesBagEdit => 'Packung bearbeiten';
+
+  @override
+  String coffeesBagAdded(String name) {
+    return 'Packung für „$name“ hinzugefügt';
+  }
+
+  @override
+  String get coffeesBagDeleteTitle => 'Packung löschen?';
+
+  @override
+  String get coffeesBagDeleteMessage =>
+      'Die Brühungen aus dieser Packung bleiben im Brüh-Log. Tipp: Aufgebrauchte Packungen als leer markieren, dann zählt der Kaufpreis weiter in der Statistik.';
+
+  @override
+  String get coffeesBagDeleted => 'Packung gelöscht';
+
+  @override
+  String get coffeesBagsNone => 'Keine Packung vorhanden.';
+
+  @override
+  String coffeesBagsShowEmpty(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count leere Packungen anzeigen',
+      one: '1 leere Packung anzeigen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coffeesBagsHideEmpty => 'Leere Packungen ausblenden';
 
   @override
   String get appTitle => 'BrewList';

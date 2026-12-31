@@ -1,0 +1,75 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { startServer } = require("./server.js");
+
+test("Bestand über die REST-API", async (t) => {
+  const s = await startServer();
+  t.after(() => s.stop());
+  const now = new Date().toISOString();
+  const brew = (coffee, dose, more = {}) => s.create("brews", { coffee_id: coffee.id, dose_g: dose, water_g: 250, brewed_at: now, ...more });
+  const left = async (bag) => (await s.get("bags", bag.id)).remaining_g;
+
+  const coffee = await s.create("coffees", { name: "Kenia" });
+  const old = await s.create("bags", { coffee_id: coffee.id, size_g: 250, remaining_g: 20, status: "active", roast_date: "2026-11-01 00:00:00Z" });
+  const fresh = await s.create("bags", { coffee_id: coffee.id, size_g: 500, roast_date: "2026-12-01 00:00:00Z" });
+
+  await t.test("neue Packung ist voll und im Vorrat", () => {
+    assert.equal(fresh.remaining_g, 500);
+    assert.equal(fresh.status, "stock");
+  });
+
+  await t.test("Brühung wählt die offene Packung, danach öffnet sie den Vorrat", async () => {
+    const a = await brew(coffee, 15);
+    assert.equal(a.bag_id, old.id);
+    assert.equal(a.stock_deducted_g, 15);
+    const b = await brew(coffee, 15); // nur noch 5 g da
+    assert.equal(b.stock_deducted_g, 5);
+    assert.equal(await left(old), 0);
+    const c = await brew(coffee, 15);
+    assert.equal(c.bag_id, fresh.id);
+    assert.equal((await s.get("bags", fresh.id)).status, "active");
+    assert.equal(await left(fresh), 485);
+    await s.remove("brews", b.id);
+    assert.equal(await left(old), 5, "nur die abgezogenen 5 g kommen zurück");
+    await s.remove("brews", c.id);
+    assert.equal(await left(fresh), 500);
+  });
+
+  await t.test("Bearbeiten: Dosis, Packung, Sorte; gefälschter Abzug wird ignoriert", async () => {
+    const b = await brew(coffee, 20, { bag_id: fresh.id, stock_deducted_g: 999 });
+    assert.equal(b.stock_deducted_g, 20);
+    await s.update("brews", b.id, { dose_g: 18, stock_deducted_g: 1 });
+    assert.equal(await left(fresh), 482);
+    await s.update("brews", b.id, { notes: "x", stock_deducted_g: 1 });
+    assert.equal((await s.get("brews", b.id)).stock_deducted_g, 18);
+    const other = await s.create("coffees", { name: "Brasilien" });
+    const bag = await s.create("bags", { coffee_id: other.id, size_g: 100 });
+    const moved = await s.update("brews", b.id, { coffee_id: other.id });
+    assert.equal(moved.bag_id, bag.id);
+    assert.equal(await left(fresh), 500);
+    assert.equal(await left(bag), 82);
+    await s.remove("coffees", other.id);
+    await assert.rejects(s.get("brews", b.id), { status: 404 });
+  });
+
+  await t.test("fremde Packung wird abgelehnt, ohne etwas zu buchen", async () => {
+    const other = await s.create("coffees", { name: "Fremd" });
+    await assert.rejects(brew(other, 15, { bag_id: fresh.id }), { status: 400 });
+    assert.equal(await left(fresh), 500);
+  });
+
+  await t.test("ungültige Brühung ändert den Bestand nicht", async () => {
+    await assert.rejects(brew(coffee, 15, { bag_id: fresh.id, rating: 9 }), { status: 400 });
+    assert.equal(await left(fresh), 500);
+  });
+
+  await t.test("Packung löschen behält die Brühung, „leer“ setzt 0 g", async () => {
+    const bag = await s.create("bags", { coffee_id: coffee.id, size_g: 100, status: "active" });
+    const b = await brew(coffee, 10, { bag_id: bag.id });
+    assert.equal((await s.update("bags", bag.id, { status: "empty" })).remaining_g, 0);
+    const before = await left(fresh);
+    await s.remove("bags", bag.id);
+    assert.equal((await s.get("brews", b.id)).bag_id, "");
+    assert.equal(await left(fresh), before);
+  });
+});

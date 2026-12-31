@@ -503,6 +503,24 @@ abstract class AppLocalizations {
   /// **'nicht bewertet'**
   String get brewsNotRated;
 
+  /// No description provided for @brewsBag.
+  ///
+  /// In de, this message translates to:
+  /// **'Packung'**
+  String get brewsBag;
+
+  /// No description provided for @brewsBagAuto.
+  ///
+  /// In de, this message translates to:
+  /// **'Automatisch (offene, älteste zuerst)'**
+  String get brewsBagAuto;
+
+  /// No description provided for @brewsBagRoasted.
+  ///
+  /// In de, this message translates to:
+  /// **'geröstet {date}'**
+  String brewsBagRoasted(String date);
+
   /// No description provided for @coffeesOpened.
   ///
   /// In de, this message translates to:
@@ -1144,6 +1162,66 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Im Tab „{tab}“ lässt sich jede Sorte frei erfassen.'**
   String coffeesImportEmptyMessage(String tab);
+
+  /// No description provided for @coffeesBags.
+  ///
+  /// In de, this message translates to:
+  /// **'Packungen'**
+  String get coffeesBags;
+
+  /// No description provided for @coffeesBagAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Packung hinzufügen'**
+  String get coffeesBagAdd;
+
+  /// No description provided for @coffeesBagEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Packung bearbeiten'**
+  String get coffeesBagEdit;
+
+  /// No description provided for @coffeesBagAdded.
+  ///
+  /// In de, this message translates to:
+  /// **'Packung für „{name}“ hinzugefügt'**
+  String coffeesBagAdded(String name);
+
+  /// No description provided for @coffeesBagDeleteTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Packung löschen?'**
+  String get coffeesBagDeleteTitle;
+
+  /// No description provided for @coffeesBagDeleteMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Brühungen aus dieser Packung bleiben im Brüh-Log. Tipp: Aufgebrauchte Packungen als leer markieren, dann zählt der Kaufpreis weiter in der Statistik.'**
+  String get coffeesBagDeleteMessage;
+
+  /// No description provided for @coffeesBagDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Packung gelöscht'**
+  String get coffeesBagDeleted;
+
+  /// No description provided for @coffeesBagsNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Packung vorhanden.'**
+  String get coffeesBagsNone;
+
+  /// No description provided for @coffeesBagsShowEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 leere Packung anzeigen} other{{count} leere Packungen anzeigen}}'**
+  String coffeesBagsShowEmpty(int count);
+
+  /// No description provided for @coffeesBagsHideEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Leere Packungen ausblenden'**
+  String get coffeesBagsHideEmpty;
 
   /// No description provided for @appTitle.
   ///
