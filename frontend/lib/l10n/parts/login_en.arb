@@ -1,0 +1,10 @@
+{
+  "loginPassword": "Password",
+  "loginSubmit": "Log in",
+  "loginLogout": "Log out",
+  "loginWrongPassword": "Wrong password.",
+  "loginTooManyAttempts": "Too many attempts. Please wait a minute.",
+  "loginFailed": "The server cannot be reached.",
+  "loginShowPassword": "Show password",
+  "loginHidePassword": "Hide password"
+}

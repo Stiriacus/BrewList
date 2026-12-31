@@ -1141,6 +1141,30 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get loginPassword => 'Password';
+
+  @override
+  String get loginSubmit => 'Log in';
+
+  @override
+  String get loginLogout => 'Log out';
+
+  @override
+  String get loginWrongPassword => 'Wrong password.';
+
+  @override
+  String get loginTooManyAttempts => 'Too many attempts. Please wait a minute.';
+
+  @override
+  String get loginFailed => 'The server cannot be reached.';
+
+  @override
+  String get loginShowPassword => 'Show password';
+
+  @override
+  String get loginHidePassword => 'Hide password';
+
+  @override
   String get recipesTitle => 'Calculator & recipes';
 
   @override

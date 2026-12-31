@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/constants.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
+import '../../data/auth.dart';
 import '../../data/backup_service.dart';
 import '../../data/export_service.dart';
 import '../../data/models/enums.dart';
@@ -760,6 +761,15 @@ class _SystemCard extends ConsumerWidget {
               label: Text(l.settingsCheckAgain),
             ),
           ),
+          if (ref.watch(accessProvider).value == Access.loggedIn)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => ref.read(accessProvider.notifier).logout(),
+                icon: const Icon(Icons.logout),
+                label: Text(l.loginLogout),
+              ),
+            ),
         ],
       ),
     );

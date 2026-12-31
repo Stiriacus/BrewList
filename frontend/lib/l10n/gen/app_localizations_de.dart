@@ -1136,6 +1136,31 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get loginPassword => 'Passwort';
+
+  @override
+  String get loginSubmit => 'Anmelden';
+
+  @override
+  String get loginLogout => 'Abmelden';
+
+  @override
+  String get loginWrongPassword => 'Das Passwort stimmt nicht.';
+
+  @override
+  String get loginTooManyAttempts =>
+      'Zu viele Versuche. Bitte warte eine Minute.';
+
+  @override
+  String get loginFailed => 'Der Server ist nicht erreichbar.';
+
+  @override
+  String get loginShowPassword => 'Passwort anzeigen';
+
+  @override
+  String get loginHidePassword => 'Passwort verbergen';
+
+  @override
   String get recipesTitle => 'Rechner & Rezepte';
 
   @override

@@ -96,8 +96,14 @@ Jedes Release enthält `brewlist-<version>-web.tar.gz` mit der fertigen Web-App 
 | `BREWLIST_PORT` | Port des Nginx-Containers auf dem Host | `8080` |
 | `TZ` | Zeitzone der Container | `Europe/Berlin` |
 | `PB_ADMIN_EMAIL` / `PB_ADMIN_PASSWORD` | Legt beim Start einen PocketBase-Superuser an bzw. aktualisiert ihn (Dashboard unter `/_/`) | leer |
+| `BREWLIST_PASSWORD` | Passwort für die App, mindestens 8 Zeichen. Leer = offen für alle im Netz | leer |
+| `BREWLIST_API_KEY` | Schlüssel für Skripte und MCP (`Authorization: Bearer …`), mindestens 20 Zeichen | leer |
 
 Die Daten liegen im Volume `pb_data`. Datenbank-Migrationen (`backend/pb_migrations`) laufen beim Start automatisch und legen Collections, Preset-Rezepte und Beispiel-Röstereien an.
+
+### Zugriffsschutz
+
+`BREWLIST_PASSWORD` in der `.env` setzen und neu starten: Die App fragt dann je Gerät einmal nach dem Passwort (Sitzungen gelten 90 Tage). Ein neues Passwort meldet alle Geräte ab, ohne Passwort ist die App wieder offen. `BREWLIST_API_KEY` gibt Skripten und MCP-Clients Zugriff ohne Passwort. Ist eines von beiden gesetzt, lassen sich Daten ohne Anmeldung weder lesen noch ändern. Fotos bleiben für alle erreichbar, die ihre (zufällige) Adresse kennen. Außerhalb des Heimnetzes immer HTTPS davorschalten.
 
 ### Backup
 

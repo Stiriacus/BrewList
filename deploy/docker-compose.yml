@@ -16,6 +16,8 @@ services:
       TZ: ${TZ:-Europe/Berlin}
       PB_ADMIN_EMAIL: ${PB_ADMIN_EMAIL:-}
       PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD:-}
+      BREWLIST_PASSWORD: ${BREWLIST_PASSWORD:-}
+      BREWLIST_API_KEY: ${BREWLIST_API_KEY:-}
     volumes:
       - pb_data:/pb/pb_data
     networks:

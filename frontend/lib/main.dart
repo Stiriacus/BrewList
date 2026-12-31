@@ -7,7 +7,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/router.dart';
 import 'core/theme.dart';
+import 'data/auth.dart';
 import 'data/settings_store.dart';
+import 'features/login/login_screen.dart';
 import 'l10n/html_lang.dart';
 import 'l10n/l10n.dart';
 
@@ -49,6 +51,12 @@ class _BrewListAppState extends ConsumerState<BrewListApp> with WidgetsBindingOb
   @override
   void didChangePlatformBrightness() => setState(() {});
 
+  // Zurück in der App: Gilt die Anmeldung noch?
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) ref.read(accessProvider.notifier).recheck();
+  }
+
   @override
   void didChangeLocales(List<Locale>? locales) => setState(() {});
 
@@ -75,6 +83,7 @@ class _BrewListAppState extends ConsumerState<BrewListApp> with WidgetsBindingOb
       supportedLocales: supportedAppLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       routerConfig: ref.watch(routerProvider),
+      builder: (_, child) => LoginGate(child: child!),
     );
   }
 }

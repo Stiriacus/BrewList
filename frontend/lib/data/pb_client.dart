@@ -20,7 +20,18 @@ final serverUrlProvider = Provider<String>(
 );
 
 final pbProvider = Provider<PocketBase>((ref) {
-  final pb = PocketBase(ref.watch(serverUrlProvider));
+  final url = ref.watch(serverUrlProvider);
+  final prefs = ref.watch(sharedPrefsProvider);
+  // Je Server getrennt merken, damit ein Token nie an einen fremden geht.
+  final key = 'brewlist.auth.$url';
+  final pb = PocketBase(
+    url,
+    authStore: AsyncAuthStore(
+      initial: prefs.getString(key),
+      save: (data) => prefs.setString(key, data),
+      clear: () => prefs.remove(key),
+    ),
+  );
   ref.onDispose(() => pb.realtime.unsubscribe());
   return pb;
 });

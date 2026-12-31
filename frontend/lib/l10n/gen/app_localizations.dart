@@ -2039,6 +2039,54 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 bewertete Brühung} other{{count} bewertete Brühungen}}'**
   String insightsRatedBrews(int count);
 
+  /// No description provided for @loginPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort'**
+  String get loginPassword;
+
+  /// No description provided for @loginSubmit.
+  ///
+  /// In de, this message translates to:
+  /// **'Anmelden'**
+  String get loginSubmit;
+
+  /// No description provided for @loginLogout.
+  ///
+  /// In de, this message translates to:
+  /// **'Abmelden'**
+  String get loginLogout;
+
+  /// No description provided for @loginWrongPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Passwort stimmt nicht.'**
+  String get loginWrongPassword;
+
+  /// No description provided for @loginTooManyAttempts.
+  ///
+  /// In de, this message translates to:
+  /// **'Zu viele Versuche. Bitte warte eine Minute.'**
+  String get loginTooManyAttempts;
+
+  /// No description provided for @loginFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Server ist nicht erreichbar.'**
+  String get loginFailed;
+
+  /// No description provided for @loginShowPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort anzeigen'**
+  String get loginShowPassword;
+
+  /// No description provided for @loginHidePassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort verbergen'**
+  String get loginHidePassword;
+
   /// No description provided for @recipesTitle.
   ///
   /// In de, this message translates to:

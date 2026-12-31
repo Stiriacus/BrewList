@@ -1,0 +1,10 @@
+{
+  "loginPassword": "Passwort",
+  "loginSubmit": "Anmelden",
+  "loginLogout": "Abmelden",
+  "loginWrongPassword": "Das Passwort stimmt nicht.",
+  "loginTooManyAttempts": "Zu viele Versuche. Bitte warte eine Minute.",
+  "loginFailed": "Der Server ist nicht erreichbar.",
+  "loginShowPassword": "Passwort anzeigen",
+  "loginHidePassword": "Passwort verbergen"
+}
