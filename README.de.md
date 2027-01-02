@@ -1,6 +1,6 @@
 # BrewList
 
-[English](README.md) | **Deutsch**
+[Website](https://stiriacus.github.io/BrewList/de/) | [English](README.md) | **Deutsch**
 
 [![CI](https://github.com/Stiriacus/BrewList/actions/workflows/ci.yml/badge.svg)](https://github.com/Stiriacus/BrewList/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Stiriacus/BrewList)](https://github.com/Stiriacus/BrewList/releases)
@@ -217,6 +217,7 @@ frontend/
   assets/                Icons, Logo, Platzhalter, Schrift, Import-/Rezeptdaten
   nginx.conf             SPA-Auslieferung und API-Proxy
 deploy/                  Compose-Datei für fertige Images, Startskripte ohne Docker
+site/                    Projektseite (GitHub Pages)
 release-notes/           Eine Datei je Release
 tool/                    Pakete bauen und prüfen
 docs/API.de.md           REST-API und MCP

@@ -1,6 +1,6 @@
 # BrewList
 
-**English** | [Deutsch](README.de.md)
+[Website](https://stiriacus.github.io/BrewList/) | **English** | [Deutsch](README.de.md)
 
 [![CI](https://github.com/Stiriacus/BrewList/actions/workflows/ci.yml/badge.svg)](https://github.com/Stiriacus/BrewList/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Stiriacus/BrewList)](https://github.com/Stiriacus/BrewList/releases)
@@ -201,6 +201,7 @@ frontend/
   lib/l10n/              Translations (ARB files per area, generated code)
   assets/                Icons, logo, placeholders, font, import/recipe data
 deploy/                  Compose file for prebuilt images, start scripts without Docker
+site/                    Website (GitHub Pages)
 release-notes/           One file per release
 tool/                    Build and test packages
 docs/API.md              REST API and MCP
